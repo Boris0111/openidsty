@@ -1,5 +1,234 @@
 schema-version: technical-documents-v1
 documents:
+- id: nvidia-vera-rubin-nvl72-overview
+  source-id: nvidia-vera-rubin-nvl72
+  title: Vera Rubin NVL72 產品與平台說明
+  publisher: NVIDIA
+  doc-kind: vendor-explanation
+  segments:
+  - compute
+  - memory
+  - odm
+  - networking
+  themes: []
+  versions:
+  - id: public-reading-20261105
+    label: null
+    url: https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-05'
+    read-scope: 已核讀指定公開頁面文字與所列章節；未將產品圖片視為已驗證工程剖面。
+    access-limitations: 網頁未標完整發布日期；版本ID為查核日期，非原廠版號。連結中的datasheet與影片不視為全文核讀。
+    scope: 系統層級與GPU、CPU、網路組件邊界；不支持ABF型號、層數、封裝剖面或交期。
+    locators:
+    - id: system-scope
+      section: Overview／Vera Rubin Platform／Specs
+      excerpt: 72 Rubin GPUs
+- id: tsmc-3dfabric-zh-overview
+  source-id: tsmc-public-technology
+  title: 3DFabric 中文技術總覽
+  publisher: TSMC
+  doc-kind: vendor-explanation
+  segments:
+  - advanced-packaging
+  - substrate
+  themes: []
+  versions:
+  - id: public-reading-20261105
+    label: null
+    url: https://3dfabric.tsmc.com/chinese/dedicatedFoundry/technology/3DFabric.htm
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-05'
+    read-scope: 已核讀指定公開頁面文字與所列章節；未將產品圖片視為已驗證工程剖面。
+    access-limitations: 網頁未標完整發布日期；版本ID為查核日期，非原廠版號。連結中的datasheet與影片不視為全文核讀。
+    scope: 區分SoIC、CoWoS、InFO技術家族；不取代CoWoS各型式製程文件。
+    locators:
+    - id: technology-family
+      section: TSMC 3DFabric 系列解決方案與圖表限制
+      excerpt: 所有圖表、動畫和影片僅供說明和示範之用。
+- id: nvidia-networking-overview
+  source-id: nvidia-networking-technical
+  title: NVIDIA AI Networking 技術總覽
+  publisher: NVIDIA
+  doc-kind: vendor-explanation
+  segments:
+  - networking
+  - interconnect
+  themes: []
+  versions:
+  - id: public-reading-20261105
+    label: null
+    url: https://www.nvidia.com/en-us/networking/
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-05'
+    read-scope: 已核讀指定公開頁面文字與所列章節；未將產品圖片視為已驗證工程剖面。
+    access-limitations: 網頁未標完整發布日期；版本ID為查核日期，非原廠版號。連結中的datasheet與影片不視為全文核讀。
+    scope: 區分機櫃內scale-up與scale-out網路角色；不支持特定可插拔光模組或CPO規格。
+    locators:
+    - id: network-scales
+      section: Introduction／Technology
+      excerpt: scale-up
+- id: kinsus-fcbga-overview
+  source-id: kinsus-fcbga-technical
+  title: FCBGA 產品能力介紹
+  publisher: Kinsus
+  doc-kind: vendor-explanation
+  segments:
+  - substrate
+  - advanced-packaging
+  themes: []
+  versions:
+  - id: public-reading-20261105
+    label: null
+    url: https://www.kinsus.com.tw/en/product/products/technologies/fcbga
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-05'
+    read-scope: 已讀FCBGA說明與Features文字；不將網站示意圖視為特定料號。
+    access-limitations: 未標完整發布日期；查核版本不宣稱為原廠版號或不可變歷史存檔。
+    scope: 僅支持FCBGA產品能力，未見ABF配方、層數或具名交易。
+    locators:
+    - id: features
+      section: FCBGA / Features
+      excerpt: High Layer Counts
+- id: nanya-pcb-flip-chip-definition
+  source-id: nanya-pcb-flip-chip
+  title: 覆晶載板產品介紹與應用
+  publisher: 南亞電路板
+  doc-kind: vendor-explanation
+  segments:
+  - substrate
+  - advanced-packaging
+  themes: []
+  versions:
+  - id: public-reading-20261105
+    label: null
+    url: https://www.nanyapcb.com.tw/nypcb/chinese/Product/ICIntroduction
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-05'
+    read-scope: 已讀公開文字；封裝方法圖片未完成目視核對。
+    access-limitations: 未標完整發布日期；查核版本不宣稱為原廠版號或不可變歷史存檔。
+    scope: 僅支持晶片至電路板的電性介面角色，不支持所有產品採ABF。
+    locators:
+    - id: interface
+      section: 產品定義／產品應用
+      excerpt: 扇出
+- id: nvidia-gtc2025-platform-roadmap
+  source-id: nvidia-gtc2025-roadmap
+  title: GTC2025 Highlights v2 平台路線圖
+  publisher: NVIDIA
+  doc-kind: roadmap
+  segments:
+  - compute
+  themes: []
+  versions:
+  - id: gtc2025-highlights-v2
+    label: GTC2025 Highlights v2
+    url: https://images.nvidia.com/nvimages/gtc/pdf/GTC2025_Highlights_v2.pdf
+    published: '2025'
+    published-precision: year
+    reviewed: '2026-11-05'
+    read-scope: 下載PDF共55頁；bundled converter因Windows暫存與缺少OCR失敗後，以PDFium渲染並目視核讀第26頁，未宣稱全文轉換成功。
+    access-limitations: 未標完整發布日期；查核版本不宣稱為原廠版號或不可變歷史存檔。
+    scope: 2025年簡報中的平台規劃；不證明目前出貨、客戶採用或特定ABF剖面。
+    locators:
+    - id: platform-roadmap
+      section: PDF 第26頁／Blackwell、Rubin、Feynman平台路線圖
+      excerpt: Rubin Ultra
+    raw-hash: e2ac8b3913567f080d4f760ded40fc891e951485ca732d9ecedc227eae30542a
+- id: tsmc-cowos-types
+  source-id: tsmc-public-technology
+  title: CoWoS S／R／L 官方技術說明
+  publisher: TSMC
+  doc-kind: vendor-explanation
+  segments:
+  - substrate
+  - advanced-packaging
+  themes: []
+  versions:
+  - id: public-reading-20261105
+    label: null
+    url: https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-05'
+    read-scope: 已讀三種互連架構文字；圖片請求無法取得可核讀內容。
+    access-limitations: 未標完整發布日期；查核版本不宣稱為原廠版號或不可變歷史存檔。
+    scope: 支持S型式矽中介層角色；完整CoW／oS製程步驟未取得，不外推特定平台。
+    locators:
+    - id: s-r-l
+      section: CoWoS-S / CoWoS-R / CoWoS-L
+      excerpt: silicon interposer
+- id: ajinomoto-abf-third-plant-plan
+  source-id: ajinomoto-abf-new-plant-20260507
+  title: 味之素 ABF 新工廠用地取得與生產計畫
+  publisher: Ajinomoto
+  doc-kind: roadmap
+  segments: [materials, substrate]
+  themes: []
+  versions:
+  - id: announcement-20260507
+    label: '2026-05-07 官方公告'
+    url: https://news.ajinomoto.co.jp/2026/05/20260507-02.html
+    published: '2026-05-07'
+    published-precision: day
+    reviewed: '2026-11-05'
+    read-scope: 已讀首段與新工場用地概要的建設時程。
+    access-limitations: 未取得工廠後續工程進度或客戶驗收，不推定計畫已完成。
+    scope: 岐阜縣可兒市第三據點的建設計畫，不適用其他廠區擴產時程。
+    locators:
+    - id: planned-operation
+      section: 新工場用地の概要／工場建設
+      excerpt: 2028年着工、2032年稼働開始
+- id: ajinomoto-abf-material-build-up
+  source-id: ajinomoto-abf-technical
+  title: Ajinomoto Build-up Film 材料與增層說明
+  publisher: Ajinomoto Group
+  doc-kind: vendor-explanation
+  segments: [materials, substrate]
+  themes: []
+  versions:
+  - id: public-reading-20261105
+    label: null
+    url: https://www.ajinomoto.com/innovation/our_innovation/buildupfilm
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-05'
+    read-scope: 已讀材料組成與 Precision circuitry 段落；未讀另連的簡報，未逐圖核對。
+    access-limitations: 頁面未標出版日或版號；此 ID 為查核版本，不宣稱原廠版本號或不可變的原文存檔。
+    scope: 支持 ABF 是增層絕緣材料及雷射加工、鍍銅的製程角色，不支持交期或具名客戶。
+    locators:
+    - id: composition
+      section: Integration of organics and inorganics in a microfilm
+      excerpt: organic epoxy resins, hardener, and inorganic, microparticle filler
+    - id: build-up
+      section: Precision circuitry, through nanoscale to milliscale build-up
+      excerpt: laser processing and direct copper plating
+- id: ibiden-flip-chip-process
+  source-id: ibiden-substrate-technical
+  title: Ibiden Flip Chip PKG 製程能力
+  publisher: IBIDEN
+  doc-kind: vendor-explanation
+  segments: [substrate, advanced-packaging]
+  themes: []
+  versions:
+  - id: public-reading-20261105
+    label: null
+    url: https://www.ibiden.com/product/electronics/merchandise/fliptippkg/
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-05'
+    read-scope: 已讀 Feature 的 SAP、Micro-Via 與 Applications 文字；未逐圖核對。
+    access-limitations: 頁面未標出版日或版號；查核版本不代表已保存官方歷史全文。未取得特定料號層數、良率、交期或具名交易。
+    scope: 支持 IC 載板的線路與層間連接能力，不推定特定 GPU 客戶。
+    locators:
+    - id: sap-microvia
+      section: Feature / Conductor Patterning Technology / Micro-Via with High Connection Reliability
+      excerpt: SAP (Semi Additive Process)
 - id: ocp-cold-plate-overview
   source-id: ocp-cold-plate
   title: OCP Cold Plate 公開專案介紹

@@ -299,6 +299,21 @@ tw:
     ingestion:
       adapter: delta
   industry_media:
+  - id: semiwiki-tsmc-public
+    name: SemiWiki TSMC 公開文章索引
+    url: https://semiwiki.com/category/semiconductor-manufacturers/tsmc/
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments:
+    - advanced-packaging
+    - foundry
+    - substrate
+    themes: []
+    notes: 索引及2026-10-26 Inside the Package Powering Modern AI正文匿名可讀，留言要求註冊。僅作文章發現入口，引用須定位具體文章與原始來源；不把分類頁或第三方解讀當官方製程證據。
+    ingestion:
+      adapter: manual
   - name: 科技新報半導體公開文章
     url: https://technews.tw/category/semiconductor/
     type: industry_media
@@ -851,7 +866,125 @@ us:
     themes:
     - power-bottleneck
 global:
+  industry_media:
+  - id: trendforce-nittobo-20260204
+    name: TrendForce 引述日東紡 T-glass 市場與擴產報導
+    url: https://www.trendforce.com/news/2026/02/04/news-nittobo-reportedly-plans-2028-next-gen-t-glass-customers-may-include-nvidia-apple-and-others/
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments: [materials, substrate]
+    ingestion: {adapter: manual}
+    notes: 已讀公開報導；TrendForce News轉述Nikkei等媒體，不等於TrendForce研究團隊的原始調查。約九成市占限定T-glass；未取得原圖8→30週配對或2027年中合格出貨證據。
+  - id: cls-eternal-abf-20260917
+    name: 財聯社引述高盛長廣精機訪談（新浪公開轉載）
+    url: https://finance.sina.com.cn/jjxw/2026-09-17/doc-iniscvfz0400453.shtml
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments: [equipment, substrate]
+    ingestion: {adapter: manual}
+    notes: 已讀2026-09-17公開報導，不登錄或轉載高盛私有報告。2031排程、約95%市占限定長廣中高階ABF真空壓膜設備；14%／34%為被引述的2026H2／2027供需預測，不是實際短缺量。
+  - id: tongtai-drilling-orders-20261020
+    name: 民報東台PCB鑽孔設備訂單採訪
+    url: https://www.peoplenews.tw/articles/economic-news/62631
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments: [equipment, pcb, substrate]
+    ingestion: {adapter: manual}
+    notes: 已讀2026-10-20董事長採訪；2027年底是東台訂單能見度，不等於所有鑽孔設備的共同交期。
+  - id: topoint-capacity-20260820
+    name: MoneyDJ 尖點鑽針擴產計畫
+    url: https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=9db9ba91-d45a-4eef-9b3f-84e664d6c872&c=MB06
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments: [equipment, pcb, substrate]
+    ingestion: {adapter: manual}
+    notes: 已讀2026-08-20公司計畫轉述；2028年底每月9,000萬支為鑽針產能目標，不是已達成產量、ABF專用產能或交期。
+  - id: trendforce-weekly-radar-public
+    name: TrendForce Weekly Radar 公開文章與摘要
+    url: https://insights.trendforce.com/p/weekly-radar-001
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments: [substrate, memory, compute]
+    themes: []
+    ingestion: {adapter: manual}
+    notes: web open 已讀第 001 期（2026-09-14）公開內文的 ABF 交期及均衡市場基準。只收不需登入的公開部分；第 008 期（2026-11-02）目前僅能讀摘要，完整表格要求免費訂閱，不把摘要可讀視為完整表格已查核。沒有啟用每週自動抓取。
   technical-documents:
+  - id: nvidia-vera-rubin-nvl72
+    name: NVIDIA Vera Rubin NVL72 官方產品頁
+    url: https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments:
+    - compute
+    - memory
+    - odm
+    - networking
+    themes: []
+    notes: 已讀Overview、平台與Specs；同頁存在效能預測及條件，不把行銷效能當無條件實測。支持系統層級，未公開ABF料號、層數或交期。
+  - id: kinsus-fcbga-technical
+    name: 景碩 FCBGA 官方產品介紹
+    url: https://www.kinsus.com.tw/en/product/products/technologies/fcbga
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments:
+    - substrate
+    themes: []
+    notes: 已讀FCBGA說明與Features；未見ABF材料及精確剖面，僅支持產品類別。
+  - id: nanya-pcb-flip-chip
+    name: 南亞電路板覆晶載板產品介紹
+    url: https://www.nanyapcb.com.tw/nypcb/chinese/Product/ICIntroduction
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments:
+    - substrate
+    themes: []
+    notes: 已讀產品定義、封裝方法入口與應用文字；非南亞塑膠，未從泛稱覆晶載板推定ABF料號。
+  - id: nvidia-gtc2025-roadmap
+    name: NVIDIA GTC2025 Highlights 官方簡報
+    url: https://images.nvidia.com/nvimages/gtc/pdf/GTC2025_Highlights_v2.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments:
+    - compute
+    themes: []
+    notes: 已下載55頁PDF並目視核讀第26頁roadmap；2025年規劃不能當目前出貨或ABF層數。
+  - id: ajinomoto-abf-technical
+    name: 味之素 ABF 材料與增層製程公開說明
+    url: https://www.ajinomoto.com/innovation/our_innovation/buildupfilm
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments: [materials, substrate]
+    themes: []
+    notes: web open 已讀材料組成、層間絕緣、雷射加工與鍍銅說明；舊 action/buildupfilm 位址轉向此頁。未由產品介紹推定交期、市占或指定平台量產；圖片未轉載。
+  - id: ajinomoto-abf-new-plant-20260507
+    name: 味之素 ABF 第三生產據點官方計畫
+    url: https://news.ajinomoto.co.jp/2026/05/20260507-02.html
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-05'
+    segments: [materials, substrate]
+    notes: 已讀2026-05-07日文官方公告，2028年動工、2032年預定運轉；計畫不是量產驗收，也不支持漲價30%或AI優先配額。
   - id: aph-liquid-cooling-product-page
     name: Amphenol Industrial 液冷快接頭產品頁
     url: https://amphenol-industrial.com/products/liquid-cooling-systems/
@@ -961,11 +1094,11 @@ global:
     themes:
     - advanced-node-2nm
     - custom-asic-vs-gpu
-    notes: 已讀公開 3DFabric 與 CoWoS-S/R/L 技術說明；PDK、良率、客戶設計及成本資料未公開，不把廠商能力介紹當客戶採用。
+    notes: 2026-11-05另核讀Boris提供的中文3DFabric入口，確認SoIC／CoWoS／InFO屬不同解決方案，並明示所有圖表僅供示範。 已讀公開 3DFabric 與 CoWoS-S/R/L 技術說明；PDK、良率、客戶設計及成本資料未公開，不把廠商能力介紹當客戶採用。
     reachability: verified
     type: technical-documents
     access: free
-    checked: '2026-10-16'
+    checked: '2026-11-05'
   - id: nvidia-networking-technical
     name: NVIDIA 公開網路架構與介面介紹
     url: https://www.nvidia.com/en-us/networking/
@@ -977,11 +1110,11 @@ global:
     themes:
     - cpo-silicon-photonics
     - custom-asic-vs-gpu
-    notes: 已讀 scale-up／scale-out／scale-across 分工與 NVLink 介紹；產品宣稱、preliminary 規格及客戶實測分開，不引用行銷比較數字當一般保證。
+    notes: 2026-11-05另核讀Introduction與Technology，區分NVLink scale-up、InfiniBand／Ethernet scale-out；不由總覽推定光模組型號或出貨。 已讀 scale-up／scale-out／scale-across 分工與 NVLink 介紹；產品宣稱、preliminary 規格及客戶實測分開，不引用行銷比較數字當一般保證。
     reachability: verified
     type: technical-documents
     access: free
-    checked: '2026-10-16'
+    checked: '2026-11-05'
   - id: kingslide-mechanical
     name: 川湖 MGX 機構滑軌公開說明
     url: https://www.kingslide.com/blog/post/news/identifier/company-news-018-jp/

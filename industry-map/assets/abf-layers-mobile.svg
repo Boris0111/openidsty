@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="850" viewBox="0 0 390 850">
+<title>ABF載板layers研究示意</title>
+<rect x="0" y="0" width="390" height="850" rx="3" fill="#f5f7f3" stroke="none"/>
+<text x="20" y="36" font-family="Microsoft JhengHei, sans-serif" font-size="22" font-weight="700" fill="#24473f">拆開一片有核心ABF載板</text>
+<text x="20" y="66" font-family="Microsoft JhengHei, sans-serif" font-size="14" font-weight="400" fill="#24473f">研究示意｜層數、厚度與比例非實際設計</text>
+<rect x="30" y="105" width="330" height="25" rx="3" fill="#286657" stroke="#6c8273"/>
+<text x="24" y="157" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="400" fill="#24473f">防焊層與焊墊</text>
+<rect x="30" y="209" width="330" height="25" rx="3" fill="#e7cc98" stroke="#6c8273"/>
+<rect x="50" y="217" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="115" y="217" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="180" y="217" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="245" y="217" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="310" y="217" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<circle cx="330" cy="221" r="5" fill="#a16b34"/>
+<text x="24" y="261" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="400" fill="#24473f">上增層：ABF絕緣膜與銅線路</text>
+<rect x="30" y="313" width="330" height="25" rx="3" fill="#e7cc98" stroke="#6c8273"/>
+<rect x="50" y="321" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="115" y="321" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="180" y="321" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="245" y="321" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="310" y="321" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<circle cx="330" cy="325" r="5" fill="#a16b34"/>
+<text x="24" y="365" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="400" fill="#24473f">增層間以微孔連接銅線路</text>
+<rect x="30" y="417" width="330" height="25" rx="3" fill="#c3b584" stroke="#6c8273"/>
+<rect x="60" y="417" width="5" height="25" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="130" y="417" width="5" height="25" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="200" y="417" width="5" height="25" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="270" y="417" width="5" height="25" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="340" y="417" width="5" height="25" rx="3" fill="#a16b34" stroke="none"/>
+<text x="24" y="469" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="400" fill="#24473f">核心：玻纖樹脂基材與通孔</text>
+<rect x="30" y="521" width="330" height="25" rx="3" fill="#e7cc98" stroke="#6c8273"/>
+<rect x="50" y="529" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="115" y="529" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="180" y="529" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="245" y="529" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<rect x="310" y="529" width="40" height="3" rx="3" fill="#a16b34" stroke="none"/>
+<circle cx="330" cy="533" r="5" fill="#a16b34"/>
+<text x="24" y="573" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="400" fill="#24473f">下增層：依電氣與機械設計配置</text>
+<rect x="30" y="625" width="330" height="25" rx="3" fill="#286657" stroke="#6c8273"/>
+<text x="24" y="677" font-family="Microsoft JhengHei, sans-serif" font-size="16" font-weight="400" fill="#24473f">下表面處理與BGA接點</text>
+<text x="20" y="805" font-family="Microsoft JhengHei, sans-serif" font-size="13" font-weight="400" fill="#24473f">增層數量依設計；圖中重複層不代表指定料號</text>
+<text x="20" y="830" font-family="Microsoft JhengHei, sans-serif" font-size="12" font-weight="400" fill="#66776f">依據：TSMC／味之素公開說明；原創研究示意</text>
+</svg>
