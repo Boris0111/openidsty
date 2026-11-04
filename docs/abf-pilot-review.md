@@ -1,0 +1,43 @@
+# ABF 規格圖解試做驗收
+
+日期：2026-11-05。Change：`add-product-spec-diagrams`。目前為演練發布，Boris尚未驗收。
+
+[開啟演練版 ABF 圖解](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=58a8bee9-5087-58b8-b1de-946011f22567#position)
+
+## 本輪內容
+
+- 位置、剖面、分層及五欄製程樹：18節點、21連線，保留原圖全部製程類別與設備候選。
+- 成品交期依Boris選擇採TrendForce第001期：均衡12週、當期48–56週，實際API算出約4–4.7倍；明標2026-09-14歷史期別。
+- TSMC／味之素／Ibiden／南電／景碩官方閱讀範圍與NVIDIA roadmap已登錄；新增提供的Vera Rubin NVL72、中文3DFabric、NVIDIA Networking亦登錄查核版本。SemiWiki只作公開文章發現入口。
+- 未核對的供應商以候選與缺口呈現；沒有相符公開依據的玻纖、CCL、雷射鑽孔交期不填數字。每週自動抓取不在此change範圍。
+
+## 請確認的差異
+
+完整逐項依據見[來源與原圖核對](abf-spec-source-audit.md)。主要差異為：
+
+1. 剖面限定CoWoS-S型式，不代表所有CoWoS或特定Rubin平台。
+2. 增層數量、厚度及上下對稱為研究示意，非指定料號；核心不綁定單一供應商。
+3. 結構SVG只呈現層次，交期與供應狀態放在有來源、期別的節點。
+4. 核心→增層→防焊／表面處理按加工順序連接，再接成品。
+5. 成品交期口徑已依Boris決定替換；成品與長廣設備的紅色沿用原圖，待本次閱讀驗收確認。
+
+## 三種寬度截圖
+
+| 寬度 | 位置 | 實體結構 | 製程與供應商 |
+|---|---|---|---|
+| 1440px | [位置](abf-review-assets/abf-1440-position.png) | [結構](abf-review-assets/abf-1440-structure.png) | [製程樹](abf-review-assets/abf-1440-process.png) |
+| 1024px | [位置](abf-review-assets/abf-1024-position.png) | [結構](abf-review-assets/abf-1024-structure.png) | [製程樹](abf-review-assets/abf-1024-process.png) |
+| 390px | [位置](abf-review-assets/abf-390-position.png) | [結構](abf-review-assets/abf-390-structure.png) | [製程清單](abf-review-assets/abf-390-process.png) |
+
+[成品交期卡片](abf-review-assets/abf-1440-lead-time.png)。1024px製程樹可在框內橫向捲動；390px改依stage順序閱讀。截圖由實際演練頁擷取；拍攝長區塊時只隱藏固定的「跳到主要內容」輔助連結，避免瀏覽器長截圖將它畫入區塊，沒有改動研究內容。
+
+## 驗證記錄
+
+- 程式image：`faa0da07d0e286c4fa1ec5262a8b798b82684751`，branch `worktree-propose-add-product-spec-diagrams`。
+- `validate_map.py` full通過，97筆來源；OpenSpec strict與diff whitespace檢查通過。
+- `deploy-rehearsal` smoke通過，DB migration維持0017。草稿修訂2驗證、預覽、發布成功；發布job `69d4e4d3-ee22-4e5a-9a62-739ecbf4dcb8`。
+- 1440／1024／390px：無頁面水平溢出、無JS例外、無本機HTTP失敗；兩張結構圖於桌機／手機皆成功載入。桌機21連線，手機0條SVG連線，改以文字顯示供給對象。
+- 正式環境容器ID、image、啟動時間、restart數、mount來源／目標／選項與資料庫清單一致。初次比較只因Docker回傳mount陣列順序不同；按Destination排序後逐欄完全一致。未更動正式服務。
+- 本輪只有研究內容、SVG與記錄變更，未重跑已通過的全套程式測試；完整整合、公開快照及其餘四產品仍依後續tasks進行。
+
+原始部署、API及瀏覽器檢查輸出保留於本worktree的 `.work/research-drill/` 與 `.work/abf-references/`，不含owner憑證。Boris驗收結論與日期尚待填寫；依task5.6通過後才開始第6組。

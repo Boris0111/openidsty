@@ -148,7 +148,7 @@
   - `python scripts/validate_map.py` 通過；
   - 完成註記列出查過的官方來源與結果（已登錄、未公開或無法取得）；
   - 列出附圖二、附圖三與官方說法的差異（用語、層次、順序），交 Boris 確認後以官方為準。
-- [ ] 5.4 在 `industry-map/products/product-abf-substrate.md` 寫入以下內容（design D9、D10）：
+- [x] 5.4 （2026-11-05：ABF五stage、18節點、21條連線與原圖設備／供應商候選已寫入；已核對主張帶期別，未核對候選明列缺口。位置／結構引用固定官方文件。full驗證通過；演練實際API與1440／1024／390px畫面確認成品為≈4–4.7倍，採Boris選定的2026-09-14 TrendForce口徑。無來源數字未填圖，紅色維持原圖判讀待5.6驗收）在 `industry-map/products/product-abf-substrate.md` 寫入以下內容（design D9、D10）：
   - 主張：供應商名單與交期／供應狀態，每筆寫明誰、何時、說了什麼，以及 `applicable-period`；
   - 依附圖一寫出 `spec-diagram` 的製程樹：五個 stage、全部節點與設備、供應商；已在地圖的公司用公司引用，其餘用文字；
   - 位置：依 5.3 的官方說明寫出（附圖二上半只作版面參考），並以 `claim-refs` 引用官方文件；
@@ -163,6 +163,7 @@
 - [x] 5.5 （2026-11-05：剖面與分層各desktop／mobile兩版原創SVG完成；full驗證的hash與安全檢查通過，已目視檢查390px與1100px，未轉載官方或週報圖片。剖面限定CoWoS-S型式、層數非實際設計，官方閱讀限制保留於產品）手繪 ABF 的兩張結構 SVG：剖面（附圖二下半）與分層（附圖三），各有 desktop／mobile 兩版，登錄到 `research-assets.yaml`。用語與層次依 5.3 的官方說明，附圖只作版面參考；官方圖片不轉載。
   - 驗證：`validate_map.py` 的資產檢查（hash、SVG 安全規則）通過；圖中標示與製程樹節點名稱及官方用語一致；390px 下文字可讀。
 - [ ] 5.6 **檢查點：Boris 驗收 ABF 試做。** 在演練環境部署本 branch（`deploy-rehearsal --commit <HEAD>`），依 `docs/research-drafts.md` 以草稿匯入並發布研究內容，然後截 1440px、1024px、390px 三種寬度的圖，連同 5.3 的官方差異清單，交給 Boris 對照附圖閱讀驗收。
+  - 2026-11-05：已部署程式提交 `faa0da07d0e2`，smoke通過；草稿 `b6e2522a-c902-436b-912a-43e190f7c5ed` 修訂2驗證、預覽、發布成功，演練release為 `58a8bee9-5087-58b8-b1de-946011f22567`。三種寬度均無頁面水平溢出、JS錯誤或本機失敗請求，圖資載入成功；正式容器、image、資料庫清單與volume指紋不變。截圖與差異檢視入口見 `docs/abf-pilot-review.md`；Boris尚未驗收，本項不勾選，第6組尚未開始。
   - 驗證：Boris 的驗收結論與日期記在完成註記。要改的版型或內容先修正並重新驗收；通過後才開始第 6 組。
   - 正式服務指紋不變。
 
