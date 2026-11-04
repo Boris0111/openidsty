@@ -1,7 +1,7 @@
 // Synthetic public snapshot for the static build checks; the real snapshot comes from backend/app/public_snapshot.py.
 import {createHash} from 'node:crypto';
 import type {Segment,Theme,AssessmentResponse,EvidenceSource,GraphData,Industry,SegmentLink,TechnicalProfile} from '../../lib/types';
-import type {ResearchDetail,ResearchGraph,ResearchSummary,ChainIndexItem,ResearchCitation} from '../../lib/research-api';
+import type {ResearchDetail,ResearchGraph,ResearchSummary,ChainIndexItem,ResearchCitation,SpecDiagram} from '../../lib/research-api';
 
 export const RELEASE='00000000-0000-4000-8000-000000000001';
 const SCHEMA='research-v1',PUBLISHED='2026-10-20T17:43:56Z';
@@ -61,6 +61,24 @@ const citation:ResearchCitation={document_id:'document-cold-plate',revision_id:'
   locator:'sec-3',applicable_period:'2026',stance:'supporting'};
 const chainItem:ChainIndexItem={id:'application-liquid-cooling',name:'液冷供應鏈',summary:'熱怎麼送出去',question:'熱怎麼送出去？',
   segments:[{id:'segment-thermal',name:'散熱'}],steps:['取熱','排熱'],assets:[{id:'diagram-cooling',url:assetUrl(),alt:'液冷步驟圖',attribution:'合成圖解'}]};
+// A product spec diagram in the export's shape: the structure art reuses the snapshot's one asset file.
+const spec:SpecDiagram={as_of:'2026-10-25',
+  position:{chain:[{items:[{label:'GPU 晶片',note:null,ref:null}]},{items:[{label:'機櫃液冷迴路',note:'冷板接在晶片上',ref:null}]},{items:[{label:'資料中心',note:null,ref:null}]}],
+    enters_at:2,entry_note:'在晶片端取熱',sources:['S1'],gaps:[]},
+  structure:{depicts:'合成冷板剖面示意',assets:['desktop','mobile'].map(kind=>({id:'asset-cold-plate-'+kind,url:assetUrl(),alt:'合成冷板剖面',attribution:'合成原創'})),
+    sources:[],gaps:['已查合成原廠官方頁，未公開剖面圖。']},
+  stages:[{id:'material',label:'材料'},{id:'process',label:'製程'},{id:'product',label:'成品'}],
+  nodes:[
+    {id:'copper',stage:'material',kind:'material',label:'無氧銅',note:null,ref:null,feeds:['machining'],fed_by:[],equipment:[],sources:['S1'],gaps:[],
+      suppliers:[{kind:'text',name:'合成銅材商',code:'未上市',listing:null,home:'TW',listed_as:null,taiwan:true}],
+      status:{level:'strained',basis:'lead-time',summary:'合成交期說明',sources:['S1'],normal_text:'4 週',current_text:'6 週',multiplier:{low:1.5,high:1.5,display:'≈1.5 倍'}}},
+    {id:'machining',stage:'process',kind:'process',label:'微通道加工',note:'切削 → 焊接 → 測漏',ref:null,feeds:['cold-plate'],fed_by:['copper'],sources:[],gaps:[],suppliers:[],status:null,
+      equipment:[{label:'測漏設備',note:null,suppliers:[],status:null,sources:[],gaps:['尚未核對設備供應商。']}]},
+    {id:'cold-plate',stage:'product',kind:'product',label:'冷板',note:null,ref:null,feeds:[],fed_by:['machining'],equipment:[],sources:['S1'],gaps:[],status:null,
+      suppliers:[{kind:'company',id:'company-avc',name:'奇鋐',code:'3017',taiwan:true}]}],
+  sources:[{label:'S1',claim_id:'claim-product-cold-plate',statement:'冷板的合成主張',confidence:'inference',reviewed:'2026-10-01',
+    evidence:[{title:'合成冷板說明',publisher:'合成標準組織',document_kind:'formal-specification',document_id:'document-cold-plate',revision_id:'rev-1',
+      version_label:'1.0',published:'2026-01-01',url:'https://example.org/cold-plate',locator:'sec-3',stance:'supporting',applicable_period:'2026'}]}]};
 function detail(entity:ResearchSummary):ResearchDetail{
   const base:ResearchDetail={...entity,markdown:`## 研究內容\n\n${entity.name}的合成研究，相關：[冷板](/next?focus=product-cold-plate)。`,content:{},
     claims:[{id:'claim-'+entity.id,statement:entity.name+'的合成主張',confidence:'inference',conditions:['合成條件'],reviewed:'2026-10-01',evidence:[citation]}],
@@ -68,8 +86,9 @@ function detail(entity:ResearchSummary):ResearchDetail{
     trail:entity.kind==='company'?[]:[{id:'segment-thermal',kind:'segment',name:'散熱',url:'/?layer=ai-server&segment=thermal'}]};
   if(entity.kind==='application')return {...base,chain:{question:'熱怎麼送出去？',steps:[{label:'取熱',note:null,products:[{id:'product-cold-plate',name:'冷板',companies:[{id:'company-avc',name:'奇鋐'}]}]},{label:'排熱',note:null,products:[]}],
     other_products:[],diagram:{concept:{id:'concept-thermal-resistance',name:'熱阻'},assets:chainItem.assets}}};
+  if(entity.kind==='product')return {...base,spec_diagram:spec,spec_diagram_refs:[],chains:[{id:chainItem.id,name:chainItem.name,question:chainItem.question,steps:[{label:'取熱',here:true},{label:'排熱',here:false}],products:[{id:'product-cold-plate',name:'冷板'}]}]};
   if(entity.kind==='product'||entity.kind==='role')return {...base,chains:[{id:chainItem.id,name:chainItem.name,question:chainItem.question,steps:[{label:'取熱',here:true},{label:'排熱',here:false}],products:[{id:'product-cold-plate',name:'冷板'}]}]};
-  if(entity.kind==='company')return {...base,content:{roles:[{segment_id:'segment-thermal',description:'散熱角色'}],listings:[{ticker:entity.id==='company-tsmc'?'2330.TW':'3017.TW',market:'TW'}]}};
+  if(entity.kind==='company')return {...base,spec_diagram_refs:entity.id==='company-avc'?[{product_id:'product-cold-plate',product_name:'冷板',node_id:'cold-plate',node_label:'冷板'}]:[],content:{roles:[{segment_id:'segment-thermal',description:'散熱角色'}],listings:[{ticker:entity.id==='company-tsmc'?'2330.TW':'3017.TW',market:'TW'}]}};
   if(entity.kind==='segment')return {...base,legacy_return:{url:'/?layer='+layers[entity.id.slice(8)]+'&segment='+entity.id.slice(8),label:'回到「'+entity.name+'」產業地圖'}};
   return base;
 }

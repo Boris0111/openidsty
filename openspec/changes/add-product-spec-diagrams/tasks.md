@@ -115,7 +115,7 @@
 
 ## 4. 公開快照
 
-- [ ] 4.1 公開快照納入規格圖解：
+- [x] 4.1 （2026-11-05：fixture 的冷板加上規格圖解（結構圖沿用快照內唯一的資產檔），奇鋐加上反向連結。新增 `frontend/tests/static/spec-diagram.spec.ts`：1440px 與 390px 三段可讀、結構圖實際載入、徽章帶倍數、頁面不溢出，公司頁列出所在規格圖解。`build:static`（fixture，`--no-crawl`）成功且 leak scan 通過，`test:e2e:static` 55 passed，crawl 本身也走過冷板產品頁，沒有 `/api` 請求與 404）公開快照納入規格圖解：
   - `frontend/tests/static/fixture-snapshot.ts` 與 `scripts/write-fixture-snapshot.mjs` 加入一個含規格圖解、反向連結與範例 SVG 的產品；
   - `docs/public-snapshot.md` 的公開清單加入「產品規格圖解（含有日期的供應狀態）」，並說明它與題材指標數值的差別。
 
