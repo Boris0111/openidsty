@@ -106,6 +106,147 @@ research 為跨物件研究頁，另填 `related-ids`（至少一筆），散文
 
 `research-assets.yaml` 為 `schema-version: research-v1`、assets 陣列；每筆 id 為 `asset-<kebab-case>`、path 為 `assets/` 內相對路徑、sha256 為實際 bytes 的 64 位小寫 hex、media-type 為 image/png、image/jpeg、image/webp 或 image/svg+xml、alt（中文圖意）、license、attribution（各非空文字）。只加入原創或有使用權資產。單檔上限 10 MiB，拒絕 symlink、越界路徑及不符格式；SVG 禁止 script、事件屬性、foreignObject、DTD／entity 及外部引用。資產引用在發布後以 hash 定址，修改圖必須產生新的 hash。
 
+### 產品規格圖解（選填，僅產品）
+
+產品可加 `spec-diagram`。讀者頁依序呈現三段：供應鏈位置、實體結構、製程與供應商（製程樹）。沒有這個欄位的產品照舊有效；其他 kind 宣告時驗證拒絕。
+
+| 欄位 | 規範 |
+|---|---|
+| as-of | 資料截至日，加引號 `YYYY-MM-DD`。供應狀態引用的主張，`reviewed` 不得晚於這一天 |
+| position | 產品在供應鏈上的接入位置，欄位如下：<br>• `chain`：依序的步驟，至少兩步。每步只有 `items`，至少一項；每項 `label` 必填，`note`、`ref` 選填，`ref` 必須可解析。<br>• `enters-at`：從 1 起算的步驟序號。<br>• `entry-note`：接入方式。<br>• `claim-refs` 與 `gaps`：至少要有一項。 |
+| structure | 實體結構圖，欄位如下：<br>• `depicts`：所示的產品世代或平台。<br>• `assets`：至少一對 `-desktop`／`-mobile`，須登錄在 `research-assets.yaml`。<br>• `claim-refs` 與 `gaps`：至少要有一項。 |
+| stages | 依閱讀順序列出的 `{id, label}`，至少兩個；每個 stage 至少有一個節點 |
+| nodes | 製程樹節點，欄位見下表 |
+
+| 節點欄位 | 規範 |
+|---|---|
+| id | 同檔唯一的 kebab-case |
+| stage | 引用 `stages` 的 id |
+| kind | `material`／`process`／`product`。`product` 恰好一個，位於最後一個 stage，代表本產品本身，不寫 `ref` 也不寫 `feeds` |
+| label／note | `label` 必填，`note` 選填 |
+| ref | 選填，連到既有 entity；被引用的產品頁會顯示「出現在哪些規格圖解」 |
+| feeds | 供給哪些節點，只能指向同一或之後的 stage。整棵樹必須無環，每個節點都要能沿 `feeds` 到達 product。這和產業地圖允許真實回路不同 |
+| suppliers | 見下方「供應商」 |
+| equipment | 只在 `process`／`product` 節點使用。每項 `label` 必填，可有 `note`、`suppliers`、`status`、`claim-refs`、`gaps` |
+| status | 見下方「供應狀態」 |
+| claim-refs | 引用**同檔** `claims` 的 id |
+| gaps | 沿用本文件的 gap 格式 |
+
+列出 `suppliers` 的節點或設備，`claim-refs` 與 `gaps` 至少要有一項。名單只表示有供應能力的候選，不是對特定客戶的已確認交易。
+
+**供應商**：以下兩種寫法二擇一。
+
+- `{company: company-...}`：引用地圖既有公司，讀者頁可以點進公司頁。
+- `{name, listing, home, listed-as?}`：只供顯示的文字，不建立公司，也不進入搜尋、公司比較或影響遍歷。
+  - `listing`：上市代號，未上市寫 `null`。格式依本文件「代號格式」；另外只在這裡接受中國 A 股 `NNNNNN.SZ`／`NNNNNN.SS` 與維也納 `XXX.VI`，公司 `listings` 的市場列舉不因此擴充。
+  - `listed-as`：代號屬於母公司時，寫母公司名稱。
+  - `home`：所屬地區，為 TW／US／JP／KR／CN／HK／DE／NL／AT 之一。讀者頁依 `home: TW` 顯示台廠樣式，台灣未上市公司也一樣。
+  - 代號若已屬於地圖公司（`listings` 或 `legacy-keys`），驗證拒絕，必須改用 `company` 引用。
+
+**供應狀態**：
+
+| 欄位 | 規範 |
+|---|---|
+| level | `tight`（紅）／`strained`（黃）／`normal`，由維護者判定後寫入 |
+| basis | `lead-time`（交期）／`allocation`（配額）／`booked-until`（排程到某年） |
+| normal／current | 只用於 `lead-time`，兩者都必填。格式為 `{low, high?, unit}`，數字為正，`unit` 為 week／month，且兩者單位相同。`current` 可加 `or-more: true` 表示「以上」，但不可同時寫 `high` |
+| booked-until | 只用於 `booked-until`，格式為 `YYYY` 或 `YYYY-MM` |
+| summary | 必填的簡述 |
+| claim-refs | 至少一筆 |
+
+倍數不手填，由後端計算：
+- 下限 = `current.low` ÷ `normal.high`（`normal` 沒有 `high` 時用 `low`）。
+- 上限 = `current.high` ÷ `normal.low`（`current` 沒有 `high`，或標了 `or-more` 時，用 `current.low`）。
+- 結果四捨五入到小數一位。
+
+沒有 `status` 的節點或設備，讀者頁顯示「無交期數字」。
+
+供應狀態是有日期、有來源的研究主張，隨研究版本發布，公開快照也會收錄。它是下方「記錄要看什麼」原則的唯一例外，`kpis`／`signals` 仍不寫數值。交期主張寫成「誰、何時、說了什麼」，`applicable-period` 寫該說法的期間；估計值要寫明估計者，不寫成事實。
+
+**位置與結構的依據，官方來源優先**：
+
+- 來源優先順序：產品定義者的官方文件（產品圖、結構說明、技術白皮書、roadmap、法說會簡報）→ 標準組織的正式規範 → 供應商官方產品頁 → 媒體與第三方。
+- 產品定義者（例如 TSMC、NVIDIA、記憶體原廠）或標準組織已公開產品圖、結構說明或 roadmap 時，以官方為準：
+  - 位置與結構的用語、層次與順序照官方。
+  - 主張以「固定文件」引用 `technical-documents.yaml`，`doc-kind` 依文件性質選 `roadmap`、`vendor-explanation` 或 `formal-specification`。
+  - 週報、媒體等第三方說法與官方不一致時以官方為準，不把第三方版本畫進圖。
+- roadmap 只證明廠商的規劃，不證明出貨或客戶採用。主張要寫成規劃，讀者頁會標示「規劃」。
+- 沒有官方資料時，以 `gaps` 寫明查過哪些官方來源，通常是 `not-public` 或 `not-obtained`。
+- 官方圖片未取得使用權時不登錄為資產。結構圖原創重繪，用語與官方一致，並由來源清單連到原文。
+
+驗證器只檢查結構與引用，無法判斷某份文件是否真的是官方、是否為最新版，這仍要靠維護者查核。
+
+下例為欄位示意，不是查核內容。`tests/test_research_schema.py` 會直接取用這段 YAML 作為合法基準，修改範例時要確保它仍能通過驗證。範例引用的 claim、資產、公司與產品，必須存在於同一份地圖中。
+
+<!-- spec-diagram-example -->
+```yaml
+spec-diagram:
+  as-of: '2026-10-25'
+  position:
+    chain:
+      - items:
+          - {label: GPU／ASIC 晶片}
+          - {label: HBM 記憶體, ref: product-hbm-stack}
+      - items:
+          - {label: CoWoS 先進封裝, note: CoW 放上中介層，oS 再接到載板}
+      - items:
+          - {label: 伺服器主機板}
+    enters-at: 2
+    entry-note: 在 oS 這一步接入
+    claim-refs: [official-flow]
+  structure:
+    depicts: 2.5D 封裝用 ABF 載板示意
+    assets: [asset-example-structure-desktop, asset-example-structure-mobile]
+    gaps:
+      - status: not-public
+        reason: 已查載板廠官方產品頁，未公開層次結構圖；此圖為研究示意。
+  stages:
+    - {id: material, label: 材料}
+    - {id: process, label: 製程（掛上設備）}
+    - {id: product, label: 成品}
+  nodes:
+    - id: glass-cloth
+      stage: material
+      kind: material
+      label: 玻纖布
+      note: 低熱膨脹玻纖布
+      feeds: [core-build]
+      suppliers:
+        - {name: 範例材料商, listing: '9999.T', home: JP}
+        - {name: 範例台灣未上市廠, listing: null, home: TW}
+      claim-refs: [cloth-suppliers]
+      status:
+        level: tight
+        basis: lead-time
+        normal: {low: 8, unit: week}
+        current: {low: 30, unit: week, or-more: true}
+        summary: 主要供應商新產能尚未開出
+        claim-refs: [cloth-lead-time]
+    - id: core-build
+      stage: process
+      kind: process
+      label: 核心板製程
+      note: 機械鑽孔 → 通孔電鍍 → 線路成像
+      feeds: [substrate]
+      equipment:
+        - label: 真空壓膜機
+          suppliers:
+            - {name: 範例設備商, listing: '9998.T', home: JP}
+          claim-refs: [laminator]
+          status: {level: tight, basis: booked-until, booked-until: '2031', summary: 訂單排到 2031 年, claim-refs: [laminator]}
+        - label: 雷射鑽孔機
+          gaps:
+            - status: not-researched
+              reason: 尚未核對設備供應商。
+    - id: substrate
+      stage: product
+      kind: product
+      label: ABF 載板
+      suppliers:
+        - {company: company-3037-tw}
+      claim-refs: [makers]
+```
+
 ### 維護與相容流程
 
 新增公司前先搜尋 ID、legacy keys、listing 與官方識別；無法確認同一法律主體時保留獨立身分，不按近似名合併。新研究的 aliases／CIK 只維護 `companies/`；`data/company-research.yaml` 保留為舊匯入相容輸入，其舊關係不因搬移而升級確定性。`scripts/bootstrap_company_registry.py` 僅供首次遷移，目錄已存在就拒絕覆寫；不是日常產生 ID 的工具。經兩入口編輯時仍走同一 draft／驗證／發布，不直接寫正式 DB。
@@ -146,6 +287,8 @@ signals:                         # 必填，至少一筆。什麼事件代表轉
 ### 重要原則：記錄「要看什麼」而非「現在是多少」
 
 `kpis` 與 `signals` 寫的是**觀察對象**，不是當下數值。寫「液冷滲透率」而不是「液冷滲透率約 20%」—— 數字會過時，地圖不負責承載動態資訊。
+
+唯一的例外是產品規格圖解的供應狀態（交期、配額、排程年份），見「產品規格圖解」一節。它必須是有日期、有來源的研究主張，並標示資料截至日；`kpis`／`signals` 仍不寫數值。
 
 ---
 

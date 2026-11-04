@@ -252,6 +252,203 @@ class ResearchSchemaTests(unittest.TestCase):
         self.write({**self.company, 'question': '這家公司做什麼？'})
         self.check('question is only for applications')
 
+    # --- product spec diagrams -------------------------------------------------
+
+    PRODUCT_BODY = '\n## 定義與用途\n\n測試\n\n## 採用條件與限制\n\n測試\n\n## 供應角色與公司\n\n測試\n'
+
+    def readme_spec(self):
+        """The README example is the valid baseline, so the documented shape cannot drift from the validator."""
+        import re
+        text = (ROOT / 'industry-map/README.md').read_text(encoding='utf-8')
+        block = re.search(r'<!-- spec-diagram-example -->\s*```yaml\n(.*?)```', text, re.S)
+        self.assertIsNotNone(block, 'README must keep the spec-diagram example block')
+        return yaml.safe_load(block.group(1))['spec-diagram']
+
+    def spec_fixture(self):
+        common = {'schema-version': 'research-v1', 'aliases': [], 'reviewed': '2026-10-25', 'gaps': [],
+                  'definition': '測試', 'purpose': '測試', 'boundary': '測試', 'adoption-conditions': ['測試'],
+                  'bottlenecks': ['測試'], 'substitution-limits': ['測試']}
+        self.write({**self.company, 'entity-id': 'company-3037-tw', 'legacy-keys': ['3037.TW'], 'listings': [
+            {'ticker': '3037.TW', 'market': 'TW', 'exchange': 'XTAI', 'share-class': '普通股', 'valid-from': None, 'valid-to': None}]})
+        self.write({**common, 'entity-id': 'product-hbm-stack', 'kind': 'product', 'name-zh': 'HBM', 'summary': '測試',
+                    'reviewed': None, 'claims': [], 'gaps': ['未研究']}, self.PRODUCT_BODY)
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
+        (self.root / 'assets').mkdir(exist_ok=True)
+        assets = []
+        for variant in ('desktop', 'mobile'):
+            (self.root / 'assets' / ('structure-' + variant + '.svg')).write_bytes(svg)
+            assets.append({'id': 'asset-example-structure-' + variant, 'path': 'assets/structure-' + variant + '.svg',
+                           'sha256': hashlib.sha256(svg).hexdigest(), 'media-type': 'image/svg+xml',
+                           'alt': '結構示意', 'license': '原創', 'attribution': '測試'})
+        (self.root / 'research-assets.yaml').write_text(
+            yaml.safe_dump({'schema-version': 'research-v1', 'assets': assets}, allow_unicode=True), encoding='utf-8')
+        base = self.claim()
+        claims = [{**copy.deepcopy(base), 'id': key, 'reviewed': reviewed} for key, reviewed in [
+            ('official-flow', '2026-10-16'), ('cloth-suppliers', '2026-10-16'), ('cloth-lead-time', '2026-10-25'),
+            ('laminator', '2026-10-20'), ('makers', '2026-10-16'), ('late', '2026-11-02')]]
+        self.spec_product = {**common, 'entity-id': 'product-abf-substrate', 'kind': 'product', 'name-zh': 'ABF 載板',
+                             'summary': '測試', 'claims': claims, 'spec-diagram': self.readme_spec()}
+        self.write_spec()
+        return self.spec_product['spec-diagram']
+
+    def write_spec(self):
+        self.write(self.spec_product, self.PRODUCT_BODY)
+
+    def spec_case(self, mutate, expected):
+        spec = self.spec_fixture()
+        mutate(spec)
+        self.write_spec()
+        self.check(expected)
+
+    def node(self, spec, key):
+        return next(node for node in spec['nodes'] if node['id'] == key)
+
+    def test_spec_diagram_readme_example_is_valid(self):
+        self.spec_fixture()
+        self.check()
+
+    def test_spec_diagram_only_on_products(self):
+        self.spec_fixture()
+        self.write({**self.company, 'spec-diagram': self.readme_spec()})
+        self.check('spec-diagram is only for products')
+
+    def test_spec_diagram_tree_must_flow_forward_into_one_product(self):
+        def earlier(spec):
+            self.node(spec, 'core-build')['feeds'] = ['glass-cloth', 'substrate']
+        def cycle(spec):
+            spec['nodes'].append({'id': 'resin', 'stage': 'material', 'kind': 'material', 'label': '樹脂', 'feeds': ['glass-cloth']})
+            self.node(spec, 'glass-cloth')['feeds'] = ['core-build', 'resin']
+        def two_products(spec):
+            spec['nodes'].append({'id': 'other', 'stage': 'product', 'kind': 'product', 'label': '另一個成品'})
+        def orphan(spec):
+            spec['nodes'].append({'id': 'resin', 'stage': 'material', 'kind': 'material', 'label': '樹脂'})
+        def product_not_last(spec):
+            spec['stages'].append({'id': 'after', 'label': '之後'})
+            spec['nodes'].append({'id': 'pack', 'stage': 'after', 'kind': 'process', 'label': '包裝'})
+        def empty_stage(spec):
+            spec['stages'].insert(0, {'id': 'raw', 'label': '上游原料'})
+        def unknown_target(spec):
+            self.node(spec, 'glass-cloth')['feeds'] = ['core-build', 'missing']
+        for mutate, expected in [(earlier, 'feeds glass-cloth in an earlier stage'), (cycle, 'process tree has a cycle'),
+                                 (two_products, 'needs exactly one product node'), (orphan, 'node resin cannot reach the product'),
+                                 (product_not_last, 'must sit in the last stage'), (empty_stage, 'stage raw has no nodes'),
+                                 (unknown_target, 'feeds unresolved node missing')]:
+            with self.subTest(expected=expected):
+                self.spec_case(mutate, expected)
+
+    def test_spec_diagram_position_and_structure_need_grounding_and_paired_assets(self):
+        def position_bare(spec):
+            del spec['position']['claim-refs']
+        def structure_bare(spec):
+            del spec['structure']['gaps']
+        def missing_asset(spec):
+            spec['structure']['assets'][1] = 'asset-missing-mobile'
+        def unpaired(spec):
+            spec['structure']['assets'] = ['asset-example-structure-desktop', 'asset-example-structure-desktop']
+        def depicts(spec):
+            spec['structure']['depicts'] = ' '
+        def enters(spec):
+            spec['position']['enters-at'] = 9
+        def position_ref(spec):
+            spec['position']['chain'][0]['items'][1]['ref'] = 'product-missing'
+        for mutate, expected in [(position_bare, 'position needs claim-refs or gaps'),
+                                 (structure_bare, 'structure needs claim-refs or gaps'),
+                                 (missing_asset, 'structure asset asset-missing-mobile unresolved'),
+                                 (unpaired, 'needs both -desktop and -mobile'), (depicts, 'structure depicts must be nonempty'),
+                                 (enters, 'enters-at must be a step number'), (position_ref, 'position ref unresolved')]:
+            with self.subTest(expected=expected):
+                self.spec_case(mutate, expected)
+
+    def test_spec_diagram_suppliers_are_company_or_display_text(self):
+        def both(spec):
+            self.node(spec, 'substrate')['suppliers'] = [{'company': 'company-3037-tw', 'name': '欣興'}]
+        def listed_company(spec):
+            self.node(spec, 'glass-cloth')['suppliers'][0] = {'name': '欣興', 'listing': '3037.TW', 'home': 'TW'}
+        def legacy_key(spec):
+            self.node(spec, 'glass-cloth')['suppliers'][0] = {'name': '範例', 'listing': '1234.TW', 'home': 'TW'}
+        def bad_listing(spec):
+            self.node(spec, 'glass-cloth')['suppliers'][0]['listing'] = '3110.TOKYO'
+        def home(spec):
+            self.node(spec, 'glass-cloth')['suppliers'][0]['home'] = 'XX'
+        def no_listing_key(spec):
+            del self.node(spec, 'glass-cloth')['suppliers'][0]['listing']
+        def unknown_company(spec):
+            self.node(spec, 'substrate')['suppliers'] = [{'company': 'company-missing'}]
+        for mutate, expected in [(both, 'either a company reference or name text'),
+                                 (listed_company, 'listing 3037.TW belongs to map company company-3037-tw'),
+                                 (legacy_key, 'listing 1234.TW belongs to map company company-example'),
+                                 (bad_listing, 'listing 3110.TOKYO invalid'), (home, 'supplier home must be one of'),
+                                 (no_listing_key, 'needs name, listing (or null) and home'),
+                                 (unknown_company, 'supplier company unresolved')]:
+            with self.subTest(expected=expected):
+                self.spec_case(mutate, expected)
+
+    def test_spec_diagram_accepts_display_only_markets_and_parent_listing(self):
+        spec = self.spec_fixture()
+        self.node(spec, 'glass-cloth')['suppliers'] += [
+            {'name': '大族數控', 'listing': '301200.SZ', 'home': 'CN'}, {'name': 'AT&S', 'listing': 'ATS.VI', 'home': 'AT'},
+            {'name': 'MacDermid Alpha', 'listing': 'ESI', 'home': 'US', 'listed-as': 'Element Solutions'}]
+        self.write_spec()
+        self.check()
+
+    def test_spec_diagram_suppliers_need_sources_or_gaps(self):
+        def bare(spec):
+            del self.node(spec, 'glass-cloth')['claim-refs']
+        def unknown_claim(spec):
+            self.node(spec, 'glass-cloth')['claim-refs'] = ['missing']
+        def bare_equipment(spec):
+            del self.node(spec, 'core-build')['equipment'][1]['gaps']
+            self.node(spec, 'core-build')['equipment'][1]['suppliers'] = [{'name': '範例', 'listing': None, 'home': 'JP'}]
+        for mutate, expected in [(bare, 'node glass-cloth lists suppliers without claim-refs or gaps'),
+                                 (unknown_claim, 'claim-ref missing unresolved'),
+                                 (bare_equipment, 'equipment 雷射鑽孔機 lists suppliers without claim-refs or gaps')]:
+            with self.subTest(expected=expected):
+                self.spec_case(mutate, expected)
+
+    def test_spec_diagram_status_is_a_dated_sourced_claim(self):
+        status = lambda spec: self.node(spec, 'glass-cloth')['status']
+        def late(spec):
+            status(spec)['claim-refs'] = ['late']
+        def units(spec):
+            status(spec)['current']['unit'] = 'month'
+        def allocation(spec):
+            status(spec)['basis'] = 'allocation'
+        def booked(spec):
+            equipment = self.node(spec, 'core-build')['equipment'][0]['status']
+            equipment['booked-until'] = '2031-13'
+        def level(spec):
+            status(spec)['level'] = 'red'
+        def no_claims(spec):
+            status(spec)['claim-refs'] = []
+        def high_and_more(spec):
+            status(spec)['current']['high'] = 40
+        def reversed_span(spec):
+            status(spec)['normal'].update({'low': 10, 'high': 8})
+        def missing_current(spec):
+            del status(spec)['current']
+        for mutate, expected in [(late, 'status claim late reviewed after as-of 2026-10-25'),
+                                 (units, 'must use the same unit'),
+                                 (allocation, 'allocation status must not carry lead times'),
+                                 (booked, 'booked-until must be YYYY or YYYY-MM'),
+                                 (level, 'status level must be'), (no_claims, 'status claim-refs needs at least 1'),
+                                 (high_and_more, 'or-more must be true and cannot carry high'),
+                                 (reversed_span, 'high is below low'), (missing_current, 'needs normal and current')]:
+            with self.subTest(expected=expected):
+                self.spec_case(mutate, expected)
+
+    def test_spec_diagram_equipment_only_on_process_and_product(self):
+        def material_equipment(spec):
+            self.node(spec, 'glass-cloth')['equipment'] = [{'label': '織布機', 'gaps': ['未研究']}]
+        def product_ref(spec):
+            self.node(spec, 'substrate')['ref'] = 'product-hbm-stack'
+        def unknown_field(spec):
+            self.node(spec, 'glass-cloth')['owner'] = 'x'
+        for mutate, expected in [(material_equipment, 'equipment is only for process and product nodes'),
+                                 (product_ref, 'is this product and takes no ref'),
+                                 (unknown_field, 'node must be a mapping of known fields')]:
+            with self.subTest(expected=expected):
+                self.spec_case(mutate, expected)
+
 
 if __name__ == '__main__':
     unittest.main()

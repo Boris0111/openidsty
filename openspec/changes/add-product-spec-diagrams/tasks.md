@@ -21,13 +21,13 @@
 
 ## 1. Schema 與驗證器
 
-- [ ] 1.1 在 `industry-map/README.md` 新增「產品規格圖解」一節（design D1、D2、D5）。
+- [x] 1.1 （2026-11-05：README 新增「產品規格圖解（選填，僅產品）」與「記錄要看什麼」的例外段，AGENTS.md 同步一句；範例放在 `<!-- spec-diagram-example -->` 標記區塊，`test_spec_diagram_readme_example_is_valid` 直接讀它當合法基準並通過）在 `industry-map/README.md` 新增「產品規格圖解」一節（design D1、D2、D5）。
   - 內容：欄位表、完整 YAML 範例、stage 與連線規則、供應商的兩種寫法、CN／AT 只用於顯示的代號格式、`home` 列舉、供應狀態與倍數規則、`as-of` 規則。
   - 另寫入「位置與結構的依據」：`claim-refs` 或 `gaps` 二擇一、`structure.depicts`、官方來源優先順序、roadmap 標示為規劃、官方圖片不轉載改原創重繪（design D10）。
   - 修訂「記錄要看什麼而非現在是多少」一節：加上規格圖解供應狀態這個例外，並寫明 `kpis`／`signals` 不變。
   - `AGENTS.md`「慣例」中 kpis／signals 那一條同步補一句，指向 README。
   - 驗證：README 範例原樣複製成 1.2 的合法 fixture，可以通過驗證。
-- [ ] 1.2 在 `scripts/research_schema.py` 新增 `spec_diagrams()`，於 `flows()` 之後由 `validate_research()` 呼叫，逐項實作 design D2。
+- [x] 1.2 （2026-11-05：`spec_diagrams()` 加上 `SpecDiagramCheck`；`tests/test_research_schema.py` 新增 9 個測試、40 個突變子案例全數通過；`run_validator_tests.py` 全部通過，`validate_map.py` full 與 `--skip-prose` 對現有地圖都通過。另檢查：stage 沒有節點、成品不在最後一個 stage、`feeds` 指向不存在的節點、成品帶 `ref`、未知欄位）在 `scripts/research_schema.py` 新增 `spec_diagrams()`，於 `flows()` 之後由 `validate_research()` 呼叫，逐項實作 design D2。
   - 驗證：在 `tests/test_research_schema.py` 新增合法 fixture 與突變案例，每一類錯誤都被攔下，且訊息指出檔案與欄位。突變案例包括：
     - 非產品宣告；
     - 連線指回較早的 stage、有環、兩個成品、孤立節點；

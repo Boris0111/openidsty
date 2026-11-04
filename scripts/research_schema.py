@@ -479,6 +479,334 @@ class ResearchValidator:
                     named.add(product)
 
 
+    def spec_diagrams(self):
+        """Product-only spec diagrams: chain position, structure art, and an acyclic process tree into one product."""
+        taken = {}  # tickers already owned by a map company: text suppliers must reference that company instead
+        for key, obj in self.entities.items():
+            if obj['kind'] == 'company':
+                for old in obj.get('legacy-keys') or []:
+                    if isinstance(old, str):
+                        taken.setdefault(old, key)
+                for listing in obj.get('listings') or []:
+                    if isinstance(listing, dict) and isinstance(listing.get('ticker'), str):
+                        taken.setdefault(listing['ticker'], key)
+        for segment in self.segments.values():
+            for company in segment.get('companies') or []:
+                if isinstance(company, dict) and isinstance(company.get('ticker'), str):
+                    taken.setdefault(company['ticker'], 'segment ' + str(segment.get('segment')))
+        for key, obj in self.entities.items():
+            if 'spec-diagram' not in obj:
+                continue
+            path = obj['_path']
+            if obj['kind'] != 'product':
+                self.fail(path, 'spec-diagram is only for products')
+                continue
+            SpecDiagramCheck(self, path, obj, taken).run()
+
+
+SPEC_KEYS = {'as-of', 'position', 'structure', 'stages', 'nodes'}
+SPEC_NODE_KEYS = {'id', 'stage', 'kind', 'label', 'note', 'ref', 'feeds', 'suppliers', 'status', 'equipment', 'claim-refs', 'gaps'}
+SPEC_EQUIPMENT_KEYS = {'label', 'note', 'suppliers', 'status', 'claim-refs', 'gaps'}
+SPEC_STATUS_KEYS = {'level', 'basis', 'normal', 'current', 'booked-until', 'summary', 'claim-refs'}
+SPEC_LEVELS = ('tight', 'strained', 'normal')
+SPEC_BASES = ('lead-time', 'allocation', 'booked-until')
+SPEC_UNITS = ('week', 'month')
+SPEC_HOMES = ('TW', 'US', 'JP', 'KR', 'CN', 'HK', 'DE', 'NL', 'AT')
+# Display-only listing forms. The map's own ticker forms, plus China A-shares and Vienna, which company listings do not accept.
+SPEC_LISTINGS = tuple(re.compile(p) for p in (
+    r'\d{4}\.TWO?', r'[A-Z]{1,5}', r'\d{6}\.KS', r'[0-9A-Z]{4}\.T', r'\d{4,5}\.HK',
+    r'[A-Z0-9]{1,6}\.DE', r'[A-Z0-9]{1,6}\.AS', r'\d{6}\.(?:SZ|SS)', r'[A-Z]{2,5}\.VI'))
+
+
+class SpecDiagramCheck:
+    def __init__(self, validator, path, obj, taken):
+        self.v, self.path, self.obj, self.taken = validator, path, obj, taken
+        self.spec = obj['spec-diagram']
+
+    def fail(self, message):
+        self.v.fail(self.path, 'spec-diagram ' + message)
+
+    def run(self):
+        spec = self.spec
+        if not isinstance(spec, dict):
+            self.fail('must be a mapping')
+            return
+        if set(spec) != SPEC_KEYS:
+            self.fail('needs exactly as-of, position, structure, stages and nodes')
+        self.v.day(spec.get('as-of'), self.path, 'spec-diagram as-of')
+        self.as_of = spec.get('as-of') if isinstance(spec.get('as-of'), str) else None
+        self.position(spec.get('position'))
+        self.structure(spec.get('structure'))
+        self.tree(spec.get('stages'), spec.get('nodes'))
+
+    def claim_refs(self, value, label, minimum=0):
+        found = []
+        for ref in self.v.array(value if value is not None else [], self.path, 'spec-diagram ' + label + ' claim-refs', minimum):
+            claim = get(self.obj['_claims'], ref)
+            if claim is None:
+                self.fail(label + ' claim-ref ' + str(ref) + ' unresolved')
+            else:
+                found.append(claim)
+        return found
+
+    def grounded(self, item, label):
+        """A part of the diagram needs claims or a stated gap explaining what was checked."""
+        claims = self.claim_refs(item.get('claim-refs'), label)
+        gaps = item.get('gaps')
+        if gaps is not None:
+            self.v.gaps(gaps, self.path, 0)
+        if not claims and not gaps:
+            self.fail(label + ' needs claim-refs or gaps')
+
+    def position(self, position):
+        if not isinstance(position, dict):
+            self.fail('position must be a mapping')
+            return
+        if not set(position) <= {'chain', 'enters-at', 'entry-note', 'claim-refs', 'gaps'}:
+            self.fail('position has unknown fields')
+        chain = self.v.array(position.get('chain'), self.path, 'spec-diagram position chain', 2)
+        for step in chain:
+            if not isinstance(step, dict) or set(step) != {'items'}:
+                self.fail('position step must map only items')
+                continue
+            for item in self.v.array(step.get('items'), self.path, 'spec-diagram position items', 1):
+                if not isinstance(item, dict) or not set(item) <= {'label', 'note', 'ref'}:
+                    self.fail('position item must map only label, note and ref')
+                    continue
+                self.v.text(item.get('label'), self.path, 'spec-diagram position label')
+                if 'note' in item:
+                    self.v.text(item.get('note'), self.path, 'spec-diagram position note')
+                if 'ref' in item:
+                    self.v.ref(item.get('ref'), self.path, 'spec-diagram position ref')
+        enters = position.get('enters-at')
+        if type(enters) is not int or not 1 <= enters <= len(chain):
+            self.fail('position enters-at must be a step number within chain')
+        self.v.text(position.get('entry-note'), self.path, 'spec-diagram position entry-note')
+        self.grounded(position, 'position')
+
+    def structure(self, structure):
+        if not isinstance(structure, dict):
+            self.fail('structure must be a mapping')
+            return
+        if not set(structure) <= {'depicts', 'assets', 'claim-refs', 'gaps'}:
+            self.fail('structure has unknown fields')
+        self.v.text(structure.get('depicts'), self.path, 'spec-diagram structure depicts')
+        assets = self.v.array(structure.get('assets'), self.path, 'spec-diagram structure assets', 2)
+        stems = {}
+        for asset in assets:
+            if get(self.v.assets, asset) is None:
+                self.fail('structure asset ' + str(asset) + ' unresolved')
+                continue
+            stem, _, variant = asset.rpartition('-')
+            if variant not in ('desktop', 'mobile'):
+                self.fail('structure asset ' + asset + ' must end with -desktop or -mobile')
+                continue
+            stems.setdefault(stem, set()).add(variant)
+        for stem, variants in stems.items():
+            if variants != {'desktop', 'mobile'}:
+                self.fail('structure asset ' + stem + ' needs both -desktop and -mobile')
+        self.grounded(structure, 'structure')
+
+    def supplier(self, item, label):
+        if not isinstance(item, dict):
+            self.fail(label + ' supplier must be a mapping')
+            return
+        if 'company' in item:
+            if set(item) != {'company'}:
+                self.fail(label + ' supplier is either a company reference or name text, not both')
+            self.v.ref(item.get('company'), self.path, 'spec-diagram ' + label + ' supplier company', 'company')
+            return
+        if not {'name', 'listing', 'home'} <= set(item) or not set(item) <= {'name', 'listing', 'home', 'listed-as'}:
+            self.fail(label + ' supplier text needs name, listing (or null) and home, optional listed-as')
+            return
+        self.v.text(item.get('name'), self.path, 'spec-diagram ' + label + ' supplier name')
+        listing = item.get('listing')
+        if listing is not None:
+            if not isinstance(listing, str) or not any(form.fullmatch(listing) for form in SPEC_LISTINGS):
+                self.fail(label + ' supplier listing ' + str(listing) + ' invalid')
+            elif listing in self.taken:
+                self.fail(label + ' supplier listing ' + listing + ' belongs to map company ' + self.taken[listing] +
+                          '; use a company reference')
+        if item.get('home') not in SPEC_HOMES:
+            self.fail(label + ' supplier home must be one of ' + '/'.join(SPEC_HOMES))
+        if 'listed-as' in item:
+            self.v.text(item.get('listed-as'), self.path, 'spec-diagram ' + label + ' supplier listed-as')
+
+    def span(self, value, label, current):
+        if not isinstance(value, dict):
+            self.fail(label + ' lead time must be a mapping')
+            return None
+        allowed = {'low', 'high', 'unit'} | ({'or-more'} if current else set())
+        if not set(value) <= allowed or 'low' not in value or 'unit' not in value:
+            self.fail(label + ' lead time needs low and unit' + (', optional high or or-more' if current else ', optional high'))
+            return None
+        numbers = [value.get('low')] + ([value['high']] if 'high' in value else [])
+        if any(type(n) not in (int, float) or n <= 0 for n in numbers):
+            self.fail(label + ' lead time numbers must be positive')
+            return None
+        if 'high' in value and value['high'] < value['low']:
+            self.fail(label + ' lead time high is below low')
+        if 'or-more' in value and (value['or-more'] is not True or 'high' in value):
+            self.fail(label + ' or-more must be true and cannot carry high')
+        if value.get('unit') not in SPEC_UNITS:
+            self.fail(label + ' lead time unit must be week or month')
+        return value.get('unit')
+
+    def status(self, status, label):
+        if not isinstance(status, dict):
+            self.fail(label + ' status must be a mapping')
+            return
+        if not set(status) <= SPEC_STATUS_KEYS:
+            self.fail(label + ' status has unknown fields')
+        if status.get('level') not in SPEC_LEVELS:
+            self.fail(label + ' status level must be ' + '/'.join(SPEC_LEVELS))
+        basis = status.get('basis')
+        if basis not in SPEC_BASES:
+            self.fail(label + ' status basis must be ' + '/'.join(SPEC_BASES))
+        self.v.text(status.get('summary'), self.path, 'spec-diagram ' + label + ' status summary')
+        for claim in self.claim_refs(status.get('claim-refs'), label + ' status', 1):
+            reviewed = claim.get('reviewed')
+            if self.as_of and isinstance(reviewed, str) and reviewed > self.as_of:
+                self.fail(label + ' status claim ' + str(claim.get('id')) + ' reviewed after as-of ' + self.as_of)
+        if basis == 'lead-time':
+            if 'booked-until' in status or 'normal' not in status or 'current' not in status:
+                self.fail(label + ' lead-time status needs normal and current, not booked-until')
+                return
+            units = {self.span(status['normal'], label + ' normal', False), self.span(status['current'], label + ' current', True)}
+            if None not in units and len(units) != 1:
+                self.fail(label + ' normal and current lead times must use the same unit')
+        elif basis == 'allocation':
+            if {'normal', 'current', 'booked-until'} & set(status):
+                self.fail(label + ' allocation status must not carry lead times or booked-until')
+        elif basis == 'booked-until':
+            if {'normal', 'current'} & set(status):
+                self.fail(label + ' booked-until status must not carry lead times')
+            until = status.get('booked-until')
+            if not isinstance(until, str) or not re.fullmatch(r'\d{4}(-(0[1-9]|1[0-2]))?', until):
+                self.fail(label + ' booked-until must be YYYY or YYYY-MM')
+
+    def part(self, item, label):
+        """Shared checks for a node or a piece of equipment: suppliers, their grounding and the status."""
+        suppliers = self.v.array(item.get('suppliers', []), self.path, 'spec-diagram ' + label + ' suppliers')
+        for supplier in suppliers:
+            self.supplier(supplier, label)
+        claims = self.claim_refs(item.get('claim-refs'), label)
+        if 'gaps' in item:
+            self.v.gaps(item.get('gaps'), self.path, 0)
+        if suppliers and not claims and not item.get('gaps'):
+            self.fail(label + ' lists suppliers without claim-refs or gaps')
+        if 'status' in item:
+            self.status(item['status'], label)
+
+    @staticmethod
+    def stage(node):
+        return node.get('stage') if isinstance(node.get('stage'), str) else None
+
+    def tree(self, stages, nodes):
+        order = {}
+        for stage in self.v.array(stages, self.path, 'spec-diagram stages', 2):
+            if not isinstance(stage, dict) or set(stage) != {'id', 'label'}:
+                self.fail('stage must map only id and label')
+                continue
+            key = stage.get('id')
+            if not isinstance(key, str) or not ID.fullmatch(key) or key in order:
+                self.fail('stage id invalid or duplicate: ' + str(key))
+                continue
+            self.v.text(stage.get('label'), self.path, 'spec-diagram stage label')
+            order[key] = len(order)
+        by_id, products, used = {}, [], set()
+        for node in self.v.array(nodes, self.path, 'spec-diagram nodes', 2):
+            if not isinstance(node, dict) or not set(node) <= SPEC_NODE_KEYS:
+                self.fail('node must be a mapping of known fields')
+                continue
+            key = node.get('id')
+            if not isinstance(key, str) or not ID.fullmatch(key) or key in by_id:
+                self.fail('node id invalid or duplicate: ' + str(key))
+                continue
+            by_id[key] = node
+            label = 'node ' + key
+            stage = node.get('stage') if isinstance(node.get('stage'), str) else None
+            if stage not in order:
+                self.fail(label + ' stage unresolved')
+            used.add(stage)
+            kind = node.get('kind')
+            if kind not in ('material', 'process', 'product'):
+                self.fail(label + ' kind must be material/process/product')
+            self.v.text(node.get('label'), self.path, 'spec-diagram ' + label + ' label')
+            if 'note' in node:
+                self.v.text(node.get('note'), self.path, 'spec-diagram ' + label + ' note')
+            if 'ref' in node:
+                if kind == 'product':
+                    self.fail(label + ' is this product and takes no ref')
+                else:
+                    self.v.ref(node.get('ref'), self.path, 'spec-diagram ' + label + ' ref')
+            if kind == 'product':
+                products.append(key)
+                if node.get('feeds'):
+                    self.fail(label + ' is the product and feeds nothing')
+            self.v.array(node.get('feeds', []), self.path, 'spec-diagram ' + label + ' feeds')
+            self.part(node, label)
+            if 'equipment' in node:
+                if kind == 'material':
+                    self.fail(label + ' equipment is only for process and product nodes')
+                for index, piece in enumerate(self.v.array(node['equipment'], self.path, 'spec-diagram ' + label + ' equipment', 1)):
+                    if not isinstance(piece, dict) or not set(piece) <= SPEC_EQUIPMENT_KEYS:
+                        self.fail(label + ' equipment must be a mapping of known fields')
+                        continue
+                    self.v.text(piece.get('label'), self.path, 'spec-diagram ' + label + ' equipment label')
+                    if 'note' in piece:
+                        self.v.text(piece.get('note'), self.path, 'spec-diagram ' + label + ' equipment note')
+                    self.part(piece, label + ' equipment ' + str(piece.get('label') or index + 1))
+        for stage in order:
+            if stage not in used:
+                self.fail('stage ' + stage + ' has no nodes')
+        if len(products) != 1:
+            self.fail('needs exactly one product node, found ' + str(len(products)))
+        elif order.get(self.stage(by_id[products[0]])) not in (None, len(order) - 1):
+            self.fail('node ' + products[0] + ' (the product) must sit in the last stage')
+        edges = {}
+        for key, node in by_id.items():
+            for target in node.get('feeds') if isinstance(node.get('feeds'), list) else []:
+                if not isinstance(target, str) or target not in by_id:
+                    self.fail('node ' + key + ' feeds unresolved node ' + str(target))
+                    continue
+                if target == key:
+                    self.fail('node ' + key + ' feeds itself')
+                    continue
+                source_stage, target_stage = order.get(self.stage(node)), order.get(self.stage(by_id[target]))
+                if source_stage is not None and target_stage is not None and target_stage < source_stage:
+                    self.fail('node ' + key + ' feeds ' + target + ' in an earlier stage')
+                edges.setdefault(key, []).append(target)
+        indegree = {key: 0 for key in by_id}
+        for targets in edges.values():
+            for target in targets:
+                indegree[target] += 1
+        ready, seen = [key for key, degree in indegree.items() if degree == 0], 0
+        while ready:
+            key = ready.pop()
+            seen += 1
+            for target in edges.get(key, []):
+                indegree[target] -= 1
+                if indegree[target] == 0:
+                    ready.append(target)
+        if seen != len(by_id):
+            self.fail('process tree has a cycle')
+        if len(products) == 1:
+            reverse = {}
+            for source, targets in edges.items():
+                for target in targets:
+                    reverse.setdefault(target, []).append(source)
+            reached, pending = set(), [products[0]]
+            while pending:
+                key = pending.pop()
+                if key not in reached:
+                    reached.add(key)
+                    pending.extend(reverse.get(key, []))
+            for key in by_id:
+                if key not in reached:
+                    self.fail('node ' + key + ' cannot reach the product')
+
+
 def validate_research(map_dir, segments, themes, errors, parse_doc, load_yaml, skip_prose=False):
     validator = ResearchValidator(map_dir, segments, themes, errors, parse_doc, load_yaml, skip_prose)
     validator.load()
@@ -487,4 +815,5 @@ def validate_research(map_dir, segments, themes, errors, parse_doc, load_yaml, s
     validator.content()
     relations = validator.relations()
     validator.flows(relations['taxonomy'])
+    validator.spec_diagrams()
     return {'entities': validator.entities, 'assets': validator.assets, **relations}
