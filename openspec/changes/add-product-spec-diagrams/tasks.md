@@ -44,7 +44,7 @@
 
 ## 2. 後端 payload
 
-- [ ] 2.1 在 `backend/app/research_v2.py` 新增 `spec_diagram_payload()`，產品 detail 回傳 `spec_diagram`（design D3–D5）。內容包括：
+- [x] 2.1 （2026-11-05：放在新模組 `backend/app/research_spec_diagrams.py`，由 `detail_payload()` 回傳 `spec_diagram`。`research_compile.py` 另把 `spec-diagram.structure.assets` 算成被引用的資產，否則結構圖不會進 release（design D8 已補記）。新測試檔 `backend/tests/test_research_spec_diagrams.py`：離線 3 項（附圖三種倍數、四捨五入、代號顯示），PostgreSQL 5 項，已加入 `research_pg_checks.py` 的 `reader-navigation` 與 `all`。在臨時 PostgreSQL（獨立 internal 網路、1 GB 上限、以 `7ebb8f9` API image 唯讀掛載 worktree）全數通過）在 `backend/app/research_v2.py` 新增 `spec_diagram_payload()`，產品 detail 回傳 `spec_diagram`（design D3–D5）。內容包括：
   - 公司引用的解析：名稱、listings、台廠旗標；
   - 文字供應商的台廠旗標與代號顯示文字；
   - 倍數 `{low, high, display}`；
@@ -59,12 +59,12 @@
   - 長春集團這類 `home: TW` 的未上市文字供應商被標為台廠；
   - 主張數量超過 `claims_payload()` 的上限時，S 清單仍然完整；
   - 沒有 `spec-diagram` 的產品不回傳這個欄位。
-- [ ] 2.2 產品與公司的 detail 新增 `spec_diagram_refs`（design D6）。
+- [x] 2.2 （2026-11-05：`test_spec_diagram_reverse_links_stay_in_the_release` 通過：高速 CCL 與台廠公司各列出 ABF 的節點，別版研究的同名圖解只出現在別版，沒有規格圖解的產品回 `null` 與空清單）產品與公司的 detail 新增 `spec_diagram_refs`（design D6）。
   - 驗證：新增測試並通過：
     - 引用高速 CCL 的節點，會出現在高速 CCL 的 refs，並帶 `node_id`；
     - 欣興公司頁的 refs 包含 ABF 成品節點；
     - 別的 release 的圖解不會混入。
-- [ ] 2.3 確認文字供應商不進入搜尋，公開快照可以匯出規格圖解。
+- [x] 2.3 （2026-11-05：搜尋三個文字供應商都沒有結果，有 alias 的地圖公司仍可搜到；含規格圖解的匯出 leak 檢查為空，結構圖 URL 改寫為快照副本且檔案存在。相關 8 個測試檔在臨時 PostgreSQL 上 122 passed；完整離線後端 `pytest tests` 286 passed、108 skipped（需 PostgreSQL 的案例）。測試用 Git 快照在容器內建立並把檔案權限改回 644，因為 Docker Desktop 掛載的檔案都帶執行位元）確認文字供應商不進入搜尋，公開快照可以匯出規格圖解。
   - 驗證：新增測試並通過：
     - 以文字供應商名稱呼叫 `/api/v2/search`，結果沒有公司候選；
     - `backend/tests/test_public_snapshot_export.py` 對含規格圖解的 fixture 匯出成功；

@@ -165,7 +165,7 @@ spec-diagram:
 
 ### D3：倍數由後端計算，只在一個地方算
 
-`research_v2.py` 新增 `spec_diagram_payload()`，計算方式：
+`spec_diagram_payload()` 放在新模組 `backend/app/research_spec_diagrams.py`，由 `research_v2.detail_payload()` 呼叫。倍數的計算方式：
 
 - 下限 = `current.low / normal.high`；上限 = `current.high / normal.low`。
 - 沒有 `high` 時以 `low` 代替；`or-more` 時上限也以 `current.low` 計算。
@@ -236,6 +236,7 @@ spec-diagram:
 剖面的凸塊與錫球、分層爆炸圖，都需要人工構圖；用資料產生的堆疊方塊會失去這兩張圖的價值。
 
 - 每張 SVG 都要有 desktop／mobile 兩版，登錄在 `research-assets.yaml`。
+- 編譯時只複製被引用的資產。`research_compile.py` 原本只認 `diagram-assets`，現在也把 `spec-diagram.structure.assets` 算成引用（2026-11-05 實作時發現）。既有內容沒有規格圖解，投影結果不變。
 - 有官方產品圖或結構說明時，用語與層次依官方繪製（D10）；週報附圖只作為版面參考。
 - 圖中的標示應與製程樹節點名稱一致，例如「核心板」「增層」。
 - 須遵守既有 SVG 安全規則：不能用 `<style>`，只能用 presentation 屬性。文字以系統中文字型呈現，接受各平台字型略有差異。

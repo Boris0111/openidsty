@@ -8,6 +8,7 @@ from sqlalchemy import text
 from .research_db import get_research_session
 from .research_http import ResearchError
 from .research_compile import digest
+from .research_spec_diagrams import spec_diagram_payload, spec_diagram_refs
 
 router = APIRouter(prefix='/api/v2', tags=['research-v2'])
 COLLECTIONS = {'companies': 'company', 'products': 'product', 'themes': 'theme', 'concepts': 'concept',
@@ -275,8 +276,9 @@ def detail_payload(session, release, row):
         content['comparisons'] = [item for item in content['comparisons'] if item['left'] in available and item['right'] in available]
     assets = asset_payload(session, release, data['diagram-assets']) if data.get('diagram-assets') else []
     chain = supply_chain(session, release, row) if row['kind'] == 'application' else None
+    spec = spec_diagram_payload(session, release, row) if row['kind'] == 'product' and data.get('spec-diagram') else None
     return {**summary(row), 'markdown': row['markdown'], 'content': content, 'claims': claims,
-        'assets': assets, 'chain': chain,
+        'assets': assets, 'chain': chain, 'spec_diagram': spec, 'spec_diagram_refs': spec_diagram_refs(session, release, row),
         'chains': [] if chain else chain_memberships(session, release, row),
         'legacy_return': legacy_return(session,release,entity_id),
         'trail': reading_trail(session, release, row) if row['kind'] != 'company' else [],

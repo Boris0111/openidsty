@@ -30,7 +30,7 @@ def main():
         os.environ['RESEARCH_PG_WRITER_URL'] = make_url(os.environ['RESEARCH_WRITE_DATABASE_URL']).set(database='industry_research_test').render_as_string(hide_password=False)
         import pytest
         suites={
-            'reader-navigation':['tests/test_research_v2.py','tests/test_research_graph_v2.py','tests/test_research_search.py','tests/test_reader_gateway.py'],
+            'reader-navigation':['tests/test_research_v2.py','tests/test_research_graph_v2.py','tests/test_research_search.py','tests/test_reader_gateway.py','tests/test_research_spec_diagrams.py'],
             'research-dynamic':['tests/test_research_dynamic.py','tests/test_research_compare.py','tests/test_research_cache.py','tests/test_research_updates.py'],
             'source-updates':['tests/test_source_updates.py'],
             'publication-interfaces':['tests/test_publication_interfaces.py'],
@@ -41,7 +41,7 @@ def main():
             'tests/test_research_v2.py', 'tests/test_research_graph_v2.py', 'tests/test_research_search.py',
             'tests/test_research_auth.py', 'tests/test_research_documents.py', 'tests/test_research_drafts.py',
             'tests/test_research_publication.py', 'tests/test_projection_writer.py', 'tests/test_research_admin_reads.py', 'tests/test_research_coverage.py', 'tests/test_research_restart.py', 'tests/test_publication_interfaces.py',
-            'tests/test_sec_http.py','tests/test_source_updates.py','tests/test_research_dynamic.py','tests/test_research_compare.py','tests/test_research_cache.py','tests/test_research_updates.py','tests/test_reader_gateway.py'])
+            'tests/test_sec_http.py','tests/test_source_updates.py','tests/test_research_dynamic.py','tests/test_research_compare.py','tests/test_research_cache.py','tests/test_research_updates.py','tests/test_reader_gateway.py','tests/test_research_spec_diagrams.py'])
         raise SystemExit(pytest.main(['-q', '-p', 'no:cacheprovider', *cases]))
 
 

@@ -445,8 +445,12 @@ def project(connection, bundle, commit, publish=False, reason='Initial legacy mi
             write('relation_claims', {'release_id': release, 'relation_id': relation['id'],
                 'entity_id': claim['entity-id'], 'claim_id': claim['claim-id']})
     clock.lap('relations')
+    referenced = set()
+    for snapshot in bundle['snapshots']:
+        referenced.update(snapshot['data'].get('diagram-assets', []))
+        referenced.update(((snapshot['data'].get('spec-diagram') or {}).get('structure') or {}).get('assets', []))
     for key, asset in bundle['assets'].items():
-        if not any(key in s['data'].get('diagram-assets', []) for s in bundle['snapshots']):
+        if key not in referenced:  # concept diagrams and spec-diagram structure art; unreferenced files stay out
             continue
         storage = Path(os.getenv('RESEARCH_ASSET_ROOT', '/home/app/research-assets'))
         storage.mkdir(parents=True, exist_ok=True)
