@@ -1,0 +1,212 @@
+# Tasks
+
+**實作環境**
+
+- 在本 change 自己的 worktree 與 branch 實作，不切換主 checkout。
+
+**測試怎麼跑**
+
+- 驗證器：`python scripts/validate_map.py`（full）與 `python tests/run_validator_tests.py`。後者會一併執行 `tests/test_research_schema.py`。
+- 需要 PostgreSQL 的後端測試：在臨時、獨立的 PostgreSQL 容器上，以本 branch 的程式碼執行。整合時再由演練的 `pg-check` 跑一次。
+- 前端（在 `frontend/` 執行）：
+  - typecheck、`npm run test:unit`、offline e2e（`playwright.offline.config.ts`）；
+  - `build:static`（fixture）加上 static e2e。
+
+**演練環境的規則**（依 AGENTS.md 與 `docs/research-deployment.md`「合併前演練」）
+
+- 實機驗證一律從本 change 的 worktree，以 `scripts/research_drill.py` 進行。
+- 開始前記錄正式服務的指紋（容器、image、資料庫清單、volume）；每一步完成後核對，必須全部不變。
+- Docker Desktop 是手動啟動，沒在執行時請 Boris 打開；要重啟它之前，先徵得 Boris 同意。
+- 主機記憶體少，一次只跑一個重的 PG 或建置工作。
+
+## 1. Schema 與驗證器
+
+- [ ] 1.1 在 `industry-map/README.md` 新增「產品規格圖解」一節（design D1、D2、D5）。
+  - 內容：欄位表、完整 YAML 範例、stage 與連線規則、供應商的兩種寫法、CN／AT 只用於顯示的代號格式、`home` 列舉、供應狀態與倍數規則、`as-of` 規則。
+  - 另寫入「位置與結構的依據」：`claim-refs` 或 `gaps` 二擇一、`structure.depicts`、官方來源優先順序、roadmap 標示為規劃、官方圖片不轉載改原創重繪（design D10）。
+  - 修訂「記錄要看什麼而非現在是多少」一節：加上規格圖解供應狀態這個例外，並寫明 `kpis`／`signals` 不變。
+  - `AGENTS.md`「慣例」中 kpis／signals 那一條同步補一句，指向 README。
+  - 驗證：README 範例原樣複製成 1.2 的合法 fixture，可以通過驗證。
+- [ ] 1.2 在 `scripts/research_schema.py` 新增 `spec_diagrams()`，於 `flows()` 之後由 `validate_research()` 呼叫，逐項實作 design D2。
+  - 驗證：在 `tests/test_research_schema.py` 新增合法 fixture 與突變案例，每一類錯誤都被攔下，且訊息指出檔案與欄位。突變案例包括：
+    - 非產品宣告；
+    - 連線指回較早的 stage、有環、兩個成品、孤立節點；
+    - 資產不存在或不成對、`structure.depicts` 為空；
+    - 位置或結構既沒有 `claim-refs` 也沒有 `gaps`；
+    - `company` 與 `name` 並存；
+    - 文字供應商的代號屬於地圖公司（含只出現在 `legacy-keys` 的情況）；
+    - 代號格式錯誤（CN／AT 合法案例要通過）、未知 `home`；
+    - 有供應商但沒有來源也沒有缺口、引用不存在的 claim；
+    - 主張的查核日晚於 `as-of`、交期單位不同、`allocation` 帶交期數字、`booked-until` 格式錯誤；
+    - 材料節點帶設備。
+
+    完成後 `python tests/run_validator_tests.py` 全數通過，`python scripts/validate_map.py` 對現有地圖仍通過（目前沒有任何產品宣告 `spec-diagram`）。
+
+## 2. 後端 payload
+
+- [ ] 2.1 在 `backend/app/research_v2.py` 新增 `spec_diagram_payload()`，產品 detail 回傳 `spec_diagram`（design D3–D5）。內容包括：
+  - 公司引用的解析：名稱、listings、台廠旗標；
+  - 文字供應商的台廠旗標與代號顯示文字；
+  - 倍數 `{low, high, display}`；
+  - S 編號與來源清單：依 claim id 直接讀取，不受 `claims_payload()` 的筆數上限影響。編號順序為位置 → 結構 → 製程樹；固定文件 evidence 帶出 `doc-kind`、`publisher`、版本日期。
+
+  驗證：`backend/tests/test_research_v2.py` 新增測試（沿用 `chain_release` 的寫法）並通過，涵蓋：
+  - 附圖三種交期的倍數依序為 `≈3.8 倍`、`≈1.2–1.5 倍`、`≈3–4 倍`；
+  - `allocation`／`booked-until` 沒有倍數；
+  - S 編號依首次出現的順序，位置與結構的依據排在製程樹之前；
+  - 引用 `technical-documents.yaml` 的主張，來源清單帶出文件性質（例如 roadmap）與發布者；
+  - 公司引用的名稱與 listing 解析正確；
+  - 長春集團這類 `home: TW` 的未上市文字供應商被標為台廠；
+  - 主張數量超過 `claims_payload()` 的上限時，S 清單仍然完整；
+  - 沒有 `spec-diagram` 的產品不回傳這個欄位。
+- [ ] 2.2 產品與公司的 detail 新增 `spec_diagram_refs`（design D6）。
+  - 驗證：新增測試並通過：
+    - 引用高速 CCL 的節點，會出現在高速 CCL 的 refs，並帶 `node_id`；
+    - 欣興公司頁的 refs 包含 ABF 成品節點；
+    - 別的 release 的圖解不會混入。
+- [ ] 2.3 確認文字供應商不進入搜尋，公開快照可以匯出規格圖解。
+  - 驗證：新增測試並通過：
+    - 以文字供應商名稱呼叫 `/api/v2/search`，結果沒有公司候選；
+    - `backend/tests/test_public_snapshot_export.py` 對含規格圖解的 fixture 匯出成功；
+    - leak 檢查沒有發現禁用鍵，新欄位沒有與 `FORBIDDEN_KEYS` 重名。
+
+## 3. 產品頁的規格圖解
+
+- [ ] 3.1 實作 `frontend/components/ProductSpecDiagram.tsx` 的骨架、位置段與結構段，並把型別加到 `frontend/lib/research-api.ts`（design D7）。
+  - 三段的 id 為 `position`、`structure`、`process`，可作為深連結；位置段的接入點附「材料與設備 → 製程段」連結；結構段沿用 `ResearchIllustrations`，上方標示 `depicts`。
+  - 位置圖與結構圖下方各有依據列：有主張時顯示 S 編號、發布者與文件性質，roadmap 加註「規劃」；只有缺口時顯示「研究示意」與缺口說明。
+  - 實作前先確認 `/next` 沒有其他用途占用 hash。
+  - 驗證：新增 `frontend/tests/offline/research-spec-diagram.spec.ts`，以下案例通過：
+    - 三段順序固定；
+    - 以 `#process` 開啟時捲到製程段，頂端位置列與麵包屑仍在；
+    - 結構圖失敗時顯示文字；
+    - 依據為 roadmap 時，依據列顯示發布者、「路線圖」與「規劃」；只有缺口時顯示「研究示意」；
+    - 沒有 `spec_diagram` 的產品頁和改動前一樣。
+- [ ] 3.2 實作製程樹的桌機版：
+  - 每個 stage 一欄，節點為可聚焦卡片，以 `ResizeObserver` 與 `document.fonts.ready` 量測後畫出 SVG 連線；
+  - 聚焦或滑過節點時高亮相連的節點與連線；
+  - 801–1099px 時，樹放在自己的橫向捲動容器內。
+
+  驗證：offline e2e 新增案例並通過：
+  - 1440px 時，每條連線的端點落在對應卡片邊緣附近；
+  - Tab 到預浸材時，玻纖布與核心板被標為相連；
+  - 1024px 與 1440px 都沒有頁面水平溢出（`expectNoHorizontalOverflow`）。
+- [ ] 3.3 實作卡片內容與圖例：
+  - 供應商 chip：台廠為銅色，無障礙名稱含「台廠」；代號顯示規則依 D5；
+  - 紅黃徽章帶文字與倍數或依據；
+  - 沒有狀態時顯示「無交期數字」；
+  - 圖例、資料截至日，以及超過 60 天的提示（在 client effect 中計算）；
+  - S 編號連到來源清單，來源清單再連到主張與原文；
+  - 「供給 → X」文字：桌機為螢幕閱讀器文字，≤800px 直接顯示，並改為依 stage 分段的清單、關掉 SVG 層。
+
+  驗證：offline e2e 新增案例並通過：
+  - 390px 依 stage 順序閱讀、每個節點都寫明供給對象、頁面不溢出；
+  - 以 `page.clock` 把日期設在 `as-of` 後 90 天，出現過時提示；
+  - 徽章文字為「紅｜≈3.8 倍」與「紅｜配額」；
+  - 台灣未上市供應商的無障礙名稱含「台廠」；
+  - 點選 S1 跳到來源清單；
+  - 文字供應商不是連結，公司引用可以開啟公司頁。
+- [ ] 3.4 產品頁與公司頁顯示「出現在哪些規格圖解」，連結到 `/next?focus=<product>#process` 並定位到該節點。
+  - 驗證：offline e2e 新增案例並通過：
+    - 高速 CCL 產品頁列出伺服器 PCB 規格圖解，點選後開啟製程段，該節點取得焦點；
+    - 公司頁只有這份清單，沒有嵌入製程樹。
+- [ ] 3.5 在 `docs/frontend.md` 補上規格圖解元件的說明：三段、斷點、連線量測、測試寫法。
+  - 驗證：typecheck、`npm run test:unit`、完整 offline e2e 全數通過。
+
+## 4. 公開快照
+
+- [ ] 4.1 公開快照納入規格圖解：
+  - `frontend/tests/static/fixture-snapshot.ts` 與 `scripts/write-fixture-snapshot.mjs` 加入一個含規格圖解、反向連結與範例 SVG 的產品；
+  - `docs/public-snapshot.md` 的公開清單加入「產品規格圖解（含有日期的供應狀態）」，並說明它與題材指標數值的差別。
+
+  驗證：`build:static`（fixture）成功，static e2e crawl 在桌機與手機 viewport 造訪該產品頁時：
+  - 沒有 `/api` 請求、沒有快照 404；
+  - 規格圖解三段可讀；
+  - leak scan 通過。
+
+## 5. ABF 載板試做
+
+- [ ] 5.1 向 Boris 取得 11/1 週報的 S1–S16 來源清單（含網址或出處），作為 ABF 內容的起點。
+  - 驗證：清單收到，並把 S 編號與原出處的對照記在本 task 的完成註記。
+- [ ] 5.2 依 README「新增或更新來源的流程」逐筆核對 S1–S16：
+  - 免費可讀者登錄 `industry-map/sources.yaml`，`verified`／`unverified` 照實標示；
+  - 付費或需登入者（例如券商報告原文）不登錄，改找免費的轉述報導；
+  - 仍找不到者，把對應數字列為缺口。
+
+  驗證：`python scripts/validate_map.py` 通過；完成註記列出每個 S 編號的處置：登錄的 source id、改用的轉述來源，或列為缺口。
+- [ ] 5.3 查 ABF 相關的官方產品圖、結構說明與 roadmap（design D10），至少包括：
+  - TSMC 的 CoWoS 製程說明（CoW／oS 步驟）；
+  - NVIDIA 的平台 roadmap；
+  - ABF 膜原廠（味之素）的增層結構說明；
+  - 載板廠（Ibiden、欣興、南電、景碩）的官方產品頁。
+
+  可用者登錄 `technical-documents.yaml`（含版本、發布日與 locator）與 `sources.yaml`。
+
+  驗證：
+  - `python scripts/validate_map.py` 通過；
+  - 完成註記列出查過的官方來源與結果（已登錄、未公開或無法取得）；
+  - 列出附圖二、附圖三與官方說法的差異（用語、層次、順序），交 Boris 確認後以官方為準。
+- [ ] 5.4 在 `industry-map/products/product-abf-substrate.md` 寫入以下內容（design D9、D10）：
+  - 主張：供應商名單與交期／供應狀態，每筆寫明誰、何時、說了什麼，以及 `applicable-period`；
+  - 依附圖一寫出 `spec-diagram` 的製程樹：五個 stage、全部節點與設備、供應商；已在地圖的公司用公司引用，其餘用文字；
+  - 位置：依 5.3 的官方說明寫出（附圖二上半只作版面參考），並以 `claim-refs` 引用官方文件；
+  - `structure.depicts` 與依據：依 5.3 的結果填寫；
+  - 紅黃燈依附圖寫入，Boris 再確認；`as-of` 填實際資料截至日；
+  - 更新散文的「供應角色與公司」與 `gaps`。
+
+  驗證：
+  - `python scripts/validate_map.py` full 通過；
+  - 後端算出的倍數與附圖一致；若不一致，是附圖還是數字範圍有誤，交給 Boris 決定；
+  - 沒有來源的數字沒有寫進圖裡；與官方不一致的第三方說法沒有畫進圖裡。
+- [ ] 5.5 手繪 ABF 的兩張結構 SVG：剖面（附圖二下半）與分層（附圖三），各有 desktop／mobile 兩版，登錄到 `research-assets.yaml`。用語與層次依 5.3 的官方說明，附圖只作版面參考；官方圖片不轉載。
+  - 驗證：`validate_map.py` 的資產檢查（hash、SVG 安全規則）通過；圖中標示與製程樹節點名稱及官方用語一致；390px 下文字可讀。
+- [ ] 5.6 **檢查點：Boris 驗收 ABF 試做。** 在演練環境部署本 branch（`deploy-rehearsal --commit <HEAD>`），依 `docs/research-drafts.md` 以草稿匯入並發布研究內容，然後截 1440px、1024px、390px 三種寬度的圖，連同 5.3 的官方差異清單，交給 Boris 對照附圖閱讀驗收。
+  - 驗證：Boris 的驗收結論與日期記在完成註記。要改的版型或內容先修正並重新驗收；通過後才開始第 6 組。
+  - 正式服務指紋不變。
+
+## 6. 其餘四個產品
+
+每個產品都依 design D9、D10 完成以下工作：
+
+- **先查產品定義者與標準組織的官方產品圖、結構說明與 roadmap**，可用者登錄 `technical-documents.yaml`，完成註記列出查過的來源與結果。候選例如：
+  - HBM：SK hynix、Samsung、Micron 與 JEDEC；
+  - 伺服器 PCB：NVIDIA 平台說明；
+  - 光模組：NVIDIA、Broadcom 與相關標準組織；
+  - 冷板：NVIDIA 與 OCP。
+- 查免費來源並登錄 `sources.yaml`；
+- 寫主張與 `spec-diagram`，含位置、stage、節點與設備、供應商。位置與結構依官方為準；沒有官方資料時以缺口寫明查過的來源；
+- 只對查得到交期的節點填供應狀態，其餘顯示「無交期數字」；
+- 手繪一張結構 SVG（desktop／mobile）並登錄資產；
+- 更新散文與 `gaps`。
+
+紅黃燈由 Boris 確認後才寫入。查不到可公開閱讀來源的供應商不列入，改寫成缺口。
+
+- [ ] 6.1 HBM 堆疊（`product-hbm-stack.md`）。
+  - 驗證：`validate_map.py` full 通過；演練預覽中，三段可讀，1440px 與 390px 皆無溢出。
+- [ ] 6.2 伺服器 PCB（`product-server-multilayer-pcb.md`）：CCL 節點以 `ref: product-high-speed-ccl` 連到高速 CCL 產品頁。
+  - 驗證：`validate_map.py` full 通過；與 ABF 共用的節點（玻纖布、銅箔、鑽針、曝光等）逐一人工比對供應商與來源，差異寫在完成註記並說明原因；高速 CCL 產品頁出現反向連結。
+- [ ] 6.3 光模組（`product-optical-transceiver.md`）。
+  - 驗證：同 6.1。
+- [ ] 6.4 冷板（`product-cold-plate.md`）。
+  - 驗證：同 6.1；冷板頁頂端仍是 AI 機櫃液冷的步驟位置列（industry-explorer 修改後的情境）。
+
+## 7. 整合驗收（演練環境）
+
+- [ ] 7.1 以本 branch 的 HEAD 完整演練：
+  - `down` → `restore --backup latest` → `deploy-rehearsal` → `rollback-rehearsal` → `pg-check --suite all` → `rebuild-check`；
+  - 以草稿匯入並發布五個產品的研究內容，走讀五個產品頁與兩個反向連結頁。
+
+  驗證：
+  - 演練報告都在 `.work/research-drill/`；smoke 全過；`rebuild-check` 兩邊一致；
+  - 五頁在 1440px、1024px、390px 都可讀且無溢出；
+  - 正式服務指紋每一步都不變。
+- [ ] 7.2 以演練發布的研究版本建置公開快照（不部署），執行 static crawl 與 leak scan。
+  - 驗證：crawl 造訪五個產品頁，沒有 `/api` 請求與 404；規格圖解的內容與演練私人服務相同；leak scan 通過。
+- [ ] 7.3 Boris 依跨頁旅程做閱讀驗收：產業地圖 → 供應鏈 → 產品規格圖解 → 公司頁，以及反向連結回到製程樹。
+  - 驗證：驗收結論與日期記在 `docs/research-acceptance.md`；需要修正的項目修完並重新驗收。
+
+## Workflow follow-up
+
+- tasks 全部完成後，在 branch 上 archive，再把 PR 交給 Boris merge。
+- merge 後由 Boris 依 `docs/research-deployment.md` 從部署目錄部署，再以草稿流程發布研究版本；部署紀錄的 smoke 結果寫入 `docs/research-acceptance.md`。
+- 公開快照的建置與部署由 Boris 手動執行，部署前先徵得同意（industryflow.pages.dev）。
