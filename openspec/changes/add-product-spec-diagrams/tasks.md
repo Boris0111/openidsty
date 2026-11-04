@@ -126,14 +126,14 @@
 
 ## 5. ABF 載板試做
 
-- [ ] 5.1 向 Boris 取得 11/1 週報的 S1–S16 來源清單（含網址或出處），作為 ABF 內容的起點。
-  - 驗證：清單收到，並把 S 編號與原出處的對照記在本 task 的完成註記。
-- [ ] 5.2 依 README「新增或更新來源的流程」逐筆核對 S1–S16：
-  - 免費可讀者登錄 `industry-map/sources.yaml`，`verified`／`unverified` 照實標示；
-  - 付費或需登入者（例如券商報告原文）不登錄，改找免費的轉述報導；
-  - 仍找不到者，把對應數字列為缺口。
+- [x] 5.1 （2026-11-05：Boris 手邊沒有週報，改為 apply 時從機構的公開資料起查，見 5.2。來源的決定記在 proposal 的決定表）~~向 Boris 取得 11/1 週報的 S1–S16 來源清單~~，改為確認來源的起點：週報不可得，以機構法人與研究機構的公開資料為起點。
+- [ ] 5.2 依 README「新增或更新來源的流程」，為附圖一的每個數字找免費可讀的來源：
+  - **起點**：TrendForce 新聞稿、SemiAnalysis 免費文章，以及引述 JPM、Goldman Sachs、BofA、Morgan Stanley 等券商報告的免費媒體報導。
+  - **券商報告原文不登錄**：只發給客戶、讀不到，也有轉載授權風險。改登錄引述它的媒體報導，主張寫成「某媒體引述某機構估計」。
+  - **公司官方說法優先**（design D10）：法說會、IR 新聞稿、年報與月營收說明。與機構說法不一致時以官方為準。
+  - **登錄方式**：免費可讀者登錄 `industry-map/sources.yaml`，`verified`／`unverified` 照實標示；找不到可讀來源的數字列為缺口，不寫進圖。
 
-  驗證：`python scripts/validate_map.py` 通過；完成註記列出每個 S 編號的處置：登錄的 source id、改用的轉述來源，或列為缺口。
+  驗證：`python scripts/validate_map.py` 通過；完成註記逐項列出附圖一的數字（交期、倍數、市占、產能年份、缺口估計）的處置：登錄的 source id、依據的官方或機構文件，或列為缺口。
 - [ ] 5.3 查 ABF 相關的官方產品圖、結構說明與 roadmap（design D10），至少包括：
   - TSMC 的 CoWoS 製程說明（CoW／oS 步驟）；
   - NVIDIA 的平台 roadmap；
