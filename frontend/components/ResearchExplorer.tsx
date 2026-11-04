@@ -16,6 +16,7 @@ import {ResearchReadStatus} from './ResearchReadStatus';
 import {ResearchWatchButton,ResearchWatchlist} from './ResearchWatch';
 import {ResearchChainIndex,ResearchChainStrip,ResearchChainView,ResearchCompanyChains} from './ResearchChain';
 import {PUBLIC_SNAPSHOT,snapshotDate} from '@/lib/public-snapshot';
+import {ProductSpecDiagram,SpecDiagramRefs} from './ProductSpecDiagram';
 
 const collections:Record<string,string>={company:'companies',product:'products',segment:'segments',theme:'themes',role:'roles',concept:'concepts',application:'applications',research:'research'};
 // The public snapshot has no observations feed and no watchlist update checks.
@@ -81,6 +82,9 @@ export function ResearchExplorer() {
   const crumbs=item?.kind==='company'?[{label:'公司',url:viewHref('companies')}]:[{label:'產業地圖',url:'/'},
     ...(item?.trail||[]).map(step=>({label:step.name,url:step.kind==='segment'?(from||step.url||'/'):href(step.id)}))];
   const updated=Boolean(queryRelease&&manifest.data&&manifest.data.release_id!==queryRelease);
+  // A product's own spec diagram needs the full page width, so it sits between the research text and the relation graph.
+  const spec=!params.has('view')&&item?.kind==='product'?item.spec_diagram:null;
+  const network=<div className="rs-network-area">{graph.data?<ResearchNetwork graph={graph.data.data} onSelect={navigate} selectedEdge={params.get('edge')} onEdge={selectEdge}/>:graph.error?<p role="alert">{graph.error}</p>:<p role="status">正在讀取關係…</p>}</div>;
   const error=(!release?manifest.error:undefined)||detail.error||(params.has('view')&&!view&&!serviceView&&!chainsView?(PUBLIC_SNAPSHOT?'公開版未收錄這個檢視，請從供應鏈或公司重新選擇。':'找不到這個研究目錄，請從供應鏈或公司重新選擇。'):!collection&&!view&&!serviceView&&!chainsView?'找不到這筆研究入口，請從搜尋或公司索引重新選擇。':undefined);
   const title=chainsView?'供應鏈':serviceView?serviceNames[serviceView]:view?directoryNames[view]:item?.kind==='application'?item.content.question||item.name:item?.name||'產業研究';
   const lead=chainsView?'從應用問題切入，依步驟找到產品，再看哪些公司有產品證據。':view?'從研究對象找到供應角色、條件與來源。':serviceView==='watchlist'?'查看你收藏的研究、數值與事件是否有實質更新。':item?.kind==='application'?item.summary:'閱讀角色、產品與可追溯的判斷依據。';
@@ -103,9 +107,12 @@ export function ResearchExplorer() {
         {item?.kind==='company'&&(PUBLIC_SNAPSHOT?<p className="rf-jump"><Link href={serviceHref('compare',{company_ids:item.id})}>比較這家公司</Link></p>:<p className="rf-jump"><a href="#company-data">查看近期資訊</a></p>)}
         {item?.kind==='company'&&item.chains&&<ResearchCompanyChains chains={item.chains} href={href}/>}
         {detail.loading?<p role="status">正在讀取這份研究…</p>:item&&<ResearchDetailContent key={release+':'+item.id} item={item} href={href} companies={companies} products={products} release={release}/>}
+        {!detail.loading&&item&&<SpecDiagramRefs refs={item.spec_diagram_refs||[]} href={href}/>}
       </article>
-      <div className="rs-network-area">{graph.data?<ResearchNetwork graph={graph.data.data} onSelect={navigate} selectedEdge={params.get('edge')} onEdge={selectEdge}/>:graph.error?<p role="alert">{graph.error}</p>:<p role="status">正在讀取關係…</p>}</div>
+      {!spec&&network}
     </div>}
+    {spec&&item&&release&&<ProductSpecDiagram key={release+':'+item.id} diagram={spec} productName={item.name} claimIds={new Set(item.claims.map(claim=>claim.id))} href={href}/>}
+    {spec&&<div className="rs-workspace rs-single">{network}</div>}
     {!PUBLIC_SNAPSHOT&&!params.has('view')&&item?.kind==='company'&&release&&<section className="rf-company-data" id="company-data"><div className="rs-section-top"><h2>{item.name}：近期資訊</h2><Link href={serviceHref('compare',{company_ids:item.id})}>比較這家公司</Link></div><nav className="rs-directory-tabs" aria-label="公司近期資訊">{Object.entries({events:'官方與報導',observations:'傳聞觀察'}).map(([key,name])=><button key={key} aria-pressed={panelName===key} onClick={()=>companyPanel(key)}>{name}</button>)}</nav><ResearchEvents key={item.id+':'+panelName} entity={item.id} release={release} rumors={panelName==='observations'} href={href}/></section>}
     </div>
   </div>;

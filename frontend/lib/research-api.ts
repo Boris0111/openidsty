@@ -16,8 +16,23 @@ export type ResearchChain={question:string|null;steps:{label:string;note:string|
 /** Where a product, role, concept or company sits in each supply chain above it. */
 export type ChainMembership={id:string;name:string;question:string|null;steps:{label:string;here:boolean}[];products:{id:string;name:string}[]};
 export type ChainIndexItem={id:string;name:string;summary:string;question:string|null;segments:{id:string;name:string}[];steps:string[];assets:ResearchAsset[]};
+/** A product's spec diagram: chain position, structure art and the process tree. Multipliers, codes and S numbers come from the API. */
+export type SpecSupplier={kind:'company';id:string;name:string;code:string;taiwan:boolean}|{kind:'text';name:string;code:string;listing:string|null;home:string;listed_as:string|null;taiwan:boolean};
+export type SpecStatus={level:'tight'|'strained'|'normal';basis:'lead-time'|'allocation'|'booked-until';summary:string;sources:string[];
+  normal_text?:string;current_text?:string;multiplier?:{low:number;high:number;display:string};booked_until?:string};
+export type SpecPart={label:string;note:string|null;suppliers:SpecSupplier[];status:SpecStatus|null;sources:string[];gaps:string[]};
+export type SpecReference={id:string;kind:string;name:string}|null;
+export type SpecNode=SpecPart&{id:string;stage:string;kind:'material'|'process'|'product';ref:SpecReference;feeds:string[];fed_by:string[];equipment:SpecPart[]};
+export type SpecSourceEvidence={title:string;publisher:string|null;document_kind:string|null;document_id:string|null;revision_id:string|null;
+  version_label:string|null;published:string|null;url:string;locator:string;stance:string;applicable_period:string};
+export type SpecSource={label:string;claim_id:string;statement:string;confidence:string;reviewed:string;evidence:SpecSourceEvidence[]};
+export type SpecDiagram={as_of:string;
+  position:{chain:{items:{label:string;note:string|null;ref:SpecReference}[]}[];enters_at:number;entry_note:string;sources:string[];gaps:string[]};
+  structure:{depicts:string;assets:ResearchAsset[];sources:string[];gaps:string[]};
+  stages:{id:string;label:string}[];nodes:SpecNode[];sources:SpecSource[]};
+export type SpecDiagramRef={product_id:string;product_name:string;node_id:string;node_label:string};
 export type ResearchDetail=ResearchSummary&{markdown:string;legacy_return?:{url:string;label:string}|null;trail?:ResearchTrailItem[];
-  chain?:ResearchChain|null;chains?:ChainMembership[];content:{question?:string;definition?:string;purpose?:string;scope?:string;boundary?:string;adoption_conditions?:string[];bottlenecks?:string[];substitution_limits?:string[];comparisons?:{left:string;right:string;conditions:string[];limitations:string[]}[];related_ids?:string[];gaps?:string[];roles?:{segment_id:string;description:string}[];listings?:{ticker:string;market:string}[]};claims:ResearchClaim[];related:ResearchSummary[];assets:{id:string;url:string;alt:string;attribution:string}[];truncated:boolean};
+  chain?:ResearchChain|null;chains?:ChainMembership[];spec_diagram?:SpecDiagram|null;spec_diagram_refs?:SpecDiagramRef[];content:{question?:string;definition?:string;purpose?:string;scope?:string;boundary?:string;adoption_conditions?:string[];bottlenecks?:string[];substitution_limits?:string[];comparisons?:{left:string;right:string;conditions:string[];limitations:string[]}[];related_ids?:string[];gaps?:string[];roles?:{segment_id:string;description:string}[];listings?:{ticker:string;market:string}[]};claims:ResearchClaim[];related:ResearchSummary[];assets:{id:string;url:string;alt:string;attribution:string}[];truncated:boolean};
 export type ResearchGraph={root:string;nodes:ResearchSummary[];edges:{id:string;source:string;target:string;kind:string;mechanism:string;conditions:string[];claims:{entity_id:string;claim_id:string}[];evidence_url?:string}[];truncated:boolean;continue_from:string[]};
 export type ResearchPage={items:ResearchSummary[];has_more:boolean;next_cursor:string|null};
 

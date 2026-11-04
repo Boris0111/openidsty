@@ -36,6 +36,24 @@ Node.js 24，在 frontend 執行 `npm ci`、`npm run dev`，proxy 預設 http://
 
 此裝置關注、儲存限制與已讀行為見 [theme-watchlist](theme-watchlist.md)。
 
+## 產品規格圖解
+
+有 `spec-diagram` 的產品頁，在研究內容之後、關係圖之前，以全頁寬顯示 `components/ProductSpecDiagram.tsx`。欄位規則見 `industry-map/README.md`「產品規格圖解」。
+
+- **三段固定順序**：供應鏈位置 → 實體結構 → 製程與供應商，後面接「規格圖解來源」。三段的 id 是 `position`、`structure`、`process`，可以直接分享；`#spec-node-<節點 id>` 會捲到該節點並讓它取得焦點，反向連結用的就是這個。頂端的供應鏈位置列與「有產品證據的公司」不變。
+- **數字只來自 API**：倍數、代號顯示、台廠旗標與 S 編號都由後端 `research_spec_diagrams.py` 算好，前端只負責排版。公開快照匯出的是同一份 payload，所以兩邊一定相同。「超過 60 天」的過時提示在讀者瀏覽器內計算（client effect），避免 SSR／hydration 不一致。
+- **製程樹的畫法**：
+  - 每個 stage 一欄（CSS grid），節點是可聚焦的卡片。
+  - 連線是一層絕對定位的 SVG：以 `ResizeObserver` 與 `document.fonts.ready` 量測卡片位置後重算，從來源右緣畫到目標左緣；同一欄內則由下緣接到上緣。進入成品的線是銅色。
+  - 聚焦或滑過節點時，`data-active` 標在該節點，`data-related` 標在它的上下游節點。
+  - 不用 Cytoscape，因為卡片內有 chip、徽章與連結，canvas 節點做不到，也無法用 Tab 走訪。
+- **斷點**：
+  - ≥1100px：整棵樹並排。
+  - 801–1099px：樹放在自己的橫向捲動容器內，並顯示一行捲動提示，頁面本身不溢出。
+  - ≤800px：關掉 SVG 層，改為依 stage 分段的清單，「供給 → X」直接顯示。桌機上這行是螢幕閱讀器文字。
+- **不只靠顏色**：紅黃徽章帶文字（例如「紅｜≈3.8 倍」「紅｜配額」）。台廠 chip 用銅色，另帶隱藏文字「台廠」。文字供應商不是連結，公司引用才可以點。
+- **測試**：`tests/offline/research-spec-diagram.spec.ts`。合成資料要符合 API 的形狀。選連線時用 `.rs-spec-edges path[data-from]`，因為箭頭 marker 本身也是 `<path>`。
+
 ## 中文閱讀與原值
 
 `lib/display.ts` 統一顯示「有明確證據支持／有條件推論／仍待核實」，題材狀態及來源狀態也由同一模組對照。導覽、breadcrumb、分類及傳導路徑使用 API 名稱；未提供名稱或狀態對照時顯示「名稱待補／狀態待確認」，內部原識別碼不在一般畫面揭露，維護時查 API 或服務紀錄。公司 ticker 與正式技術名稱保留。

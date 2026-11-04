@@ -11,7 +11,7 @@ const confidenceNames:Record<string,string>={'well-supported':'有明確證據�
 
 function SourceClaims({claims,release}:{claims:ResearchClaim[];release?:string}) {
   if(!claims.length)return null;
-  return <section className="rs-claims" aria-label="判斷與來源"><h3>這個判斷的依據</h3>{claims.map(claim=><article key={claim.id}>
+  return <section className="rs-claims" aria-label="判斷與來源"><h3>這個判斷的依據</h3>{claims.map(claim=><article key={claim.id} id={'claim-'+claim.id}>
     <span className="rs-confidence" data-confidence={claim.confidence}>{confidenceNames[claim.confidence]||'仍待核實'}</span><p>{claim.statement}</p>
     {claim.conditions.map(condition=><p className="rs-condition" key={condition}>{condition}</p>)}
     {claim.evidence.map((source,index)=><ResearchCitation key={source.revision_id+index} source={source} release={release}/>)}
