@@ -1,6 +1,8 @@
 # ABF 規格圖解試做驗收
 
-日期：2026-11-05。Change：`add-product-spec-diagrams`。目前為演練發布，Boris尚未驗收。
+演練發布日 2026-11-05。Boris 於 2026-11-06 判定此版未通過：同頁資訊過多、位置圖與產業地圖定義衝突，候選聲明干擾製程閱讀。以下截圖保留為第一版比較基準。
+
+後續採用製程獨立詳頁線框。ABF 摘要沿用應用的「封裝載板」步驟；詳頁以四階段、十一工序呈現，預選壓膜，一次就地展開一項。新版實機複驗記在 change 的 task 5.6。
 
 [開啟演練版 ABF 圖解](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=58a8bee9-5087-58b8-b1de-946011f22567#position)
 
@@ -40,4 +42,4 @@
 - 正式環境容器ID、image、啟動時間、restart數、mount來源／目標／選項與資料庫清單一致。初次比較只因Docker回傳mount陣列順序不同；按Destination排序後逐欄完全一致。未更動正式服務。
 - 本輪只有研究內容、SVG與記錄變更，未重跑已通過的全套程式測試；完整整合、公開快照及其餘四產品仍依後續tasks進行。
 
-原始部署、API及瀏覽器檢查輸出保留於本worktree的 `.work/research-drill/` 與 `.work/abf-references/`，不含owner憑證。Boris驗收結論與日期尚待填寫；依task5.6通過後才開始第6組。
+原始部署、API及瀏覽器檢查輸出保留於本worktree的 `.work/research-drill/` 與 `.work/abf-references/`。待新版 ABF 通過 task 5.6 複驗，再開始第 6 組。
