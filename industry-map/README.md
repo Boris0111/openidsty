@@ -108,15 +108,16 @@ research 為跨物件研究頁，另填 `related-ids`（至少一筆），散文
 
 ### 產品規格圖解（選填，僅產品）
 
-產品可加 `spec-diagram`。讀者頁依序呈現三段：供應鏈位置、實體結構、製程與供應商（製程樹）。沒有這個欄位的產品照舊有效；其他 kind 宣告時驗證拒絕。
+產品可加 `spec-diagram`。摘要沿用應用的 flow-steps 定位產品，可展開技術接入方式、實體結構與歷史交期，再連到獨立製程詳頁。沒有這個欄位的產品照舊有效；其他 kind 宣告時驗證拒絕。
 
 | 欄位 | 規範 |
 |---|---|
 | as-of | 資料截至日，加引號 `YYYY-MM-DD`。供應狀態引用的主張，`reviewed` 不得晚於這一天 |
-| position | 產品在供應鏈上的接入位置，欄位如下：<br>• `chain`：依序的步驟，至少兩步。每步只有 `items`，至少一項；每項 `label` 必填，`note`、`ref` 選填，`ref` 必須可解析。<br>• `enters-at`：從 1 起算的步驟序號。<br>• `entry-note`：接入方式。<br>• `claim-refs` 與 `gaps`：至少要有一項。 |
+| position | 產品的技術接入說明（產業位置由應用定義），欄位如下：<br>• `chain`：依序的步驟，至少兩步。每步只有 `items`，至少一項；每項 `label` 必填，`note`、`ref` 選填，`ref` 必須可解析。<br>• `enters-at`：從 1 起算的步驟序號。<br>• `entry-note`：接入方式。<br>• `claim-refs` 與 `gaps`：至少要有一項。 |
 | structure | 實體結構圖，欄位如下：<br>• `depicts`：所示的產品世代或平台。<br>• `assets`：至少一對 `-desktop`／`-mobile`，須登錄在 `research-assets.yaml`。<br>• `claim-refs` 與 `gaps`：至少要有一項。 |
 | stages | 依閱讀順序列出的 `{id, label}`，至少兩個；每個 stage 至少有一個節點 |
 | nodes | 製程樹節點，欄位見下表 |
+| process-guide | 選填。依產品加工順序列出 `phases`，每階段有同產品唯一的 `id`、`label`、選填 `note` 和有順序的 `steps`。工序有跨階段唯一的 `id`、`label`、`purpose`，可附同檔 `claim-refs` 及 `parts`。每筆 part 以 `node` 引用材料流節點，需要指定設備時加上該節點內唯一的設備 `id`。選填 `default` 指定一般入口預選的工序。沒有 guide 的版本依原 stage 列出可展開的節點及設備。 |
 
 | 節點欄位 | 規範 |
 |---|---|
@@ -127,14 +128,14 @@ research 為跨物件研究頁，另填 `related-ids`（至少一筆），散文
 | ref | 選填，連到既有 entity；被引用的產品頁會顯示「出現在哪些規格圖解」 |
 | feeds | 供給哪些節點，只能指向同一或之後的 stage。整棵樹必須無環，每個節點都要能沿 `feeds` 到達 product。這和產業地圖允許真實回路不同 |
 | suppliers | 見下方「供應商」 |
-| equipment | 只在 `process`／`product` 節點使用。每項 `label` 必填，可有 `note`、`suppliers`、`status`、`claim-refs`、`gaps` |
+| equipment | 只在 `process`／`product` 節點使用。每項 `label` 必填，可有節點內唯一的 `id` 供工序引用，以及 `note`、`suppliers`、`status`、`claim-refs`、`gaps` |
 | status | 見下方「供應狀態」 |
 | claim-refs | 引用**同檔** `claims` 的 id |
 | gaps | 沿用本文件的 gap 格式 |
 
 列出 `suppliers` 的節點或設備，`claim-refs` 與 `gaps` 至少要有一項。名單只表示有供應能力的候選，不是對特定客戶的已確認交易。
 
-**供應商**：以下兩種寫法二擇一。
+**供應商**：以下兩種寫法二擇一。兩者皆可附同檔 `claim-refs`，用於僅適用該廠商的證據。
 
 - `{company: company-...}`：引用地圖既有公司，讀者頁可以點進公司頁。
 - `{name, listing, home, listed-as?}`：只供顯示的文字，不建立公司，也不進入搜尋、公司比較或影響遍歷。
@@ -204,6 +205,17 @@ spec-diagram:
     - {id: material, label: 材料}
     - {id: process, label: 製程（掛上設備）}
     - {id: product, label: 成品}
+  process-guide:
+    default: laminate
+    phases:
+      - id: build
+        label: 載板加工
+        steps:
+          - id: laminate
+            label: 壓膜
+            purpose: 將絕緣膜壓合於基板。
+            parts: [{node: core-build, equipment: press}]
+            claim-refs: [laminator]
   nodes:
     - id: glass-cloth
       stage: material
@@ -229,7 +241,8 @@ spec-diagram:
       note: 機械鑽孔 → 通孔電鍍 → 線路成像
       feeds: [substrate]
       equipment:
-        - label: 真空壓膜機
+        - id: press
+          label: 真空壓膜機
           suppliers:
             - {name: 範例設備商, listing: '9998.T', home: JP}
           claim-refs: [laminator]

@@ -466,3 +466,113 @@ documents:
     content-hash: ac97d14cac1935bb7bebed6ed3d4fb201ff8bbdbc3d5212b84bb31b466736bbb
     parser-version: technical-text-v1
     raw-hash: cd57ebb1cfb8e0a9e9c7b63862b5b261855e9b77844f4cf85bd36ea3808911db
+- id: ic-components-substrate-guide
+  source-id: ic-components-substrate-guide
+  title: IC 載板通用製造流程
+  publisher: IC Components
+  doc-kind: informative
+  segments:
+  - substrate
+  themes: []
+  versions:
+  - id: reading-20261107
+    label: null
+    url: https://www.ic-components.tw/blog/IC-Substrate-Explained-Types,Materials,Manufacturing-Process,and-Applications.jsp
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-07'
+    read-scope: IC載板製造流程，步驟 1–8
+    access-limitations: 僅核讀所列公開段落，料號、客戶與實際訂單需另查。
+    scope: 設計與佈線、核心層壓、線路、孔、表面處理及出貨檢驗的通用流程。
+    locators:
+    - id: process-scope
+      section: IC載板製造流程，步驟 1–8
+      excerpt: 設計與佈線、核心層壓、線路、孔、表面處理及出貨檢驗的通用流程。
+- id: atotech-substrate-desmear
+  source-id: atotech-substrate-desmear
+  title: Desmear & metallization
+  publisher: MKS Atotech
+  doc-kind: vendor-explanation
+  segments:
+  - substrate
+  themes: []
+  versions:
+  - id: reading-20261107
+    label: null
+    url: https://www.atotech.com/products/electronics/desmear-and-metallization/
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-07'
+    read-scope: Securiganth MV／Uniplate P
+    access-limitations: 僅核讀所列公開段落，料號、客戶與實際訂單需另查。
+    scope: 藥液清潔、粗化載板表面，並有處理通孔與盲微孔的除膠渣產線。
+    locators:
+    - id: process-scope
+      section: Securiganth MV／Uniplate P
+      excerpt: 藥液清潔、粗化載板表面，並有處理通孔與盲微孔的除膠渣產線。
+- id: kla-substrate-imaging
+  source-id: kla-substrate-imaging
+  title: IC substrate inspection and imaging portfolio
+  publisher: KLA
+  doc-kind: vendor-explanation
+  segments:
+  - substrate
+  themes: []
+  versions:
+  - id: reading-20261107
+    label: null
+    url: https://ir.kla.com/news-events/press-releases/detail/485/kla-unveils-comprehensive-ic-substrate-portfolio-for-a-new
+    published: '2024-10-15'
+    published-precision: day
+    reviewed: '2026-11-07'
+    read-scope: Corus／Serena direct imaging；Lumina inspection
+    access-limitations: 僅核讀所列公開段落，料號、客戶與實際訂單需另查。
+    scope: 載板直接成像與缺陷檢測屬不同設備用途。
+    locators:
+    - id: process-scope
+      section: Corus／Serena direct imaging；Lumina inspection
+      excerpt: 載板直接成像與缺陷檢測屬不同設備用途。
+- id: utechzone-substrate-inspection
+  source-id: utechzone-substrate-inspection
+  title: 由田上半年營運說明
+  publisher: 由田新技
+  doc-kind: vendor-explanation
+  segments:
+  - substrate
+  themes: []
+  versions:
+  - id: reading-20261107
+    label: null
+    url: https://www.utechzone.com.tw/tw/html/news/show.php?nid=120
+    published: '2021-08-06'
+    published-precision: day
+    reviewed: '2026-11-07'
+    read-scope: 緊密把握ABF成長契機
+    access-limitations: 僅核讀所列公開段落，料號、客戶與實際訂單需另查。
+    scope: 公司說明 FC（ABF）外觀檢查應用。
+    locators:
+    - id: process-scope
+      section: 緊密把握ABF成長契機
+      excerpt: 公司說明 FC（ABF）外觀檢查應用。
+- id: machvision-substrate-inspection
+  source-id: machvision-substrate-inspection
+  title: IC載板檢測產品
+  publisher: 牧德科技
+  doc-kind: vendor-explanation
+  segments:
+  - substrate
+  themes: []
+  versions:
+  - id: reading-20261107
+    label: null
+    url: https://www.machvision.com.tw/products/pcb/substrate/
+    published: null
+    published-precision: unknown
+    reviewed: '2026-11-07'
+    read-scope: IC載板產品／Fine-Line AOI 4.0
+    access-limitations: 僅核讀所列公開段落，料號、客戶與實際訂單需另查。
+    scope: 產品目錄列示 Fine-Line AOI。
+    locators:
+    - id: process-scope
+      section: IC載板產品／Fine-Line AOI 4.0
+      excerpt: 產品目錄列示 Fine-Line AOI。

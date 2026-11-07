@@ -506,7 +506,7 @@ class ResearchValidator:
 
 SPEC_KEYS = {'as-of', 'position', 'structure', 'stages', 'nodes'}
 SPEC_NODE_KEYS = {'id', 'stage', 'kind', 'label', 'note', 'ref', 'feeds', 'suppliers', 'status', 'equipment', 'claim-refs', 'gaps'}
-SPEC_EQUIPMENT_KEYS = {'label', 'note', 'suppliers', 'status', 'claim-refs', 'gaps'}
+SPEC_EQUIPMENT_KEYS = {'id', 'label', 'note', 'suppliers', 'status', 'claim-refs', 'gaps'}
 SPEC_STATUS_KEYS = {'level', 'basis', 'normal', 'current', 'booked-until', 'summary', 'claim-refs'}
 SPEC_LEVELS = ('tight', 'strained', 'normal')
 SPEC_BASES = ('lead-time', 'allocation', 'booked-until')
@@ -531,8 +531,8 @@ class SpecDiagramCheck:
         if not isinstance(spec, dict):
             self.fail('must be a mapping')
             return
-        if set(spec) != SPEC_KEYS:
-            self.fail('needs exactly as-of, position, structure, stages and nodes')
+        if not SPEC_KEYS <= set(spec) <= SPEC_KEYS | {'process-guide'}:
+            self.fail('needs as-of, position, structure, stages and nodes; only process-guide is optional')
         self.v.day(spec.get('as-of'), self.path, 'spec-diagram as-of')
         self.as_of = spec.get('as-of') if isinstance(spec.get('as-of'), str) else None
         self.position(spec.get('position'))
@@ -611,12 +611,14 @@ class SpecDiagramCheck:
         if not isinstance(item, dict):
             self.fail(label + ' supplier must be a mapping')
             return
+        if 'claim-refs' in item:
+            self.claim_refs(item['claim-refs'], label + ' supplier', 1)
         if 'company' in item:
-            if set(item) != {'company'}:
+            if not set(item) <= {'company', 'claim-refs'}:
                 self.fail(label + ' supplier is either a company reference or name text, not both')
             self.v.ref(item.get('company'), self.path, 'spec-diagram ' + label + ' supplier company', 'company')
             return
-        if not {'name', 'listing', 'home'} <= set(item) or not set(item) <= {'name', 'listing', 'home', 'listed-as'}:
+        if not {'name', 'listing', 'home'} <= set(item) or not set(item) <= {'name', 'listing', 'home', 'listed-as', 'claim-refs'}:
             self.fail(label + ' supplier text needs name, listing (or null) and home, optional listed-as')
             return
         self.v.text(item.get('name'), self.path, 'spec-diagram ' + label + ' supplier name')
@@ -698,6 +700,49 @@ class SpecDiagramCheck:
         if 'status' in item:
             self.status(item['status'], label)
 
+    def unique_id(self, key, seen, label):
+        if not isinstance(key, str) or not ID.fullmatch(key) or key in seen:
+            self.fail(label + ' id invalid or duplicate: ' + str(key))
+        else:
+            seen.add(key)
+
+    def process_guide(self, guide, nodes):
+        if not isinstance(guide, dict) or not set(guide) <= {'default', 'phases'}:
+            self.fail('process-guide must map phases and optional default')
+            return
+        phases, steps = set(), set()
+        for phase in self.v.array(guide.get('phases'), self.path, 'process-guide phases', 1):
+            if not isinstance(phase, dict) or not set(phase) <= {'id', 'label', 'note', 'steps'}:
+                self.fail('process-guide phase has invalid fields')
+                continue
+            self.unique_id(phase.get('id'), phases, 'phase')
+            self.v.text(phase.get('label'), self.path, 'process-guide phase label')
+            if 'note' in phase:
+                self.v.text(phase['note'], self.path, 'process-guide phase note')
+            for step in self.v.array(phase.get('steps'), self.path, 'process-guide steps', 1):
+                if not isinstance(step, dict) or not set(step) <= {'id', 'label', 'purpose', 'parts', 'claim-refs'}:
+                    self.fail('process-guide step has invalid fields')
+                    continue
+                self.unique_id(step.get('id'), steps, 'step')
+                self.v.text(step.get('label'), self.path, 'process-guide step label')
+                self.v.text(step.get('purpose'), self.path, 'process-guide step purpose')
+                self.claim_refs(step.get('claim-refs'), 'step ' + str(step.get('id')))
+                for ref in self.v.array(step.get('parts', []), self.path, 'process-guide step parts'):
+                    if not isinstance(ref, dict) or not set(ref) <= {'node', 'equipment'}:
+                        self.fail('process-guide part needs node and optional equipment')
+                        continue
+                    node = get(nodes, ref.get('node'))
+                    if node is None:
+                        self.fail('step ' + str(step.get('id')) + ' unresolved node ' + str(ref.get('node')))
+                    elif 'equipment' in ref:
+                        pieces = node.get('equipment', [])
+                        if not isinstance(ref['equipment'], str) or not isinstance(pieces, list) or not any(
+                            isinstance(piece, dict) and piece.get('id') == ref['equipment'] for piece in pieces
+                        ):
+                            self.fail('step ' + str(step.get('id')) + ' unresolved equipment ' + str(ref['equipment']))
+        if 'default' in guide and (not isinstance(guide['default'], str) or guide['default'] not in steps):
+            self.fail('process-guide default must reference a step')
+
     @staticmethod
     def stage(node):
         return node.get('stage') if isinstance(node.get('stage'), str) else None
@@ -749,14 +794,19 @@ class SpecDiagramCheck:
             if 'equipment' in node:
                 if kind == 'material':
                     self.fail(label + ' equipment is only for process and product nodes')
+                equipment_ids = set()
                 for index, piece in enumerate(self.v.array(node['equipment'], self.path, 'spec-diagram ' + label + ' equipment', 1)):
                     if not isinstance(piece, dict) or not set(piece) <= SPEC_EQUIPMENT_KEYS:
                         self.fail(label + ' equipment must be a mapping of known fields')
                         continue
+                    if 'id' in piece:
+                        self.unique_id(piece.get('id'), equipment_ids, label + ' equipment')
                     self.v.text(piece.get('label'), self.path, 'spec-diagram ' + label + ' equipment label')
                     if 'note' in piece:
                         self.v.text(piece.get('note'), self.path, 'spec-diagram ' + label + ' equipment note')
                     self.part(piece, label + ' equipment ' + str(piece.get('label') or index + 1))
+        if 'process-guide' in self.spec:
+            self.process_guide(self.spec['process-guide'], by_id)
         for stage in order:
             if stage not in used:
                 self.fail('stage ' + stage + ' has no nodes')

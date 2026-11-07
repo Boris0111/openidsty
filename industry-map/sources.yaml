@@ -919,6 +919,71 @@ global:
     ingestion: {adapter: manual}
     notes: web open 已讀第 001 期（2026-09-14）公開內文的 ABF 交期及均衡市場基準。只收不需登入的公開部分；第 008 期（2026-11-02）目前僅能讀摘要，完整表格要求免費訂閱，不把摘要可讀視為完整表格已查核。沒有啟用每週自動抓取。
   technical-documents:
+  - id: ic-components-substrate-guide
+    name: IC Components IC 載板通用製造流程
+    url: https://www.ic-components.tw/blog/IC-Substrate-Explained-Types,Materials,Manufacturing-Process,and-Applications.jsp
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-07'
+    segments:
+    - substrate
+    themes: []
+    ingestion:
+      adapter: manual
+    notes: 已核讀「IC載板製造流程，步驟 1–8」。設計與佈線、核心層壓、線路、孔、表面處理及出貨檢驗的通用流程。
+  - id: atotech-substrate-desmear
+    name: MKS Atotech Desmear & metallization
+    url: https://www.atotech.com/products/electronics/desmear-and-metallization/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-07'
+    segments:
+    - substrate
+    themes: []
+    ingestion:
+      adapter: manual
+    notes: 已核讀「Securiganth MV／Uniplate P」。藥液清潔、粗化載板表面，並有處理通孔與盲微孔的除膠渣產線。
+  - id: kla-substrate-imaging
+    name: KLA IC substrate inspection and imaging portfolio
+    url: https://ir.kla.com/news-events/press-releases/detail/485/kla-unveils-comprehensive-ic-substrate-portfolio-for-a-new
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-07'
+    segments:
+    - substrate
+    themes: []
+    ingestion:
+      adapter: manual
+    notes: 已核讀「Corus／Serena direct imaging；Lumina inspection」。載板直接成像與缺陷檢測屬不同設備用途。
+  - id: utechzone-substrate-inspection
+    name: 由田新技 由田上半年營運說明
+    url: https://www.utechzone.com.tw/tw/html/news/show.php?nid=120
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-07'
+    segments:
+    - substrate
+    themes: []
+    ingestion:
+      adapter: manual
+    notes: 已核讀「緊密把握ABF成長契機」。公司說明 FC（ABF）外觀檢查應用。
+  - id: machvision-substrate-inspection
+    name: 牧德科技 IC載板檢測產品
+    url: https://www.machvision.com.tw/products/pcb/substrate/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-11-07'
+    segments:
+    - substrate
+    themes: []
+    ingestion:
+      adapter: manual
+    notes: 已核讀「IC載板產品／Fine-Line AOI 4.0」。產品目錄列示 Fine-Line AOI。
   - id: nvidia-vera-rubin-nvl72
     name: NVIDIA Vera Rubin NVL72 官方產品頁
     url: https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/

@@ -307,6 +307,24 @@ class ResearchSchemaTests(unittest.TestCase):
         self.spec_fixture()
         self.check()
 
+    def test_process_guide_invalid_references_and_ids(self):
+        def first(spec):
+            return spec['process-guide']['phases'][0]
+        cases = [
+            (lambda s: s['process-guide']['phases'].append(first(s)), 'phase id invalid or duplicate'),
+            (lambda s: first(s)['steps'].append(first(s)['steps'][0]), 'step id invalid or duplicate'),
+            (lambda s: s['process-guide'].update(default='missing'), 'default must reference a step'),
+            (lambda s: first(s)['steps'][0].update(parts=[{'node': 'unknown'}]), 'unresolved node unknown'),
+            (lambda s: first(s)['steps'][0].update(parts=[{'node': 'glass-cloth', 'equipment': 'press'}]),
+             'unresolved equipment press'),
+            (lambda s: self.node(s, 'core-build')['equipment'][1].update(id='press'), 'equipment id invalid or duplicate'),
+            (lambda s: first(s)['steps'][0].update({'claim-refs': ['unknown']}), 'claim-ref unknown unresolved'),
+        ]
+        for mutation, expected in cases:
+            with self.subTest(expected=expected):
+                self.spec_case(mutation, expected)
+        self.spec_case(lambda s: s.pop('process-guide'), None)
+
     def test_spec_diagram_only_on_products(self):
         self.spec_fixture()
         self.write({**self.company, 'spec-diagram': self.readme_spec()})

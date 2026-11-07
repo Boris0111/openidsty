@@ -1,27 +1,55 @@
 import {test,expect} from '@playwright/test';
+import type {ResearchDetail,ResearchEnvelope} from '../../lib/research-api';
 import {expectNoHorizontalOverflow} from '../offline/layout';
-import {pages,visit} from './snapshot';
+import {manifest,pages,read,visit} from './snapshot';
 
-// The public build shows a product's spec diagram from snapshot files alone, on desktop and on a phone.
-const product=pages().product.find(url=>url.includes('product-cold-plate'));
+const products=pages().product.map(url=>{
+  const id=new URL(url,'http://snapshot').searchParams.get('focus')!;
+  return read<ResearchEnvelope<ResearchDetail>>('v2/products/'+id+'.json').data;
+}).filter(product=>product.spec_diagram?.process_guide);
 
-for(const [width,height] of [[1440,900],[390,844]] as const){
-  test(`spec diagram reads from the snapshot at ${width}px`,async({page})=>{
-    test.skip(!product,'this snapshot has no product with a spec diagram');
-    await page.setViewportSize({width,height});
-    await visit(page,product!);
-    const spec=page.getByRole('region',{name:'產品規格圖解'});
-    await expect(spec.locator(':scope > section > h3')).toHaveText(['① 供應鏈位置','② 實體結構','③ 製程與供應商','規格圖解來源']);
-    await expect(spec.locator('#structure img')).toHaveJSProperty('complete',true);
-    expect(await spec.locator('#structure img').evaluate(image=>(image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    await expect(spec.locator('#process .rs-spec-badge').first()).toContainText('≈1.5 倍');
-    await expect(spec).toContainText('資料截至');
-    await expectNoHorizontalOverflow(page);
-  });
+for(const product of products){
+  const diagram=product.spec_diagram!,guide=diagram.process_guide!;
+  const summary='/next?focus='+product.id+'&release_id='+manifest.release_id;
+  const steps=guide.phases.flatMap(phase=>phase.steps);
+  const target=steps.find(step=>step.id!==guide.default)||steps[0];
+  for(const width of [320,390,1024,1440]){
+    test(product.name+' 快照工序與返回 '+width+'px',async({page})=>{
+      const failures:string[]=[];
+      page.on('request',req=>{if(new URL(req.url()).pathname.startsWith('/api/'))failures.push(req.url())});
+      page.on('response',res=>{if(res.status()>=400)failures.push(res.status()+' '+res.url())});
+      page.on('pageerror',error=>failures.push(error.message));
+      await page.setViewportSize({width,height:850});
+      await visit(page,summary);
+      await page.getByText('實體結構與接入方式',{exact:true}).click();
+      for(const img of await page.locator('#structure img').all()){
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      }
+      await page.getByRole('link',{name:/查看製程與供應商/}).click();
+      if(guide.default)await expect(page.locator('#detail-'+guide.default)).toBeVisible();
+      await visit(page,summary+'&panel=process&step='+target.id);
+      await expect(page.locator('#detail-'+target.id)).toBeVisible();
+      if(target.parts.length||target.sources.length)
+        await page.locator('#detail-'+target.id+' summary').filter({hasText:'供應商與依據'}).click();
+      await expectNoHorizontalOverflow(page);
+      await page.getByRole('link',{name:'← 返回'+product.name+'摘要'}).click();
+      await expect(page).toHaveURL(summary);
+      await expect(page.getByRole('region',{name:'產品規格圖解'})).toBeVisible();
+      expect(failures).toEqual([]);
+    });
+  }
 }
 
-test('company page lists the spec diagram that names it',async({page})=>{
-  test.skip(!product,'this snapshot has no product with a spec diagram');
-  await visit(page,'/next?focus=company-avc');
-  await expect(page.getByRole('region',{name:'出現在哪些規格圖解'})).toContainText('冷板');
+test('公司反向連結進入同一快照的工序',async({page})=>{
+  const company=pages().company.map(url=>{
+    const id=new URL(url,'http://snapshot').searchParams.get('focus')!;
+    return read<ResearchEnvelope<ResearchDetail>>('v2/companies/'+id+'.json').data;
+  }).find(item=>item.spec_diagram_refs?.some(ref=>ref.step_id));
+  test.skip(!company,'此版本無工序公司引用');
+  await visit(page,'/next?focus='+company!.id+'&release_id='+manifest.release_id);
+  const ref=company!.spec_diagram_refs!.find(ref=>ref.step_id)!;
+  const link=page.getByRole('region',{name:'出現在哪些規格圖解'}).locator('a').filter({hasText:ref.product_name}).first();
+  await link.click();await expect(page.locator('#detail-'+ref.step_id)).toBeVisible();
+  expect(new URL(page.url()).searchParams.get('release_id')).toBe(manifest.release_id);
 });

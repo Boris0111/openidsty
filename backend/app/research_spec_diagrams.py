@@ -74,6 +74,23 @@ class SourceNumbers:
         return labels
 
 
+def process_guide(spec, numbers):
+    """Keep authored operations separate from material flow. Old releases list their actual nodes."""
+    guide = spec.get('process-guide')
+    if not guide:
+        phases = [{'id': stage['id'], 'label': stage['label'], 'steps': [
+            {'id': node['id'], 'label': node['label'], 'purpose': '', 'parts': [{'node': node['id']}], 'sources': []}
+            for node in spec['nodes'] if node['stage'] == stage['id']]} for stage in spec['stages']]
+        return {'phases': phases, 'default': None, 'node_list': True}
+    phases = []
+    for phase in guide['phases']:
+        steps = [{'id': step['id'], 'label': step['label'], 'purpose': step['purpose'],
+                  'parts': step.get('parts', []), 'sources': numbers.take(step.get('claim-refs'))}
+                 for step in phase['steps']]
+        phases.append({'id': phase['id'], 'label': phase['label'], 'note': phase.get('note'), 'steps': steps})
+    return {'phases': phases, 'default': guide.get('default'), 'node_list': False}
+
+
 def spec_diagram_payload(session, release, row):
     spec = row['data']['spec-diagram']
     stage_index = {stage['id']: index for index, stage in enumerate(spec['stages'])}
@@ -85,6 +102,8 @@ def spec_diagram_payload(session, release, row):
     def part_sources(item):
         labels = numbers.take(item.get('claim-refs'))
         status = numbers.take((item.get('status') or {}).get('claim-refs'))
+        for supplier in item.get('suppliers', []):
+            numbers.take(supplier.get('claim-refs'))
         return labels, status
 
     numbered = []
@@ -108,15 +127,16 @@ def spec_diagram_payload(session, release, row):
             fed_by.setdefault(target, []).append(node['id'])
 
     def supplier(item):
+        sources = {'sources': numbers.take(item['claim-refs'])} if 'claim-refs' in item else {}
         if 'company' in item:
             found = entities.get(item['company']) or {'id': item['company'], 'name': item['company']}
             owned = listings.get(item['company'], [])
             primary = owned[0]['ticker'] if owned else None
             code, _ = listing_code(primary) if primary else ('未上市', None)
-            return {'kind': 'company', 'id': item['company'], 'name': found['name'], 'code': code,
+            return {**sources, 'kind': 'company', 'id': item['company'], 'name': found['name'], 'code': code,
                     'taiwan': any(entry['market'] == 'TW' for entry in owned)}
         code, _ = listing_code(item['listing'])
-        return {'kind': 'text', 'name': item['name'], 'code': code, 'listing': item['listing'], 'home': item['home'],
+        return {**sources, 'kind': 'text', 'name': item['name'], 'code': code, 'listing': item['listing'], 'home': item['home'],
                 'listed_as': item.get('listed-as'), 'taiwan': item['home'] == 'TW'}
 
     def status(value, labels):
@@ -144,7 +164,7 @@ def spec_diagram_payload(session, release, row):
         payload_nodes.append({**part(node, sources), 'id': node['id'], 'stage': node['stage'], 'kind': node['kind'],
                               'ref': reference(node['ref']) if node.get('ref') else None,
                               'feeds': list(node.get('feeds', [])), 'fed_by': fed_by.get(node['id'], []),
-                              'equipment': [part(piece, piece_sources) for piece, piece_sources in equipment]})
+                              'equipment': [{**part(piece, piece_sources), 'id': piece.get('id')} for piece, piece_sources in equipment]})
     from .research_v2 import asset_payload
     structure = spec['structure']
     return {
@@ -158,6 +178,7 @@ def spec_diagram_payload(session, release, row):
                       'sources': structure_sources, 'gaps': reader_gaps(structure.get('gaps'))},
         'stages': [{'id': stage['id'], 'label': stage['label']} for stage in spec['stages']],
         'nodes': payload_nodes,
+        'process_guide': process_guide(spec, numbers),
         'sources': source_list(session, release, row['entity_id'], numbers.order),
     }
 
@@ -238,9 +259,18 @@ def spec_diagram_refs(session, release, row):
     for product in rows:
         for node in product['spec'].get('nodes', []):
             parts = [node, *node.get('equipment', [])]
-            hit = (node.get('ref') == entity_id if kind == 'product' else
-                   any(s.get('company') == entity_id for part in parts for s in part.get('suppliers', [])))
-            if hit:
-                found.append({'product_id': product['entity_id'], 'product_name': product['name'],
-                              'node_id': node['id'], 'node_label': node['label']})
+            matches = [part for part in parts if kind == 'company' and
+                       any(s.get('company') == entity_id for s in part.get('suppliers', []))]
+            if kind == 'product' and node.get('ref') == entity_id:
+                matches = [node]
+            if matches:
+                link = {'product_id': product['entity_id'], 'product_name': product['name'],
+                        'node_id': node['id'], 'node_label': node['label']}
+                refs = [{'node': node['id']} if part is node else {'node': node['id'], 'equipment': part.get('id')}
+                        for part in matches]
+                steps = [step for phase in product['spec'].get('process-guide', {}).get('phases', [])
+                         for step in phase['steps'] if any(ref in step.get('parts', []) for ref in refs)]
+                if steps:
+                    link['step_id'] = steps[0]['id']
+                found.append(link)
     return found

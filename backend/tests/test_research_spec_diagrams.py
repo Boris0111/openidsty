@@ -37,6 +37,22 @@ def test_span_text_and_listing_codes():
         ['1802', '8299', '3110 日', 'MKSI 美', '301200 中', 'ATS 奧', '009150 韓', '未上市']
 
 
+def test_process_guide_fallback_and_authored_order():
+    from app.research_spec_diagrams import process_guide, SourceNumbers
+    tree = spec('test')
+    numbers = SourceNumbers()
+    legacy = process_guide(tree, numbers)
+    assert legacy['node_list'] and legacy['default'] is None
+    assert [step['id'] for phase in legacy['phases'] for step in phase['steps']] == [
+        'yarn', 'prepreg', 'film', 'build', 'substrate']
+    tree['process-guide'] = {'default': 'press', 'phases': [{'id': 'build', 'label': '增層', 'steps': [
+        {'id': 'press', 'label': '壓膜', 'purpose': '形成絕緣層', 'parts': [{'node': 'film'}], 'claim-refs': ['z-structure']}]}]}
+    guide = process_guide(tree, numbers)
+    assert not guide['node_list'] and guide['default'] == 'press'
+    step = guide['phases'][0]['steps'][0]
+    assert step['parts'] == [{'node': 'film'}] and step['sources'] == ['S1']
+
+
 # --- isolated PostgreSQL ------------------------------------------------------------------------------
 
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
@@ -98,7 +114,13 @@ def spec_release(tmp_path, monkeypatch):
             'schema_version': 'research-v1', 'content_hash': uuid.uuid4().hex * 2, 'status': 'ready', 'reason': 'spec diagram test'})
     abf, ccl, plain = 'product-abf-' + token, 'product-ccl-' + token, 'product-plain-' + token
     tw, jp = 'company-spec-' + token + '-tw', 'company-spec-' + token + '-jp'
-    snapshots = [(abf, 'product', {'spec-diagram': spec(token)}), (ccl, 'product', {}), (plain, 'product', {}),
+    authored = spec(token)
+    authored['nodes'][3]['equipment'][0].update(id='press', suppliers=[{'company': tw, 'claim-refs': ['z-press']}])
+    authored['process-guide'] = {'default': 'laminate', 'phases': [{'id': 'build', 'label': '增層', 'steps': [
+        {'id': 'prepare', 'label': '備料', 'purpose': '備料', 'parts': [{'node': 'prepreg'}]},
+        {'id': 'laminate', 'label': '壓膜', 'purpose': '形成絕緣層', 'parts': [{'node': 'build', 'equipment': 'press'}]},
+        {'id': 'test', 'label': '檢驗', 'purpose': '檢查導通', 'parts': [{'node': 'substrate'}]}]}]}
+    snapshots = [(abf, 'product', {'spec-diagram': authored}), (ccl, 'product', {}), (plain, 'product', {}),
                  (tw, 'company', {'gaps': ['未研究']}), (jp, 'company', {'gaps': ['未研究']})]
     for key, kind, data in snapshots:
         insert(connection, 'entities', {'entity_id': key, 'kind': kind})
@@ -173,6 +195,8 @@ def test_spec_diagram_payload_numbers_sources_and_computes_multipliers(spec_rele
     item = detail(client, data, 'products', data['abf'])
     diagram = item['spec_diagram']
     assert diagram['as_of'] == '2026-10-25'
+    assert diagram['process_guide']['default'] == 'laminate'
+    assert diagram['process_guide']['phases'][0]['steps'][1]['parts'] == [{'node': 'build', 'equipment': 'press'}]
     assert [node['id'] for node in diagram['nodes']] == ['yarn', 'prepreg', 'film', 'build', 'substrate']
     nodes = {node['id']: node for node in diagram['nodes']}
     assert nodes['yarn']['status']['multiplier']['display'] == '≈3.8 倍'
@@ -181,6 +205,7 @@ def test_spec_diagram_payload_numbers_sources_and_computes_multipliers(spec_rele
     assert nodes['substrate']['status']['multiplier']['display'] == '≈3–4 倍'
     assert 'multiplier' not in nodes['film']['status'] and nodes['film']['status']['basis'] == 'allocation'
     press = nodes['build']['equipment'][0]
+    assert press['suppliers'][0]['sources'] == ['S7']
     assert press['status']['booked_until'] == '2031' and 'multiplier' not in press['status']
     assert nodes['build']['equipment'][1]['status'] is None and nodes['build']['equipment'][1]['gaps'] == ['尚未核對設備供應商。']
     # Position, structure, then the tree by stage: yarn (raw) before prepreg (material) despite file order.
@@ -218,8 +243,10 @@ def test_spec_diagram_suppliers_resolve_companies_and_mark_taiwan(spec_release):
 def test_spec_diagram_reverse_links_stay_in_the_release(spec_release):
     client, data = spec_release
     expected = {'product_id': data['abf'], 'product_name': data['abf'] + ' 名稱'}
-    assert detail(client, data, 'products', data['ccl'])['spec_diagram_refs'] == [{**expected, 'node_id': 'prepreg', 'node_label': '預浸材'}]
-    assert detail(client, data, 'companies', data['tw'])['spec_diagram_refs'] == [{**expected, 'node_id': 'substrate', 'node_label': 'ABF 載板'}]
+    assert detail(client, data, 'products', data['ccl'])['spec_diagram_refs'] == [{**expected, 'node_id': 'prepreg', 'node_label': '預浸材', 'step_id': 'prepare'}]
+    assert detail(client, data, 'companies', data['tw'])['spec_diagram_refs'] == [
+        {**expected, 'node_id': 'build', 'node_label': '增層製程', 'step_id': 'laminate'},
+        {**expected, 'node_id': 'substrate', 'node_label': 'ABF 載板', 'step_id': 'test'}]
     plain = detail(client, data, 'products', data['plain'])
     assert plain['spec_diagram'] is None and plain['spec_diagram_refs'] == []
     assert detail(client, data, 'products', data['abf'])['spec_diagram_refs'] == []

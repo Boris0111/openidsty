@@ -15,6 +15,13 @@ const evidence=(title:string,extra:Record<string,unknown>={})=>({title,publisher
   url:'https://example.invalid/'+encodeURIComponent(title),locator:'第一段',stance:'supporting',applicable_period:'合成 2026 年 10 月',...extra});
 const spec={
   as_of:'2026-10-25',
+  process_guide:{default:'laminate',node_list:false,phases:[
+    {id:'material',label:'備料',steps:[{id:'base',label:'核心板備料',purpose:'準備材料',parts:[{node:'prepreg'}],sources:[]}]},
+    {id:'build',label:'逐層增層',steps:[
+      {id:'laminate',label:'ABF 壓膜',purpose:'貼合絕緣膜',parts:[{node:'core',equipment:'press'},{node:'film'}],sources:[]},
+      {id:'laser',label:'雷射開孔',purpose:'開微孔',parts:[{node:'core',equipment:'laser'}],sources:[]}]},
+    {id:'finish',label:'出貨',steps:[{id:'test',label:'電性測試',purpose:'檢查導通',parts:[{node:'substrate'}],sources:[]}]}
+  ]},
   position:{chain:[{items:[{label:'GPU 晶片',note:'合成晶片',ref:null},{label:'HBM 記憶體',note:null,ref:{id:'product-hbm',kind:'product',name:'合成 HBM'}}]},
     {items:[{label:'CoWoS 先進封裝',note:'oS 再接到載板',ref:null}]},{items:[{label:'伺服器主機板',note:null,ref:null}]}],
     enters_at:2,entry_note:'在 oS 這一步接入',sources:['S1'],gaps:[]},
@@ -28,8 +35,8 @@ const spec={
       suppliers:[text('MacDermid Alpha','ESI 美',false,{listed_as:'Element Solutions'})],status:lead('strained','8–10 週','12 週以上','≈1.2–1.5 倍',['S3'])}),
     node('film','material','material','增層膜',['core'],[],{gaps:['尚未核對增層膜供應商。'],status:{level:'tight',basis:'allocation',summary:'限量供應',sources:['S3']}}),
     node('core','process','process','核心板製程',['substrate'],['prepreg','film'],{note:'鑽孔 → 電鍍',equipment:[
-      part('真空壓膜機',{suppliers:[text('範例設備商','9998 日')],sources:['S4'],status:{level:'tight',basis:'booked-until',summary:'訂單排到 2031',sources:['S4'],booked_until:'2031'}}),
-      part('雷射鑽孔機',{gaps:['尚未核對設備供應商。']})]}),
+      part('真空壓膜機',{id:'press',suppliers:[text('範例設備商','9998 日')],sources:['S4'],status:{level:'tight',basis:'booked-until',summary:'訂單排到 2031',sources:['S4'],booked_until:'2031'}}),
+      part('雷射鑽孔機',{id:'laser',gaps:['尚未核對設備供應商。']})]}),
     node('substrate','product','product','ABF 載板',[],['core'],{sources:['S5'],suppliers:[{kind:'company',id:'company-tw',name:'合成台灣上市廠',code:'3037',taiwan:true}],
       status:{level:'tight',basis:'lead-time',summary:'交期拉長',sources:['S5'],normal_text:'3–4 個月',current_text:'12 個月',multiplier:{low:3,high:4,display:'≈3–4 倍'}}}),
   ],
@@ -52,6 +59,7 @@ async function fixtures(page:Page){
     if(path==='manifest')data={published_at:'2026-10-25'};
     else if(path==='graphs')data={root:url.searchParams.get('root'),nodes:[],edges:[],truncated:false,continue_from:[]};
     else if(path==='products/product-abf')data=detail('product-abf','product','合成 ABF 載板',{trail,chains,claims,spec_diagram:spec});
+    else if(path==='products/product-old')data=detail('product-old','product','舊載板',{spec_diagram:{...spec,process_guide:undefined}});
     else if(path==='products/product-ccl')data=detail('product-ccl','product','合成高速 CCL',{trail,chains,
       spec_diagram_refs:[{product_id:'product-abf',product_name:'合成 ABF 載板',node_id:'prepreg',node_label:'預浸材'}]});
     else if(path==='products/product-plain')data=detail('product-plain','product','合成一般產品',{trail,chains});
@@ -63,93 +71,84 @@ async function fixtures(page:Page){
 }
 const open=(page:Page,id:string,hash='')=>page.goto('/next?focus='+id+'&release_id='+release+hash);
 
-test('三段依序呈現，深連結落在製程段且位置列與麵包屑仍在，依據列標示官方路線圖與研究示意',async({page})=>{
-  await fixtures(page);await page.setViewportSize({width:1440,height:900});await open(page,'product-abf','#process');
-  const spec=page.getByRole('region',{name:'產品規格圖解'});
-  await expect(spec.locator(':scope > section > h3')).toHaveText(['① 供應鏈位置','② 實體結構','③ 製程與供應商','規格圖解來源']);
-  await expect(page.locator('#process')).toBeInViewport();
-  await expect(page.getByRole('complementary',{name:'所在供應鏈'})).toBeAttached();
-  await expect(page.getByRole('navigation',{name:'研究位置'})).toBeAttached();
-  const basis=page.locator('#position .rs-spec-basis-line');
-  await expect(basis).toContainText('合成原廠');await expect(basis).toContainText('路線圖');await expect(basis).toContainText('2025-06');await expect(basis.locator('em')).toHaveText('規劃');
-  await expect(page.locator('#structure .rs-spec-basis-line')).toContainText('研究示意：已查載板廠官方產品頁');
-  await expect(page.locator('#structure')).toContainText('所示：CoWoS 平台用載板示意');
-  await expect(page.locator('.rs-spec-entry')).toContainText('在 oS 這一步接入');
-  await expect(page.locator('#position li[data-entry]')).toContainText('CoWoS 先進封裝');
+test('摘要只用應用步驟定位，可展開結構、歷史期別與研究主張',async({page})=>{
+  await fixtures(page);await open(page,'product-abf');
+  await expect(page.getByRole('complementary',{name:'所在供應鏈'})).toContainText('封裝載板');
+  await expect(page.getByText('GPU 晶片',{exact:true})).toHaveCount(0);
+  await expect(page.locator('.rs-process')).toHaveCount(0);
+  await expect(page.locator('#structure')).not.toHaveAttribute('open','');
+  await page.getByText('實體結構與接入方式',{exact:true}).click();
+  await expect(page.locator('#structure img')).toBeVisible();
+  await page.locator('#structure summary').filter({hasText:'S1'}).click();
+  await expect(page.locator('#structure')).toContainText('路線圖（規劃）');
+  await page.getByText(/歷史交期 ·/).click();
+  await expect(page.getByText('紅｜≈3–4 倍')).toBeVisible();
+  await expect(page.locator('summary').filter({hasText:'歷史交期'})).toContainText('合成 2026 年 10 月');
 });
 
-test('結構圖失敗時顯示說明，沒有規格圖解的產品頁維持原樣',async({page})=>{
-  await fixtures(page);await page.route('**/api/v2/assets/**',route=>route.abort());await open(page,'product-abf');
-  await expect(page.locator('#structure')).toContainText('圖解目前無法讀取');
-  await expect(page.locator('#process .rs-spec-node')).toHaveCount(5);
+test('工序可分享、以鍵盤切換與收合，來源及瀏覽器歷史保留版本',async({page})=>{
+  await fixtures(page);await open(page,'product-abf');
+  await page.getByRole('link',{name:/查看製程與供應商/}).click();
+  await expect(page.locator('#detail-laminate')).toBeVisible();
+  await page.getByText('供應商與依據',{exact:true}).click();
+  await expect(page.locator('#detail-laminate').getByText('紅｜排到 2031')).toBeVisible();
+  await page.locator('summary').filter({hasText:'S4'}).click();
+  await page.locator('#detail-laminate').getByRole('link',{name:'看研究主張'}).first().click();
+  await expect(page.locator('#claim-press')).toBeInViewport();
+  await page.goBack();await expect(page.locator('#detail-laminate')).toBeVisible();
+  const laser=page.getByRole('button',{name:'雷射開孔'});
+  await laser.focus();await laser.press('Enter');
+  await expect(page.locator('.rs-step-detail')).toHaveCount(1);
+  await expect(page.locator('#detail-laser')).toBeVisible();
+  await expect(page).toHaveURL(/step=laser/);
+  await laser.press('Space');await expect(page.locator('.rs-step-detail')).toHaveCount(0);
+  await page.goBack();await expect(page.locator('#detail-laser')).toBeVisible();
+  await page.getByText('供應商與依據',{exact:true}).click();
+  await expect(page.locator('#detail-laser')).not.toContainText('合成設備排程');
+  await page.getByRole('link',{name:/返回合成 ABF 載板摘要/}).click();
+  await expect(page).toHaveURL('/next?focus=product-abf&release_id='+release);
+});
+
+for(const width of [320,390,1024,1440]){
+  test('工序於 '+width+'px 換行且收合後釋放高度',async({page})=>{
+    await fixtures(page);await page.setViewportSize({width,height:850});
+    await open(page,'product-abf','&panel=process&step=laser');
+    const phase=page.getByRole('region',{name:'逐層增層',exact:true});
+    const before=(await phase.boundingBox())!.height;
+    await expect(page.locator('#detail-laser')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await page.getByRole('button',{name:'雷射開孔'}).click();
+    await expect(page.locator('.rs-step-detail')).toHaveCount(0);
+    expect((await phase.boundingBox())!.height).toBeLessThan(before);
+  });
+}
+
+test('舊入口與反向連結在同版本定位工序，舊版本按節點閱讀',async({page})=>{
+  await fixtures(page);
+  for(const hash of ['#process','#spec-node-prepreg']){
+    await open(page,'product-abf',hash);
+    await expect(page.locator(hash==='#process'?'#detail-laminate':'#detail-base')).toBeVisible();
+  }
+  for(const [id,step] of [['product-ccl','base'],['company-tw','test']]){
+    await open(page,id);await page.getByRole('region',{name:'出現在哪些規格圖解'}).getByRole('link').click();
+    await expect(page.locator('#detail-'+step)).toBeVisible();
+    expect(new URL(page.url()).searchParams.get('release_id')).toBe(release);
+  }
+  await open(page,'product-old','#spec-node-core');
+  await expect(page.locator('#detail-core')).toContainText('真空壓膜機、雷射鑽孔機');
+});
+
+test('圖片失敗仍可讀替代文字並前往製程，無圖解產品維持既有閱讀',async({page})=>{
+  await fixtures(page);await page.route('**/api/v2/assets/**',route=>route.abort());
+  await open(page,'product-abf','#structure');
+  await expect(page.locator('#structure').getByRole('status')).toContainText('合成載板結構示意');
+  await page.getByRole('link',{name:/查看製程與供應商/}).click();await expect(page.locator('#detail-laminate')).toBeVisible();
   await open(page,'product-plain');await expect(page.locator('.rs-detail > h2')).toHaveText('合成一般產品');
-  await expect(page.locator('.rs-spec')).toHaveCount(0);await expect(page.locator('.rs-network-area')).toBeVisible();
+  await expect(page.locator('.rs-spec')).toHaveCount(0);
 });
 
-test('桌機連線接在卡片邊緣，聚焦節點標出上下游，1024 與 1440 都不溢出',async({page})=>{
-  await fixtures(page);await page.setViewportSize({width:1440,height:900});await open(page,'product-abf');
-  await expect(page.locator('.rs-spec-edges path[data-from]')).toHaveCount(4);
-  const gaps=await page.evaluate(()=>[...document.querySelectorAll<SVGPathElement>('.rs-spec-edges path[data-from]')].map(path=>{
-    const svg=path.ownerSVGElement!.getBoundingClientRect(),start=path.getPointAtLength(0),end=path.getPointAtLength(path.getTotalLength());
-    const from=document.getElementById('spec-node-'+path.dataset.from)!.getBoundingClientRect(),to=document.getElementById('spec-node-'+path.dataset.to)!.getBoundingClientRect();
-    const sx=svg.left+start.x,sy=svg.top+start.y,ex=svg.left+end.x,ey=svg.top+end.y;
-    const near=(x:number,y:number,box:DOMRect)=>Math.min(Math.abs(x-box.left),Math.abs(x-box.right),Math.abs(y-box.top),Math.abs(y-box.bottom))<=3&&x>=box.left-3&&x<=box.right+3&&y>=box.top-3&&y<=box.bottom+3;
-    return near(sx,sy,from)&&near(ex,ey,to);
-  }));
-  expect(gaps).toEqual([true,true,true,true]);
-  await expect(page.locator('.rs-spec-edges path[data-from][data-product]')).toHaveCount(1);
-  await page.locator('#spec-node-prepreg').focus();
-  await expect(page.locator('#spec-node-prepreg')).toHaveAttribute('data-active','true');
-  await expect(page.locator('#spec-node-yarn')).toHaveAttribute('data-related','true');await expect(page.locator('#spec-node-core')).toHaveAttribute('data-related','true');
-  await expect(page.locator('#spec-node-film')).not.toHaveAttribute('data-related','true');
-  await expect(page.locator('.rs-spec-edges path[data-from][data-active]')).toHaveCount(2);
-  await expect(page.locator('#spec-node-prepreg')).toContainText('供給 → 核心板製程');
-  await page.keyboard.press('Tab');await expect(page.locator('#spec-node-prepreg a').first()).toBeFocused();
-  await expectNoHorizontalOverflow(page);
-  await page.setViewportSize({width:1024,height:800});await expectNoHorizontalOverflow(page);
-  await expect(page.locator('.rs-spec-edges path[data-from]')).toHaveCount(4);
-});
-
-test('手機依 stage 讀清單並寫明供給對象，徽章有文字，台廠可辨識，S 編號跳到來源',async({page})=>{
-  await fixtures(page);await page.setViewportSize({width:390,height:844});await open(page,'product-abf');
-  await expect(page.locator('.rs-spec-stage > h4')).toHaveText(['上游原料','材料','製程','成品']);
-  await expect(page.locator('.rs-spec-edges')).toBeHidden();
-  for(const [id,target] of [['yarn','預浸材'],['prepreg','核心板製程'],['film','核心板製程'],['core','ABF 載板']])
-    await expect(page.locator('#spec-node-'+id+' .rs-spec-feeds')).toHaveText('供給 → '+target);
-  await expect(page.locator('#spec-node-yarn .rs-spec-badge')).toHaveText('紅｜≈3.8 倍');
-  await expect(page.locator('#spec-node-prepreg .rs-spec-badge')).toHaveText('黃｜≈1.2–1.5 倍');
-  await expect(page.locator('#spec-node-film .rs-spec-badge')).toHaveText('紅｜配額');
-  await expect(page.locator('#spec-node-core li').first().locator('.rs-spec-badge')).toHaveText('紅｜排到 2031');
-  await expect(page.locator('#spec-node-core li').nth(1)).toContainText('無交期數字');
-  await expect(page.locator('#spec-node-yarn')).toContainText('交期：正常 8 週 → 目前 30 週以上');
-  const unlisted=page.locator('#spec-node-yarn .rs-spec-chip',{hasText:'合成台灣未上市廠'});
-  await expect(unlisted).toHaveAttribute('data-taiwan','true');await expect(unlisted).toContainText('台廠');await expect(unlisted).toContainText('未上市');
-  await expect(page.locator('#spec-node-yarn a.rs-spec-chip')).toHaveCount(0);
-  await expect(page.locator('#spec-node-prepreg .rs-spec-chip')).toContainText('母公司 Element Solutions');
-  await page.locator('#spec-node-yarn .rs-spec-labels a',{hasText:'S2'}).click();
-  await expect(page).toHaveURL(/#spec-source-S2$/);await expect(page.locator('#spec-source-S2')).toBeInViewport();
-  await page.locator('#spec-source-S2').getByRole('link',{name:'看研究主張'}).click();await expect(page.locator('#claim-suppliers')).toBeInViewport();
-  await expectNoHorizontalOverflow(page);
-  await page.locator('#spec-node-substrate').getByRole('link',{name:/合成台灣上市廠/}).click();
-  await expect(page.locator('.rs-detail > h2')).toHaveText('合成台灣上市廠');
-});
-
-test('資料截至日超過 60 天時提示交期可能已變動，數字仍可讀',async({page})=>{
+test('資料截至日超過 60 天顯示提示',async({page})=>{
   await page.clock.install({time:new Date('2027-01-23T08:00:00Z')});
   await fixtures(page);await open(page,'product-abf');
-  await expect(page.getByRole('note')).toContainText('資料截至 2026-10-25，已超過 60 天，交期可能已變動');
-  await expect(page.locator('#spec-node-yarn .rs-spec-badge')).toHaveText('紅｜≈3.8 倍');
-  await page.clock.setSystemTime(new Date('2026-11-05T08:00:00Z'));await page.reload();
-  await expect(page.locator('#spec-node-yarn')).toBeVisible();await expect(page.locator('.rs-spec-stale')).toHaveCount(0);
-});
-
-test('被引用的產品與公司列出所在規格圖解，連回該節點；公司頁不嵌入製程樹',async({page})=>{
-  await fixtures(page);await open(page,'product-ccl');
-  const refs=page.getByRole('region',{name:'出現在哪些規格圖解'});
-  await expect(refs).toContainText('合成 ABF 載板');await expect(refs).toContainText('預浸材');
-  await refs.getByRole('link',{name:'合成 ABF 載板'}).click();
-  await expect(page).toHaveURL(/focus=product-abf.*#spec-node-prepreg$/);await expect(page.locator('#spec-node-prepreg')).toBeFocused();
-  await open(page,'company-tw');
-  await expect(page.getByRole('region',{name:'出現在哪些規格圖解'})).toContainText('ABF 載板');
-  await expect(page.locator('.rs-spec-tree')).toHaveCount(0);
+  await expect(page.locator('.rs-spec-asof')).toContainText('交期可能已變動');
 });
