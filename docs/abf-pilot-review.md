@@ -1,5 +1,31 @@
 # ABF 規格圖解試做驗收
 
+## 2026-11-07 第二版，待 Boris 複驗
+
+[開啟 ABF 摘要](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=4669a9a6-5d2b-578b-9afe-1c7a1a5474bd) · [預選 ABF 壓膜](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=4669a9a6-5d2b-578b-9afe-1c7a1a5474bd&panel=process) · [直接開啟雷射開孔](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=4669a9a6-5d2b-578b-9afe-1c7a1a5474bd&panel=process&step=laser-via)
+
+1. 在摘要確認「晶片與記憶體整合封裝」的**封裝載板**步驟，展開結構圖與歷史交期。成品交期沿用 2026-09-14 的 TrendForce 001，當期 48–56 週、均衡 12 週。
+2. 進入製程詳頁，由壓膜切到雷射開孔，展開供應商與依據，再返回同版本摘要。
+3. 請確認剖面採 CoWoS-S 型式示意、分層圖的層數與厚度為示意，以及成品交期與長廣設備排程的紅色判讀。[原圖與官方差異清單](abf-spec-source-audit.md)
+
+| 寬度 | 摘要 | 預選壓膜 | 雷射開孔 | 展開依據 |
+|---|---|---|---|---|
+| 320px | [摘要](abf-review-assets/abf-v2-320-summary.png) | [預選壓膜](abf-review-assets/abf-v2-320-laminate.png) | [雷射開孔](abf-review-assets/abf-v2-320-laser.png) | [展開 Ibiden 依據](abf-review-assets/abf-v2-320-evidence.png) |
+| 390px | [摘要](abf-review-assets/abf-v2-390-summary.png) | [預選壓膜](abf-review-assets/abf-v2-390-laminate.png) | [雷射開孔](abf-review-assets/abf-v2-390-laser.png) | [展開 Ibiden 依據](abf-review-assets/abf-v2-390-evidence.png) |
+| 1024px | [摘要](abf-review-assets/abf-v2-1024-summary.png) | [預選壓膜](abf-review-assets/abf-v2-1024-laminate.png) | [雷射開孔](abf-review-assets/abf-v2-1024-laser.png) | [展開 Ibiden 依據](abf-review-assets/abf-v2-1024-evidence.png) |
+| 1440px | [摘要](abf-review-assets/abf-v2-1440-summary.png) | [預選壓膜](abf-review-assets/abf-v2-1440-laminate.png) | [雷射開孔](abf-review-assets/abf-v2-1440-laser.png) | [展開 Ibiden 依據](abf-review-assets/abf-v2-1440-evidence.png) |
+
+截圖取自同一演練 release 的研究內容區。擷取長區塊時暫時隱藏固定的跳頁輔助連結。四種寬度均走過十一道工序、單項展開及同版本返回，頁面寬度檢查、結構圖載入與瀏覽器錯誤檢查通過。
+
+### 演練與快照
+
+- 演練 image 提交 `08af3cd9eeda`，部署 smoke 六項通過。草稿 `7f14e672-bec0-43ea-bbf8-2ea5a472c51f` 修訂 2 經完整驗證與閱讀預覽後發布，release 為 `4669a9a6-5d2b-578b-9afe-1c7a1a5474bd`。
+- full 地圖驗證與 validator 套件通過。前端 typecheck、23 個 unit tests、73 個 offline e2e 通過。獨立 PostgreSQL 的 reader-navigation 套件 34 項通過。
+- 快照 fixture 完整 crawl 57 項通過。上述真實 release 匯出、建置、leak scan 及 ABF／公司反連結 crawl 5 項通過。四種寬度往返均為 0 個 API 請求、0 個 HTTP 錯誤。比對演練 API 與快照的規格圖解內容、工序、來源相符，圖資 URL 指向快照副本。
+- 每步比對正式服務容器、image、資料庫清單及掛載 volume，指紋一致。部署與 PG 報告在本 worktree 的 `.work/research-drill/`，草稿、截圖量測與真實快照驗證輸出在 `.work/abf-compact/`。
+
+## 2026-11-05 第一版紀錄
+
 演練發布日 2026-11-05。Boris 於 2026-11-06 判定此版未通過：同頁資訊過多、位置圖與產業地圖定義衝突，候選聲明干擾製程閱讀。以下截圖保留為第一版比較基準。
 
 後續採用製程獨立詳頁線框。ABF 摘要沿用應用的「封裝載板」步驟；詳頁以四階段、十一工序呈現，預選壓膜，一次就地展開一項。新版實機複驗記在 change 的 task 5.6。
