@@ -51,6 +51,25 @@ writeFileSync(path.join(build,'next.config.ts'),"import type {NextConfig} from '
 run(process.execPath,[path.join(frontend,'node_modules/next/dist/bin/next'),'build'],{cwd:build,shell:false,env:{...process.env,NEXT_TELEMETRY_DISABLED:'1',
   NEXT_PUBLIC_SNAPSHOT_RELEASE:release,NEXT_PUBLIC_SNAPSHOT_PUBLISHED:manifest.published_at,STATIC_SNAPSHOT_DIR:snapshot}});
 cpSync(path.join(build,'out'),out,{recursive:true});
+// On Windows, Next's export can put nested segment payloads in __next.* directories.
+// Its static client requests the segment path as a single dot-separated filename.
+function copySegmentPayloads(routeDir){
+  for(const entry of readdirSync(routeDir,{withFileTypes:true})){
+    if(!entry.isDirectory())continue;
+    const dir=path.join(routeDir,entry.name);
+    if(entry.name.startsWith('__next.')){
+      for(const relative of readdirSync(dir,{recursive:true})){
+        if(!relative.endsWith('.txt'))continue;
+        const source=path.join(dir,relative);
+        const filename=[entry.name,...relative.split(path.sep)].join('.');
+        const target=path.join(routeDir,filename);
+        if(existsSync(target)&&!readFileSync(target).equals(readFileSync(source)))fail('Conflicting segment payload: '+filename);
+        cpSync(source,target);
+      }
+    }else if(entry.name!=='_next')copySegmentPayloads(dir);
+  }
+}
+copySegmentPayloads(out);
 cpSync(snapshot,path.join(out,'snapshot',release),{recursive:true});
 // Cloudflare Pages allows one splat per rule, so the release segment of the asset rule is a named placeholder.
 writeFileSync(path.join(out,'_headers'),`/*
