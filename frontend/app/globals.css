@@ -78,11 +78,3 @@
 @media(max-width:800px){.ra-sources{overflow:visible;background:transparent}.ra-sources table,.ra-sources tbody,.ra-sources tr,.ra-sources td{display:block;width:100%}.ra-sources thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ra-sources tr{background:#fff;border-top:2px solid #b3c6c0;margin-bottom:20px}.ra-sources td{border-bottom:0;padding:8px 12px;overflow-wrap:anywhere}.ra-sources td:before{display:block;font-size:13px;color:#526d70;margin-bottom:4px}.ra-sources td:nth-child(2):before{content:'最近成功（台北）'}.ra-sources td:nth-child(3):before{content:'擷取狀態'}.ra-sources td:nth-child(4):before{content:'診斷'}.ra-sources td:last-child{padding-bottom:16px}.ra-sources .ra-toolbar{margin:0;flex-wrap:wrap}.ra-sources td p{max-width:100%}}
 .event-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}.event-tabs a{padding:8px 16px;border:1px solid #CBD5E1;border-radius:999px;text-decoration:none;color:inherit;background:white}.event-tabs a[aria-current=page]{background:#16343a;border-color:#16343a;color:white}
 @media(max-width:800px){.site-header nav{flex-wrap:wrap;overflow-x:visible;gap:0 20px}}
-
-.site-menu-button {display:none}
-@media (max-width:800px) {
-  .site-header:has(.site-menu-button) {min-height:64px; gap:8px 12px; flex-wrap:wrap; padding-block:10px}
-  .site-menu-button {display:block; margin-left:auto; min-height:44px; font-size:14px; background:white; color:var(--ink); border:1px solid var(--line)}
-  .site-menu-button[aria-expanded=false] ~ nav,.site-menu-button[aria-expanded=false] ~ .search {display:none}
-  .site-menu-button[aria-expanded=true] ~ nav,.site-menu-button[aria-expanded=true] ~ .search {flex-basis:100%; max-width:none}
-}
