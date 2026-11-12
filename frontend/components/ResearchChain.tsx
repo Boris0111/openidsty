@@ -31,9 +31,12 @@ export function ResearchChainView({chain,href}:{chain:ResearchChain;href:(id:str
   </section>;
 }
 
-export function ResearchChainStrip({chains,href}:{chains:ChainMembership[];href:(id:string)=>string}){
+export function ResearchChainStrip({chains,href,compact=false}:{chains:ChainMembership[];href:(id:string)=>string;compact?:boolean}){
   const [chain,...others]=chains;
   if(!chain)return null;
+  if(compact)return <aside className="rs-chain-context" aria-label="所在供應鏈">{chains.map(item=>
+    <div key={item.id}><Link href={href(item.id)}>{item.name}</Link>{item.steps.filter(step=>step.here).map(step=>
+      <strong key={step.label} aria-current="step">{step.label}</strong>)}</div>)}</aside>;
   return <aside className="rs-chain-strip" aria-label="所在供應鏈">
     <p><Link href={href(chain.id)}>{chain.name}</Link>{chain.question&&<span>{chain.question}</span>}</p>
     {chain.steps.length>0&&<ChainSteps steps={chain.steps} label={chain.name+'的步驟'}/>}

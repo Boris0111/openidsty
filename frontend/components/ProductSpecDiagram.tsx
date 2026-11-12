@@ -14,19 +14,24 @@ export function processHref(productUrl:string, target?:{step?:string;node?:strin
   return url.pathname+url.search;
 }
 
-export function SourceNotes({diagram,labels,productUrl}:{diagram:SpecDiagram;labels:string[];productUrl:string}){
-  return <>{[...new Set(labels)].map(label=>{
-    const source=diagram.sources.find(item=>item.label===label);
-    if(!source)return null;
-    return <details key={label} className="rs-spec-source"><summary>{label} · {source.statement}</summary>
-      <p>{source.confidence} · 查核 {source.reviewed}</p>
-      {source.evidence.map((evidence,index)=><p key={index}>
+export function SourceNotes({diagram, labels, productUrl, scope, expanded}: {
+  diagram: SpecDiagram; labels: string[]; productUrl: string; scope?: string; expanded?: boolean;
+}) {
+  return <>{[...new Set(labels)].map(label => {
+    const source = diagram.sources.find(item => item.label === label);
+    if (!source) return null;
+    const heading = <>{label} · {scope || source.statement}</>;
+    const body = <>
+      {scope && <p>{source.statement}</p>}
+      {source.evidence.map((evidence, index) => <p key={index}>
         <a href={evidence.url} target="_blank" rel="noreferrer">{evidence.title} ↗</a>{' '}
-        {[evidence.publisher,evidence.document_kind&&documentKinds[evidence.document_kind],evidence.version_label,
-          evidence.published,evidence.locator,evidence.applicable_period,evidence.stance==='counter'?'反向證據':null].filter(Boolean).join(' · ')}
+        {[evidence.publisher, evidence.document_kind && documentKinds[evidence.document_kind], evidence.version_label,
+          evidence.published, evidence.locator, evidence.applicable_period, evidence.stance === 'counter' ? '反向證據' : null].filter(Boolean).join(' · ')}
       </p>)}
-      <Link href={productUrl+'#claim-'+source.claim_id}>看研究主張</Link>
-    </details>;
+      <p>{source.confidence} · 查核 {source.reviewed}　<Link href={productUrl + '#claim-' + source.claim_id}>看研究主張</Link></p>
+    </>;
+    return expanded ? <div key={label} className="rs-spec-source"><h4>{heading}</h4>{body}</div> :
+      <details key={label} className="rs-spec-source"><summary>{heading}</summary>{body}</details>;
   })}</>;
 }
 
@@ -60,16 +65,18 @@ export function ProductSpecSummary({diagram,productUrl,research,claimIds}:{diagr
     return ()=>window.removeEventListener('hashchange',reveal);
   },[diagram]);
   return <section className="rs-spec rs-spec-summary" aria-label="產品規格圖解">
-    <Link className="rs-process-entry" href={processHref(productUrl)}>查看製程與供應商 →</Link>
-    <SpecDate date={diagram.as_of}/>
+    <Link className="rs-process-entry" href={processHref(productUrl)}>查看製程與供應商</Link>
     <details id="structure"><summary id="position">實體結構與接入方式</summary>
       <p>{diagram.position.entry_note}</p>
-      <SourceNotes diagram={diagram} labels={diagram.position.sources} productUrl={productUrl}/>
-      {diagram.position.gaps.map(gap=><p key={gap}>{gap}</p>)}
       <p><strong>{structure.depicts}</strong></p>
       <ResearchIllustrations assets={structure.assets}/>
-      <SourceNotes diagram={diagram} labels={structure.sources} productUrl={productUrl}/>
-      {structure.gaps.map(gap=><p key={gap}>{gap}</p>)}
+      {(diagram.position.sources.length + diagram.position.gaps.length + structure.sources.length + structure.gaps.length > 0) &&
+        <details><summary>結構來源與註記</summary>
+          <SourceNotes diagram={diagram} labels={diagram.position.sources} productUrl={productUrl} scope="接入方式" expanded/>
+          {diagram.position.gaps.map(gap => <p key={gap}>{gap}</p>)}
+          <SourceNotes diagram={diagram} labels={structure.sources} productUrl={productUrl} scope="實體結構" expanded/>
+          {structure.gaps.map(gap => <p key={gap}>{gap}</p>)}
+        </details>}
     </details>
     {status?.basis==='lead-time'&&<details><summary>歷史交期 · {status.current_text} · {Array.from(new Set(periods)).join('、')}</summary>
       <p>當期 {status.current_text}／正常 {status.normal_text}　<StatusBadge status={status}/></p>
@@ -81,6 +88,7 @@ export function ProductSpecSummary({diagram,productUrl,research,claimIds}:{diagr
         <article id={'claim-'+source.claim_id} key={source.claim_id}><strong>{source.statement}</strong>
           <SourceNotes diagram={diagram} labels={[source.label]} productUrl={productUrl}/></article>)}
     </details>
+    <SpecDate date={diagram.as_of}/>
   </section>;
 }
 

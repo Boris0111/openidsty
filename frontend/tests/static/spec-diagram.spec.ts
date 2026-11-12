@@ -30,8 +30,9 @@ for(const product of products){
       if(guide.default)await expect(page.locator('#detail-'+guide.default)).toBeVisible();
       await visit(page,summary+'&panel=process&step='+target.id);
       await expect(page.locator('#detail-'+target.id)).toBeVisible();
-      if(target.parts.length||target.sources.length)
-        await page.locator('#detail-'+target.id+' summary').filter({hasText:'供應商與依據'}).click();
+      const notes=page.locator('#detail-'+target.id).getByText('來源與註記',{exact:true});
+      if(await notes.count()) await notes.click();
+      await expect(page.getByText(guide.node_list?'全部項目':'全部工序',{exact:true})).toBeVisible();
       await expectNoHorizontalOverflow(page);
       await page.getByRole('link',{name:'← 返回'+product.name+'摘要'}).click();
       await expect(page).toHaveURL(summary);

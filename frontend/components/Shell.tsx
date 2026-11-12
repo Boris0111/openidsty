@@ -53,6 +53,21 @@ function Navigation() {
 }
 
 export function Shell({children}:{children:ReactNode}) {
-  return <><header className="site-header"><Link href="/" className="brand" aria-label="IndustryFlow 產業地圖首頁"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8h12v16h8M6 8v16h12M18 8h8"/><circle cx="6" cy="8" r="3"/><circle cx="6" cy="24" r="3"/><circle cx="18" cy="16" r="3"/><circle cx="26" cy="8" r="3"/><circle cx="26" cy="24" r="3"/></svg><span>IndustryFlow<small>半導體與 AI 產業研究</small></span></Link><Suspense fallback={<nav aria-label="主要導覽"/>}><Navigation/><Search/></Suspense></header><main id="main">{children}</main>{PUBLIC_SNAPSHOT?<footer className="site-footer"><span>研究快照：{snapshotDate()} 發布的研究版本。</span><span>本站內容為產業結構研究，不構成投資建議。</span><span>結構推導標為有條件推論；證據程度分為有明確證據支持、有條件推論與仍待核實。</span></footer>
-    :<footer className="site-footer"><span>從產業結構，理解每一則資訊。</span><span>研究保留查核基準，事件持續自動更新。媒體摘錄與官方統計可回溯原始來源。</span><span>結構推導標為有條件推論；來源涵蓋與實際資料覆蓋分開呈現。</span></footer>}</>
+  return <><header className="site-header"><Link href="/" className="brand" aria-label="IndustryFlow 產業地圖首頁"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8h12v16h8M6 8v16h12M18 8h8"/><circle cx="6" cy="8" r="3"/><circle cx="6" cy="24" r="3"/><circle cx="18" cy="16" r="3"/><circle cx="26" cy="8" r="3"/><circle cx="26" cy="24" r="3"/></svg><span>IndustryFlow<small>半導體與 AI 產業研究</small></span></Link><Suspense fallback={<nav aria-label="主要導覽"/>}><Navigation/><Search/></Suspense></header><main id="main">{children}</main><Suspense fallback={<ReadingFooter/>}><FooterForRoute/></Suspense></>;
+}
+
+function FooterForRoute() {
+  const pathname = usePathname(), params = useSearchParams();
+  const product = pathname === '/next' && !params.has('view') && params.get('focus')?.startsWith('product-');
+  return <ReadingFooter product={Boolean(product)}/>;
+}
+
+function ReadingFooter({product = false}: {product?: boolean}) {
+  const notes = PUBLIC_SNAPSHOT
+    ? <><span>本站內容為產業結構研究，不構成投資建議。</span><span>結構推導標為有條件推論；證據程度分為有明確證據支持、有條件推論與仍待核實。</span></>
+    : <><span>研究保留查核基準，事件持續自動更新。媒體摘錄與官方統計可回溯原始來源。</span><span>結構推導標為有條件推論；來源涵蓋與實際資料覆蓋分開呈現。</span></>;
+  return <footer className="site-footer">
+    {PUBLIC_SNAPSHOT ? <span>研究快照：{snapshotDate()} 發布的研究版本。</span> : !product && <span>從產業結構，理解每一則資訊。</span>}
+    {product ? <details className="rs-footer-notes"><summary>研究說明</summary>{notes}</details> : notes}
+  </footer>;
 }

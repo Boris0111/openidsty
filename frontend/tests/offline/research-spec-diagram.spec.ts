@@ -79,47 +79,55 @@ test('摘要只用應用步驟定位，可展開結構、歷史期別與研究�
   await expect(page.locator('#structure')).not.toHaveAttribute('open','');
   await page.getByText('實體結構與接入方式',{exact:true}).click();
   await expect(page.locator('#structure img')).toBeVisible();
-  await page.locator('#structure summary').filter({hasText:'S1'}).click();
+  await expect(page.getByText('合成原廠說明封裝流程',{exact:true})).toBeHidden();
+  await page.getByText('結構來源與註記',{exact:true}).click();
   await expect(page.locator('#structure')).toContainText('路線圖（規劃）');
   await page.getByText(/歷史交期 ·/).click();
   await expect(page.getByText('紅｜≈3–4 倍')).toBeVisible();
   await expect(page.locator('summary').filter({hasText:'歷史交期'})).toContainText('合成 2026 年 10 月');
 });
 
-test('工序可分享、以鍵盤切換與收合，來源及瀏覽器歷史保留版本',async({page})=>{
+test('候選商直接對應設備，來源按需閱讀，鍵盤與瀏覽器返回保留工序',async({page})=>{
   await fixtures(page);await open(page,'product-abf');
   await page.getByRole('link',{name:/查看製程與供應商/}).click();
-  await expect(page.locator('#detail-laminate')).toBeVisible();
-  await page.getByText('供應商與依據',{exact:true}).click();
-  await expect(page.locator('#detail-laminate').getByText('紅｜排到 2031')).toBeVisible();
-  await page.locator('summary').filter({hasText:'S4'}).click();
-  await page.locator('#detail-laminate').getByRole('link',{name:'看研究主張'}).first().click();
+  const detail=page.locator('#detail-laminate');
+  await expect(detail.getByText('範例設備商',{exact:false})).toBeVisible();
+  await expect(detail.getByText('紅｜排到 2031')).toBeVisible();
+  await expect(detail.getByText('合成設備排程',{exact:true})).toBeHidden();
+  await detail.getByText('來源與註記',{exact:true}).click();
+  const source=detail.locator('.rs-spec-source').filter({hasText:'合成設備排程'});
+  await expect(source).toHaveCount(1);
+  await expect(source.getByRole('link',{name:/合成設備新聞/})).toBeVisible();
+  await source.getByRole('link',{name:'看研究主張'}).click();
   await expect(page.locator('#claim-press')).toBeInViewport();
-  await page.goBack();await expect(page.locator('#detail-laminate')).toBeVisible();
+  await page.goBack();await expect(detail).toBeVisible();
+  const menu=page.getByText('全部工序',{exact:true});
+  await menu.focus();await menu.press('Enter');
   const laser=page.getByRole('button',{name:'雷射開孔'});
   await laser.focus();await laser.press('Enter');
   await expect(page.locator('.rs-step-detail')).toHaveCount(1);
-  await expect(page.locator('#detail-laser')).toBeVisible();
+  await expect(page.locator('#detail-laser h2')).toBeFocused();
+  await expect(laser).toBeHidden();
   await expect(page).toHaveURL(/step=laser/);
-  await laser.press('Space');await expect(page.locator('.rs-step-detail')).toHaveCount(0);
-  await page.goBack();await expect(page.locator('#detail-laser')).toBeVisible();
-  await page.getByText('供應商與依據',{exact:true}).click();
+  await page.getByText('來源與註記',{exact:true}).click();
   await expect(page.locator('#detail-laser')).not.toContainText('合成設備排程');
+  await page.goBack();await expect(detail).toBeVisible();
   await page.getByRole('link',{name:/返回合成 ABF 載板摘要/}).click();
   await expect(page).toHaveURL('/next?focus=product-abf&release_id='+release);
 });
 
 for(const width of [320,390,1024,1440]){
-  test('工序於 '+width+'px 換行且收合後釋放高度',async({page})=>{
+  test('工序於 '+width+'px 直接閱讀、循序切換與返回',async({page})=>{
     await fixtures(page);await page.setViewportSize({width,height:850});
     await open(page,'product-abf','&panel=process&step=laser');
-    const phase=page.getByRole('region',{name:'逐層增層',exact:true});
-    const before=(await phase.boundingBox())!.height;
     await expect(page.locator('#detail-laser')).toBeVisible();
+    await expect(page.getByRole('button',{name:'ABF 壓膜'})).toBeHidden();
+    await expect(page.getByText('尚未核對設備供應商。',{exact:true})).toBeHidden();
+    await page.getByRole('link',{name:/上一項.*ABF 壓膜/}).click();
+    await expect(page.locator('#detail-laminate')).toBeVisible();
+    await expect(page.getByRole('link',{name:/下一項.*雷射開孔/})).toBeVisible();
     await expectNoHorizontalOverflow(page);
-    await page.getByRole('button',{name:'雷射開孔'}).click();
-    await expect(page.locator('.rs-step-detail')).toHaveCount(0);
-    expect((await phase.boundingBox())!.height).toBeLessThan(before);
+    await page.goBack();await expect(page.locator('#detail-laser')).toBeVisible();
   });
 }
 
@@ -135,7 +143,9 @@ test('舊入口與反向連結在同版本定位工序，舊版本按節點閱�
     expect(new URL(page.url()).searchParams.get('release_id')).toBe(release);
   }
   await open(page,'product-old','#spec-node-core');
-  await expect(page.locator('#detail-core')).toContainText('真空壓膜機、雷射鑽孔機');
+  await expect(page.locator('#detail-core').getByText('真空壓膜機',{exact:false}).first()).toBeVisible();
+  await expect(page.locator('#detail-core .rs-part-rows').getByText('雷射鑽孔機',{exact:true})).toBeVisible();
+  await expect(page.getByText('全部項目',{exact:true})).toBeVisible();
 });
 
 test('圖片失敗仍可讀替代文字並前往製程，無圖解產品維持既有閱讀',async({page})=>{
