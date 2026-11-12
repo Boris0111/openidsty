@@ -121,6 +121,14 @@ for(const width of [320,390,1024,1440]){
     await fixtures(page);await page.setViewportSize({width,height:850});
     await open(page,'product-abf','&panel=process&step=laser');
     await expect(page.locator('#detail-laser')).toBeVisible();
+    if(width<800){
+      const menu=page.getByRole('button',{name:'導覽與搜尋'});
+      const nav=page.getByRole('navigation',{name:'主要導覽'});
+      await expect(nav).toBeHidden();
+      await menu.click();await expect(nav).toBeVisible();
+      await expect(page.getByRole('textbox',{name:/搜尋公司/})).toBeVisible();
+      await menu.click();await expect(nav).toBeHidden();
+    }
     await expect(page.getByRole('button',{name:'ABF 壓膜'})).toBeHidden();
     await expect(page.getByText('尚未核對設備供應商。',{exact:true})).toBeHidden();
     await page.getByRole('link',{name:/上一項.*ABF 壓膜/}).click();
@@ -142,6 +150,8 @@ test('舊入口與反向連結在同版本定位工序，舊版本按節點閱�
     await expect(page.locator('#detail-'+step)).toBeVisible();
     expect(new URL(page.url()).searchParams.get('release_id')).toBe(release);
   }
+  await open(page,'product-abf','&panel=process&step=prepreg');
+  await expect(page.locator('#detail-base')).toBeVisible();
   await open(page,'product-old','#spec-node-core');
   await expect(page.locator('#detail-core').getByText('真空壓膜機',{exact:false}).first()).toBeVisible();
   await expect(page.locator('#detail-core .rs-part-rows').getByText('雷射鑽孔機',{exact:true})).toBeVisible();

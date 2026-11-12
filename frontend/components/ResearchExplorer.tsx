@@ -71,10 +71,6 @@ export function ResearchExplorer() {
   function adopt(){
     if(!manifest.data)return;
     const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);
-    if (item?.spec_diagram?.process_guide?.node_list && params.get('panel') === 'process' && item.spec_diagram.nodes.some(node => node.id === next.get('step'))) {
-      next.set('node', next.get('step')!);
-      next.delete('step');
-    }
     resetDynamicResearch();
     for(const key of ['cursor','financial_cursor','event_cursor','edge','observation_id','before_revision','compare_company','compare_observation','index'])next.delete(key);
     const back=directoryReturn(params.get('index'),manifest.data.release_id,from);

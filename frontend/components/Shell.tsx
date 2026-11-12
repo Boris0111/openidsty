@@ -43,17 +43,30 @@ function Search() {
   useEffect(()=>setQuery(''),[page]);
   const result=useResearch<ResearchPage>(debounced.trim()?'/api/v2/search?'+new URLSearchParams({q:debounced,...(release?{release_id:release}:{})}):null);
   const items=query===debounced?result.data?.data.items:undefined;
-  return <div className="search" ref={wrapper}><label className="sr-only" htmlFor="research-search">搜尋公司、產品、環節或題材</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="research-search" placeholder="搜尋公司、產品、環節或題材" value={query} onChange={e=>setQuery(e.target.value)} aria-controls={query?'search-results':undefined} aria-expanded={Boolean(query)} onKeyDown={e=>{if(e.key==='Escape')setQuery('');if(e.key==='ArrowDown'&&items?.length){e.preventDefault();(wrapper.current?.querySelector('.search-results a') as HTMLElement)?.focus()}if(e.key==='Enter'&&items?.length){e.preventDefault();(wrapper.current?.querySelector('.search-results a') as HTMLElement)?.click()}}} autoComplete="off"/>{query&&<div id="search-results" className="search-results" aria-label="搜尋結果">{result.error?<p role="alert">搜尋暫時無法取得，請稍後再試。</p>:!items?<p role="status">搜尋中…</p>:items.map((item,i)=><Link key={item.id} href={searchHref(item.id,release)} onClick={()=>setQuery('')} onKeyDown={e=>{const links=wrapper.current?.querySelectorAll<HTMLAnchorElement>('.search-results a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();links?.[(i+(e.key==='ArrowDown'?1:-1)+(links?.length||0))%(links?.length||1)]?.focus()}if(e.key==='Escape'){setQuery('');wrapper.current?.querySelector('input')?.focus()}}}><strong>{item.name}</strong><span>{kindNames[item.kind]}　{item.summary}</span></Link>)}{items?.length===0&&<p>找不到結果，請試公司代號、產品或環節名稱。</p>}</div>}</div>
+  return <div id="site-search-tools" className="search" ref={wrapper}><label className="sr-only" htmlFor="research-search">搜尋公司、產品、環節或題材</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="research-search" placeholder="搜尋公司、產品、環節或題材" value={query} onChange={e=>setQuery(e.target.value)} aria-controls={query?'search-results':undefined} aria-expanded={Boolean(query)} onKeyDown={e=>{if(e.key==='Escape')setQuery('');if(e.key==='ArrowDown'&&items?.length){e.preventDefault();(wrapper.current?.querySelector('.search-results a') as HTMLElement)?.focus()}if(e.key==='Enter'&&items?.length){e.preventDefault();(wrapper.current?.querySelector('.search-results a') as HTMLElement)?.click()}}} autoComplete="off"/>{query&&<div id="search-results" className="search-results" aria-label="搜尋結果">{result.error?<p role="alert">搜尋暫時無法取得，請稍後再試。</p>:!items?<p role="status">搜尋中…</p>:items.map((item,i)=><Link key={item.id} href={searchHref(item.id,release)} onClick={()=>setQuery('')} onKeyDown={e=>{const links=wrapper.current?.querySelectorAll<HTMLAnchorElement>('.search-results a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();links?.[(i+(e.key==='ArrowDown'?1:-1)+(links?.length||0))%(links?.length||1)]?.focus()}if(e.key==='Escape'){setQuery('');wrapper.current?.querySelector('input')?.focus()}}}><strong>{item.name}</strong><span>{kindNames[item.kind]}　{item.summary}</span></Link>)}{items?.length===0&&<p>找不到結果，請試公司代號、產品或環節名稱。</p>}</div>}</div>
 }
 
 function Navigation() {
   const pathname=usePathname(),params=useSearchParams();
   const current=readerSection(pathname,params);
-  return <nav aria-label="主要導覽">{visibleSections.map(([key,url,label])=><Link key={key} href={url} aria-current={current===key?'page':undefined}>{label}</Link>)}</nav>
+  return <nav id="site-primary-nav" aria-label="主要導覽">{visibleSections.map(([key,url,label])=><Link key={key} href={url} aria-current={current===key?'page':undefined}>{label}</Link>)}</nav>
+}
+
+function HeaderNavigation() {
+  const pathname = usePathname(), params = useSearchParams();
+  const focus = params.get('focus');
+  const product = pathname === '/next' && !params.has('view') && focus?.startsWith('product-');
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => setExpanded(false), [pathname, focus]);
+  return <>
+    {product && <button type="button" className="site-menu-button" aria-controls="site-primary-nav site-search-tools"
+      aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>導覽與搜尋</button>}
+    <Navigation/><Search/>
+  </>;
 }
 
 export function Shell({children}:{children:ReactNode}) {
-  return <><header className="site-header"><Link href="/" className="brand" aria-label="IndustryFlow 產業地圖首頁"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8h12v16h8M6 8v16h12M18 8h8"/><circle cx="6" cy="8" r="3"/><circle cx="6" cy="24" r="3"/><circle cx="18" cy="16" r="3"/><circle cx="26" cy="8" r="3"/><circle cx="26" cy="24" r="3"/></svg><span>IndustryFlow<small>半導體與 AI 產業研究</small></span></Link><Suspense fallback={<nav aria-label="主要導覽"/>}><Navigation/><Search/></Suspense></header><main id="main">{children}</main><Suspense fallback={<ReadingFooter/>}><FooterForRoute/></Suspense></>;
+  return <><header className="site-header"><Link href="/" className="brand" aria-label="IndustryFlow 產業地圖首頁"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8h12v16h8M6 8v16h12M18 8h8"/><circle cx="6" cy="8" r="3"/><circle cx="6" cy="24" r="3"/><circle cx="18" cy="16" r="3"/><circle cx="26" cy="8" r="3"/><circle cx="26" cy="24" r="3"/></svg><span>IndustryFlow<small>半導體與 AI 產業研究</small></span></Link><Suspense fallback={<nav aria-label="主要導覽"/>}><HeaderNavigation/></Suspense></header><main id="main">{children}</main><Suspense fallback={<ReadingFooter/>}><FooterForRoute/></Suspense></>;
 }
 
 function FooterForRoute() {

@@ -106,12 +106,15 @@ export function ProductProcess(reader: Reader) {
   const params = useSearchParams(), router = useRouter();
   const guide = guideFor(diagram);
   const steps = guide.phases.flatMap(phase => phase.steps);
-  const node = params.get('node');
-  const related = node && steps.find(step => step.parts.some(ref => ref.node === node));
-  const requested = params.get('step') ?? (node ? (related ? related.id : null) : guide.default);
+  const stepId = params.get('step');
+  const direct = steps.find(step => step.id === stepId);
+  // A shared step from a node-list release may now refer to a node in a curated operation.
+  const node = direct ? null : stepId ?? params.get('node');
+  const related = node ? steps.find(step => step.parts.some(ref => ref.node === node)) : null;
+  const requested = direct?.id ?? related?.id ?? stepId ?? (node ? null : guide.default);
   const index = steps.findIndex(step => step.id === requested);
   const phase = guide.phases.find(group => group.steps.some(step => step.id === requested));
-  const extra = node && !related && !params.has('step') ? diagram.nodes.find(item => item.id === node) : undefined;
+  const extra = node && !related ? diagram.nodes.find(item => item.id === node) : undefined;
   const selected = steps[index] || (extra ? {id: extra.id, label: extra.label, purpose: '', parts: [{node: extra.id}], sources: []} : null);
   const unit = guide.node_list ? '項目' : '工序';
   const previous = steps[index - 1], next = index >= 0 ? steps[index + 1] : undefined;
