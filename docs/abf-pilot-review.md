@@ -1,6 +1,21 @@
 # ABF 規格圖解試做驗收
 
-## 2026-11-07 第二版，待 Boris 複驗
+## 2026-11-12 第三版，待 Boris 試讀
+
+Boris 在第二版回報操作複雜，聲明與依據干擾閱讀。他開啟的「防焊與表面處理」連結固定在第一版研究資料。本輪更新產品閱讀介面，兩個已發布版本都可直接查看。
+
+- 舊版本直接顯示曝光機、表面處理線與各自的候選供應商。選「載入新版研究」會定位到第一個引用同一節點的工序「防焊開窗」，接續一項即可讀「焊墊表面處理」。[舊連結的防焊與表面處理](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=58a8bee9-5087-58b8-b1de-946011f22567&panel=process&step=finish)
+- 新版工序先列加工目的，再並排藥液、設備及各自的候選廠商。來源與待核對事項可就近展開。相同註記只列一次並保留適用對象。[新版焊墊表面處理](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=4669a9a6-5d2b-578b-9afe-1c7a1a5474bd&panel=process&step=pad-finish)
+- 工序可循序前後閱讀，也可開啟「全部工序」跳讀。材料設備超過三項時，以原研究順序顯示前三項，其餘可展開。手機上的全站導覽和搜尋由頁首按鈕開啟。
+
+演練 image 為 `ac59cbea05c4`。以 320、390、1024、1440px 實測兩個 release，逐一切換新版 11 道工序、展開完整材料名單，確認畫面寬度、本機 HTTP 回應及瀏覽器例外。舊版手機第一屏可直接找到曝光機的候選商，切換研究版本後可讀到防焊開窗。前端 73 項 offline e2e、23 項 unit 及實際快照的 5 項工序與反向連結測試通過。演練部署 smoke 通過。
+
+| 畫面 | 手機 | 桌機 |
+|---|---|---|
+| 原連結的防焊與表面處理 | [390px](abf-review-assets/abf-v3-390-finish.png) | [1024px](abf-review-assets/abf-v3-1024-finish.png) |
+| 新版工序 | [390px 焊墊表面處理](abf-review-assets/abf-v3-390-pad-finish.png) | [1440px ABF 壓膜](abf-review-assets/abf-v3-1440-laminate.png) |
+
+## 2026-11-07 第二版紀錄
 
 [開啟 ABF 摘要](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=4669a9a6-5d2b-578b-9afe-1c7a1a5474bd) · [預選 ABF 壓膜](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=4669a9a6-5d2b-578b-9afe-1c7a1a5474bd&panel=process) · [直接開啟雷射開孔](http://127.0.0.1:3016/next?focus=product-abf-substrate&release_id=4669a9a6-5d2b-578b-9afe-1c7a1a5474bd&panel=process&step=laser-via)
 
