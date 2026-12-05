@@ -13,6 +13,7 @@ export type SearchIndex={release_id:string;schema_version:string;entities:(Summa
 
 const COLLECTIONS=['companies','products','themes','concepts','research','applications','roles','segments'];
 const KINDS=['company','product','theme','concept','research','application','role','segment'];
+const CLASSIFICATION_ID='research-full-chain-classification';
 const MARKETS=['TW','US','KR','JP','HK','DE','NL'];
 const ID='[A-Za-z0-9][A-Za-z0-9._:-]{0,199}';
 type Key=string|[string,string];
@@ -65,12 +66,15 @@ function limitOf(value:string|null){
 /** Same as research_compile.normalize: NFKC, 臺→台, casefold and collapsed whitespace. */
 export function normalize(value:string){return value.normalize('NFKC').replaceAll('臺','台').toLowerCase().split(/\s+/).filter(Boolean).join(' ')}
 
-export function directoryPage(directory:Directory,params:URLSearchParams):SnapshotResult{
+export function directoryPage(directory:Directory,params:URLSearchParams,collection?:string):SnapshotResult{
   const limit=limitOf(params.get('limit'));
   if(limit===null)return error(422,'invalid-request','查詢條件不正確。');
   const market=params.get('market');
   if(market&&!MARKETS.includes(market))return error(422,'invalid-market','市場條件不正確。');
-  let items=directory.items;
+  const edition=params.get('edition');
+  if(edition!==null&&edition!=='editorial'&&edition!=='classification')return error(422,'invalid-request','查詢條件不正確。');
+  let items=collection==='research'&&edition?
+    directory.items.filter(item=>(item.id===CLASSIFICATION_ID)===(edition==='classification')):directory.items;
   for(const name of ['market','role','category']){
     const value=params.get(name);
     if(!value)continue;
@@ -137,8 +141,9 @@ export async function snapshotRead(key:string,release:string,load:SnapshotLoad):
   if(route[0]==='file'){const body=await load(route[1]);return body===null?notInSnapshot():{status:200,body}}
   const url=new URL(key,'http://snapshot.invalid'),params=url.searchParams;
   if(route[1]==='directory'){
-    const directory=await load('v2/directory/'+url.pathname.split('/')[3]+'.json') as Directory|null;
-    return directory?directoryPage(directory,params):notInSnapshot();
+    const collection=url.pathname.split('/')[3];
+    const directory=await load('v2/directory/'+collection+'.json') as Directory|null;
+    return directory?directoryPage(directory,params,collection):notInSnapshot();
   }
   if(route[1]==='search'){
     const index=await load('v2/search.json') as SearchIndex|null;

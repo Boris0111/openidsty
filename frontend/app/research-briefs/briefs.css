@@ -1,0 +1,23 @@
+.briefs {
+  --brief-ink: #182135;
+  --brief-muted: #4c5871;
+  --brief-accent: #3859a1;
+  --brief-rule: #d8dfef;
+  --brief-surface: #edf2fa;
+  width: min(100% - 2rem, 53rem);
+  margin: clamp(1.25rem, 4vw, 3rem) auto 4rem;
+  color: var(--brief-ink);
+}
+.briefs header { border-bottom: 2px solid var(--brief-accent); margin-bottom: 1rem; }
+.briefs h1 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 4vw, 2.55rem); line-height: 1.25; }
+.briefs section > p { margin: .3rem 0; }
+.briefs a { color: var(--brief-accent); text-underline-offset: .2em; }
+.briefs select { max-width: 100%; }
+.briefs label { display: inline-flex; gap: .55rem; align-items: center; margin: .75rem .9rem .2rem 0; }
+.brief-meta { color: var(--brief-muted); font-size: .875rem; overflow-wrap: anywhere; }
+.briefs .brief-notice { margin: .75rem 0 0; padding: .6rem .8rem; background: var(--brief-surface); border-left: 3px solid var(--brief-accent); }
+.brief-list { margin: .8rem 0 0; padding: 0; list-style: none; }
+.brief-list li { border-top: 1px solid var(--brief-rule); padding: .95rem 0; }
+.brief-list h2 { margin: .3rem 0; font-size: 1.08rem; line-height: 1.55; }
+.brief-list p { margin: .35rem 0 0; }
+.brief-company { font-size: .875rem; font-weight: 650; }

@@ -61,13 +61,13 @@ for(const q of pick([...queries].filter(q=>q.trim()),100))
 
 for(const collection of ['segments','applications','roles','products','companies','themes','concepts','research']){
   const directory=read(`v2/directory/${collection}.json`);
-  const combos=[{}];
+  const combos=collection==='research'?[{},{edition:'editorial'},{edition:'classification'}]:[{}];
   for(const [name,values] of Object.entries(directory.filters))for(const value of Object.keys(values))combos.push({[name]:value});
   const names=Object.keys(directory.filters);
   for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++)
     for(const a of Object.keys(directory.filters[names[i]]))for(const b of Object.keys(directory.filters[names[j]]))combos.push({[names[i]]:a,[names[j]]:b});
   if(names.length===3)for(let n=0;n<200;n++)combos.push(Object.fromEntries(names.map(name=>[name,pick(Object.keys(directory.filters[name]),1)[0]])));
-  for(const combo of combos)for(const limit of [undefined,'100']){
+  for(const combo of combos)for(const limit of collection==='research'?[undefined,'1','100']:[undefined,'100']){
     const params={...combo,release_id:release,...(limit?{limit}:{})};
     record('directory',collection+' '+JSON.stringify(params),await allPages(remote,`/api/v2/${collection}`,params),await allPages(local,`/api/v2/${collection}`,params));
   }

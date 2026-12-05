@@ -3,7 +3,7 @@
 import {useEffect, useState} from 'react';
 import Link from 'next/link';
 import {useResearch} from '@/lib/research-api';
-import {PUBLIC_SNAPSHOT} from '@/lib/public-snapshot';
+import {PUBLIC_SNAPSHOT,SNAPSHOT_RELEASE} from '@/lib/public-snapshot';
 
 type Entry = {
   id: string;
@@ -11,7 +11,6 @@ type Entry = {
   company_id: string;
   company: string;
   title: string;
-  summary: string;
   url: string;
   locator: string;
 };
@@ -29,15 +28,23 @@ function DailyEntries({items, release}: {items: Entry[]; release: string}) {
     <label>公告日期 <select aria-label="公告日期" value={day} onChange={event=>setSelected(event.target.value)}>
       {dates.map(date=><option key={date}>{date}</option>)}
     </select></label>
-    <ul className="library-daily-list">{rows.map(row=><li key={row.id}>
-      <Link href={'/next?' + new URLSearchParams({focus:row.company_id,release_id:release})}>{row.company}</Link>
-      <p>{row.title}</p><a href={row.url} title={row.locator} target="_blank" rel="noreferrer">官方來源</a>
-      <span>{row.locator}</span>
+    <ul className="brief-list">{rows.map(row=><li key={row.id}>
+      <Link className="brief-company" href={'/next?' + new URLSearchParams({focus:row.company_id,release_id:release})}>{row.company}</Link>
+      <h2>{row.title}</h2>
+      <a href={row.url} title={row.locator} target="_blank" rel="noreferrer">官方來源</a>
+      <p className="brief-meta">{row.locator}</p>
     </li>)}</ul>
   </>;
 }
 
-export function ResearchDaily({release}: {release: string}) {
+export function ResearchDaily() {
+  const manifest = useResearch<{published_at:string}>(PUBLIC_SNAPSHOT ? null : '/api/v2/manifest');
+  const release = SNAPSHOT_RELEASE || manifest.data?.release_id;
+  if (!release) return <p role="status">{manifest.error ? '目前無法載入簡報版本。' : '正在載入每日簡報…'}</p>;
+  return <DailyFeed key={release} release={release}/>;
+}
+
+function DailyFeed({release}: {release: string}) {
   const latest = useResearch<Feed>(PUBLIC_SNAPSHOT ? null : '/api/v2/research-briefs?' + new URLSearchParams({release_id:release}));
   const [index, setIndex] = useState<ArchiveIndex | null>(null);
   const [month, setMonth] = useState('');
@@ -73,12 +80,11 @@ export function ResearchDaily({release}: {release: string}) {
   const feed = PUBLIC_SNAPSHOT ? index : latest.data?.data;
   const entries = PUBLIC_SNAPSHOT ? (items?.month===month ? items.items : undefined) : latest.data?.data.items;
   const gaps=feed?.coverage.filter(row=>row.status==='gap'||(row.withheld??0)>0);
-  return <section className="library-daily" aria-label="每日研究簡報">
-    <h2>每日研究簡報</h2>
-    {feed && <p>公告資料 {feed.start} 至 {feed.through}（台北日期）。</p>}
-    {index && <p>上線 <time dateTime={index.published_at}>{new Date(index.published_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</time></p>}
-    {gaps && gaps.length>0 && <p className="library-notice">來源涵蓋有缺口：{gaps.map(row=>row.name).join('、')}。本期以成功取得並可定位的公告為準。</p>}
-    {latest.data?.data.truncated && <p className="library-notice">資料量超過單次範圍，目前顯示最近的公告。</p>}
+  return <section aria-label="官方公告">
+    {feed && <p className="brief-meta">公告範圍 {feed.start} 至 {feed.through}（台北日期）</p>}
+    {index && <p className="brief-meta">更新 <time dateTime={index.published_at}>{new Date(index.published_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</time></p>}
+    {gaps && gaps.length>0 && <p className="brief-notice">{gaps.map(row=>row.name).join('、')} 的公告涵蓋有缺口。</p>}
+    {latest.data?.data.truncated && <p className="brief-notice">資料量超過單次範圍，目前顯示最近的公告。</p>}
     {index && index.months.length>1 && <label>月份 <select value={month} onChange={event=>setMonth(event.target.value)}>
       {index.months.map(value=><option key={value}>{value}</option>)}
     </select></label>}

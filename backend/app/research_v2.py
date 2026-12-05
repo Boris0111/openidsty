@@ -3,6 +3,7 @@ import base64
 import json
 import re
 import uuid
+from typing import Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 from .research_db import get_research_session
@@ -12,6 +13,7 @@ from .research_compile import digest
 router = APIRouter(prefix='/api/v2', tags=['research-v2'])
 COLLECTIONS = {'companies': 'company', 'products': 'product', 'themes': 'theme', 'concepts': 'concept',
                'research': 'research', 'applications': 'application', 'roles': 'role', 'segments': 'segment'}
+CHAIN_CLASSIFICATION_ID = 'research-full-chain-classification'
 CATALOG_KINDS = ['application', 'segment', 'role', 'theme', 'product', 'concept', 'research']
 
 
@@ -68,16 +70,18 @@ def cursor_value(cursor, release, collection, filters):
         raise ResearchError(422, 'invalid-cursor', '分頁識別格式不正確。') from None
 
 
-def page(session, release, collection, kinds, limit, cursor, market=None, role=None, category=None):
+def page(session, release, collection, kinds, limit, cursor, market=None, role=None, category=None, *, edition=None):
     if market and market not in ('TW', 'US', 'KR', 'JP', 'HK', 'DE', 'NL'):
         raise ResearchError(422, 'invalid-market', '市場條件不正確。')
     for selected in (role, category):
         if selected:
             entity(session, release, selected)
     filters = {'market': market, 'role': role, 'category': category}
+    if edition:
+        filters['edition'] = edition
     last = cursor_value(cursor, release, collection, filters)
     parameters = {'r': release['release_id'], 'kinds': kinds, 'limit': limit + 1,
-                  'last': last, **filters}
+                  'last': last, 'edition': edition, 'classification_id': CHAIN_CLASSIFICATION_ID, **filters}
     rows = session.execute(text('''
         WITH RECURSIVE descendants(entity_id) AS (
           SELECT CAST(:category AS text)
@@ -86,6 +90,7 @@ def page(session, release, collection, kinds, limit, cursor, market=None, role=N
         )
         SELECT s.entity_id,s.kind,s.name,s.summary,s.reviewed FROM research.entity_snapshots s
         WHERE s.release_id=:r AND s.kind=ANY(CAST(:kinds AS text[])) AND s.entity_id>:last
+          AND (CAST(:edition AS text) IS NULL OR (s.entity_id=:classification_id)=(:edition='classification'))
           AND (CAST(:market AS text) IS NULL OR EXISTS (
             SELECT 1 FROM research.listings l WHERE l.release_id=:r AND l.company_id=s.entity_id AND l.market=:market))
           AND (CAST(:role AS text) IS NULL OR EXISTS (
@@ -222,11 +227,13 @@ def claims_payload(session, release, entity_id):
 def objects(collection: str, release_id: uuid.UUID | None = None,
             limit: int = Query(50, ge=1, le=100), cursor: str | None = Query(None, max_length=1024),
             market: str | None = Query(None, max_length=8), role: str | None = Query(None, max_length=200),
-            category: str | None = Query(None, max_length=200), session=Depends(get_research_session)):
+            category: str | None = Query(None, max_length=200), edition: Literal['editorial', 'classification'] | None = None,
+            session=Depends(get_research_session)):
     if collection not in COLLECTIONS:
         raise ResearchError(404, 'collection-not-found', '找不到這個研究目錄。')
     release = require_release(session, release_id)
-    return envelope(release, page(session, release, collection, [COLLECTIONS[collection]], limit, cursor, market, role, category))
+    return envelope(release, page(session, release, collection, [COLLECTIONS[collection]], limit, cursor,
+                                  market, role, category, edition=edition if collection=='research' else None))
 
 
 @router.get('/{collection}/{entity_id}')

@@ -20,6 +20,7 @@ WORK = ROOT / '.work/research-library'
 SITE = 'https://industryflow.pages.dev'
 PROJECT = 'industryflow'
 PREVIEW_BRANCH = 'research-preview'
+BRIEF_PAGE = '/research-briefs'
 SOURCES = {'twse-announcements', 'tpex-announcements', 'sec-submissions'}
 ITEM_KEYS = {'id', 'date', 'company_id', 'company', 'kind', 'title', 'summary', 'source', 'url', 'locator', 'segments'}
 
@@ -104,7 +105,7 @@ def write_feed(site, release, data, commit):
 def site_base(release, tag, commit):
     frontend = ROOT / 'frontend'
     base = WORK / 'base' / f'{commit[:12]}-{release}'
-    if base.joinpath('research-library.html').is_file() and base.joinpath('snapshot',release,'v2','manifest.json').is_file():
+    if base.joinpath(BRIEF_PAGE.lstrip('/')+'.html').is_file() and base.joinpath('snapshot',release,'v2','manifest.json').is_file():
         return base
     out = lab.public_snapshot(release, tag=tag)['folder']
     npm = shutil.which('npm.cmd' if os.name=='nt' else 'npm')
@@ -165,9 +166,10 @@ def smoke(origin, marker, attempts=6):
             if (public['revision'],public['release_id'],public['commit'],snapshot['release_id']) == (
                 marker['revision'], marker['release_id'], marker['commit'], marker['release_id']
             ):
-                with urlopen(origin+'/research-library'+separator,timeout=15) as response:
+                with urlopen(origin+BRIEF_PAGE+separator,timeout=15) as response:
                     if response.status == 200 and 'text/html' in response.headers.get('Content-Type',''):
-                        return True
+                        if '每日研究簡報'.encode('utf-8') in response.read(1024 * 1024):
+                            return True
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError):
             pass
         if retry+1 < attempts:

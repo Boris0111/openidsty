@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {expect, type Page} from '@playwright/test';
+import {isEditorialResearch} from '../../lib/research-navigation';
 
 export const FIXTURE_RELEASE = '00000000-0000-4000-8000-000000000001';
 const folder = process.env.STATIC_SNAPSHOT_DIR || path.join(__dirname, '../../.static-fixture', FIXTURE_RELEASE);
@@ -17,8 +18,8 @@ export function pages(): Record<string, string[]> {
   const resolve = read<{keys: Record<string, {status: number}>}>('v2/resolve.json').keys;
   const research = (kind: string) => entities.filter(entity => entity.kind === kind).map(entity => '/next?focus=' + encodeURIComponent(entity.id));
   return {
-    library: ['/research-library', ...entities.filter(entity=>entity.kind==='research').map(entity=>'/research-library?article='+encodeURIComponent(entity.id))],
-    rack: entities.some(entity=>entity.id==='product-ai-gpu-accelerator')?['/rack']:[],
+    library: ['/research-library', ...entities.filter(entity=>entity.kind==='research'&&isEditorialResearch(entity.id)).map(entity=>'/research-library?article='+encodeURIComponent(entity.id))],
+    briefs: ['/research-briefs'],
     map: ['/', ...segments.map(segment => `/?layer=${segment.layer}&segment=${segment.id}`)],
     themes: ['/themes', ...themes.map(theme => `/themes/${theme.theme}`)],
     directories: ['/next', ...['segments', 'applications', 'roles', 'products', 'companies', 'themes', 'concepts'].map(view => '/next?view=' + view)],

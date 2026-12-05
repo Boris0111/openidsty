@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {useResearch,ChainIndexItem,ChainMembership,ChainProduct,ResearchChain} from '@/lib/research-api';
+import {useResearch,ChainIndexItem,ChainMembership,ChainProduct,ResearchChain,ResearchPage} from '@/lib/research-api';
 import {ResearchIllustrations} from './ResearchIllustrations';
 
 // Every application is read with the same layout the liquid-cooling flow introduced: question, picture or steps,
@@ -51,12 +51,14 @@ export function ResearchCompanyChains({chains,href}:{chains:ChainMembership[];hr
 
 export function ResearchChainIndex({release,href}:{release:string;href:(id:string)=>string}){
   const result=useResearch<{items:ChainIndexItem[]}>(`/api/v2/chains?release_id=${release}`);
+  const catalog=useResearch<ResearchPage>(`/api/v2/research?edition=classification&release_id=${release}`);
+  const classification=catalog.data?.data.items[0];
   if(result.error)return <p role="alert">{result.error}</p>;
   const items=result.data?.data.items;
   if(!items)return <p role="status">正在讀取供應鏈…</p>;
   // One grid keeps chains of the same segment next to each other without one-card rows.
   const sorted=[...items].sort((a,b)=>(a.segments[0]?.name||'').localeCompare(b.segments[0]?.name||'','zh-Hant'));
-  return <><p><Link href="/research-library">閱讀供應鏈專題</Link></p><div className="rs-chain-cards rs-chain-index">{sorted.map(chain=><ChainCard key={chain.id} chain={chain} href={href(chain.id)}/>)}</div></>;
+  return <>{classification&&<p><Link href={href(classification.id)}>{classification.name}</Link></p>}<div className="rs-chain-cards rs-chain-index">{sorted.map(chain=><ChainCard key={chain.id} chain={chain} href={href(chain.id)}/>)}</div></>;
 }
 
 export function ChainCard({chain,href}:{chain:ChainIndexItem;href:string}){

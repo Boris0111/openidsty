@@ -10,7 +10,7 @@ test('tracked public routes work without a backend', async ({page, request}) => 
   await page.goto('/');
   await expect(page.locator('#segment-reading').getByRole('heading', {name: '運算晶片', exact: true})).toBeVisible();
   const nav = page.getByRole('navigation', {name: '主要導覽'});
-  await expect(nav.getByRole('link')).toHaveText(['產業地圖', '研究圖書館', '供應鏈', '公司', '題材', '公司比較', '事件', '收藏']);
+  await expect(nav.getByRole('link')).toHaveText(['產業地圖', '研究圖書館', '供應鏈', '公司', '題材', '公司比較', '每日簡報', '事件', '收藏']);
   await expect(nav.getByRole('link', {name: '產業地圖'})).toHaveAttribute('aria-current', 'page');
   await nav.getByRole('link', {name: '題材', exact: true}).click();
   await expect(nav.getByRole('link', {name: '題材', exact: true})).toHaveAttribute('aria-current', 'page');
