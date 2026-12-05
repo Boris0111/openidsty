@@ -17,6 +17,8 @@ export function pages(): Record<string, string[]> {
   const resolve = read<{keys: Record<string, {status: number}>}>('v2/resolve.json').keys;
   const research = (kind: string) => entities.filter(entity => entity.kind === kind).map(entity => '/next?focus=' + encodeURIComponent(entity.id));
   return {
+    library: ['/research-library', ...entities.filter(entity=>entity.kind==='research').map(entity=>'/research-library?article='+encodeURIComponent(entity.id))],
+    rack: entities.some(entity=>entity.id==='product-ai-gpu-accelerator')?['/rack']:[],
     map: ['/', ...segments.map(segment => `/?layer=${segment.layer}&segment=${segment.id}`)],
     themes: ['/themes', ...themes.map(theme => `/themes/${theme.theme}`)],
     directories: ['/next', ...['segments', 'applications', 'roles', 'products', 'companies', 'themes', 'concepts'].map(view => '/next?view=' + view)],

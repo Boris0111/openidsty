@@ -102,6 +102,7 @@ export function ResearchExplorer() {
       <article className="rs-detail" ref={panel} tabIndex={-1} aria-label="選中研究內容" aria-busy={detail.loading}>
         {item?.kind==='company'&&(PUBLIC_SNAPSHOT?<p className="rf-jump"><Link href={serviceHref('compare',{company_ids:item.id})}>比較這家公司</Link></p>:<p className="rf-jump"><a href="#company-data">查看近期資訊</a></p>)}
         {item?.kind==='company'&&item.chains&&<ResearchCompanyChains chains={item.chains} href={href}/>}
+        {item?.id==='product-ai-rack-system'&&<p className="rf-jump"><Link href={'/rack?'+new URLSearchParams({release_id:release})}>開啟 GB300 機櫃 3D</Link></p>}
         {detail.loading?<p role="status">正在讀取這份研究…</p>:item&&<ResearchDetailContent key={release+':'+item.id} item={item} href={href} companies={companies} products={products} release={release}/>}
       </article>
       <div className="rs-network-area">{graph.data?<ResearchNetwork graph={graph.data.data} onSelect={navigate} selectedEdge={params.get('edge')} onEdge={selectEdge}/>:graph.error?<p role="alert">{graph.error}</p>:<p role="status">正在讀取關係…</p>}</div>

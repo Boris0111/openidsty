@@ -63,6 +63,8 @@ writeFileSync(path.join(out,'_headers'),`/*
   Cache-Control: public, max-age=31536000, immutable
 /snapshot/*
   Cache-Control: public, max-age=31536000, immutable
+/data/research/*
+  Cache-Control: no-cache
 /snapshot/:release/assets/*
   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
 `);

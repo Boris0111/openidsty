@@ -11,6 +11,7 @@ type Version={version_id:string;label:string|null;reviewed:string|null;read_scop
 type Candidate={observation_id:number;official_version:string|null;fetched_at:string;status:string;reason:string|null};
 type Document={id:string;title:string;doc_kind:string;adopted:Version[];review_counts:Record<string,number>;candidates:Candidate[];citations:{claim_id:string;version_id:string;locator:string}[]};
 type Scope={id:string;kind:'segment'|'theme';name:string;research_available:boolean;direct_30d:number;direct_90d:number;background_90d:number;unknown_date:number;company_mentions_90d:number;routine_90d:number;gaps:string[];technical_reviewed:string|null;technical_gaps:string[];technical_documents:Document[];assessment_candidates:{baseline:string|null;dated_count:number;undated_count:number;samples:{id:number;title:string;published_at:string|null}[]}|null};
+type Change={id:number; document_id:string; title:string; url:string; fetched_at:string; official_version:string|null; claims:{entity_id:string;name:string;claim_id:string}[]; claims_truncated:boolean};
 type Scopes={as_of:string;counting:string;review_note:string;rows:Scope[]};
 
 const kinds:Record<string,string>={company:'公司',application:'應用',role:'供應角色',product:'產品',concept:'術語',research:'研究頁'};
@@ -20,18 +21,26 @@ const columns:[keyof Counts,string][]=[['not_researched','未研究'],['not_publ
 function day(value:string|null){return value?new Intl.DateTimeFormat('zh-TW',{dateStyle:'short',timeZone:'Asia/Taipei'}).format(new Date(value)):'日期未知'}
 
 export function AdminCoverage({api}:{api:Api}){
-  const [view,setView]=useState<'entities'|'scopes'>('entities');const [kind,setKind]=useState('');const [status,setStatus]=useState('');
+  const [view,setView]=useState<'entities'|'scopes'|'changes'>('entities');const [kind,setKind]=useState('');const [status,setStatus]=useState('');
+  const [changes,setChanges]=useState<Change[]>();
   const [entities,setEntities]=useState<Entities>();const [scopes,setScopes]=useState<Scopes>();const [error,setError]=useState('');const [loading,setLoading]=useState(false);
   function entityPath(cursor?:string){const query=new URLSearchParams({...(kind?{kind}:{}),...(status?{status}:{}),...(cursor?{cursor}:{})});const encoded=query.toString();return 'coverage/entities'+(encoded?'?'+encoded:'')}
   useEffect(()=>{
     let active=true;setError('');setLoading(true);
-    const pending=view==='entities'?api<Entities>(entityPath()).then(data=>{if(active)setEntities(data)}):api<Scopes>('coverage').then(data=>{if(active)setScopes(data)});
+    const pending=view==='changes'?api<{items:Change[]}>('coverage/document-changes').then(data=>{if(active)setChanges(data.items)}):view==='entities'?api<Entities>(entityPath()).then(data=>{if(active)setEntities(data)}):api<Scopes>('coverage').then(data=>{if(active)setScopes(data)});
     pending.catch(reason=>{if(active)setError(reason.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false};
   },[view,kind,status]);
   async function more(){if(!entities?.next_cursor)return;const next=await api<Entities>(entityPath(entities.next_cursor));setEntities({...next,items:[...entities.items,...next.items]})}
   return <><h2>研究覆蓋</h2><p>維護者用來排定研究與核對工作。待核對候選、缺口分類與計數只在這裡呈現，讀者頁只保留影響主張的限制。</p>
-    <nav aria-label="覆蓋檢視">{(['entities','scopes'] as const).map(value=><button key={value} aria-pressed={view===value} onClick={()=>setView(value)}>{value==='entities'?'研究缺口':'環節與題材'}</button>)}</nav>
+    <nav aria-label="覆蓋檢視">{(['entities','scopes','changes'] as const).map(value=><button key={value} aria-pressed={view===value} onClick={()=>setView(value)}>{value==='entities'?'研究缺口':value==='scopes'?'環節與題材':'文件變更'}</button>)}</nav>
     {error&&<p className="ra-error" role="alert">{error}</p>}{loading&&<p role="status">正在讀取覆蓋資料…</p>}
+    {view==='changes'&&changes&&<section aria-label="文件變更待核對"><h3>待核對文件</h3>
+      {changes.length===0&&<p>目前沒有待核對的文件變更。</p>}
+      {changes.map(change=><details className="ra-coverage-scope" key={change.id}><summary>{change.title}（{change.claims.length}{change.claims_truncated?'＋':''} 筆受影響主張）</summary>
+        <p>取得 {day(change.fetched_at)} {change.official_version||''}。<a href={change.url} target="_blank" rel="noreferrer">開啟目前來源</a></p>
+        <ul>{change.claims.map(claim=><li key={claim.entity_id+':'+claim.claim_id}><a href={'/next?'+new URLSearchParams({focus:claim.entity_id})}>{claim.name}</a> · {claim.claim_id}</li>)}</ul>
+      </details>)}
+    </section>}
     {view==='entities'&&entities&&<>
       <div className="ra-table"><table><caption>已發布研究的缺口分類（各類物件合計）</caption><thead><tr><th>類型</th><th>物件</th>{columns.map(([,label])=><th key={label}>{label}</th>)}</tr></thead><tbody>{entities.totals.map(total=><tr key={total.kind}><th>{kinds[total.kind]||total.kind}</th><td>{total.entities}{total.kind==='company'&&<small>（basic {total.basic_companies}）</small>}</td>{columns.map(([field])=><td key={field}>{total[field]}</td>)}</tr>)}</tbody></table></div>
       <p className="ra-note">{entities.counting}</p>

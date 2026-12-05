@@ -6,7 +6,7 @@ type Payload=ResearchEnvelope<unknown>;
 type Stored={payload:Payload;etag:string|null;expires:number;ttl:number};
 type Pending={promise:Promise<Stored>;controller:AbortController;users:number};
 const completed=new Map<string,Stored>(),pending=new Map<string,Pending>();
-const roots=new Set(['manifest','catalog','chains','search','resolve','companies','products','themes','concepts','research','applications','roles','segments','documents','graphs','impact','events','observations','compare']);
+const roots=new Set(['manifest','catalog','chains','search','resolve','companies','products','themes','concepts','research','applications','roles','segments','documents','graphs','impact','events','observations','research-briefs','compare']);
 const LIMIT=100;
 
 export function researchKey(path:string){
@@ -15,7 +15,7 @@ export function researchKey(path:string){
   url.searchParams.sort();
   return url.pathname+url.search;
 }
-export function dynamicResearch(key:string){const root=key.split('?')[0].split('/')[3];return ['events','observations'].includes(root)}
+export function dynamicResearch(key:string){const root=key.split('?')[0].split('/')[3];return ['events','observations','research-briefs'].includes(root)}
 function ceiling(key:string){const url=new URL(key,'http://reader.invalid');return url.searchParams.getAll('release_id').length===1&&url.searchParams.get('release_id')?(dynamicResearch(key)?30000:86400000):0}
 function ttl(key:string,response:Response,previous?:Stored){
   const control=response.headers.get('cache-control')||'';

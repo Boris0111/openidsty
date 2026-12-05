@@ -18,6 +18,13 @@
 .library p { line-height: 1.75; }
 .library a { color: var(--library-accent); text-underline-offset: .2em; }
 .library-nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.4rem; }
+.library-daily { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--library-rule); }
+.library-daily h2 { margin-top: 0; }
+.library-daily label { display: inline-flex; align-items: center; gap: .45rem; margin: .35rem .85rem .35rem 0; }
+.library-daily-list { padding: 0; list-style: none; }
+.library-daily-list li { border-top: 1px solid var(--library-rule); padding: .65rem 0; }
+.library-daily-list p { margin: .15rem 0; }
+.library-daily-list span { display: block; font-size: .875rem; color: #4c5871; overflow-wrap: anywhere; }
 .library-entry { padding: 1.35rem 0; border-bottom: 1px solid var(--library-rule); }
 .library-entry h2 { margin: 0; font-size: clamp(1.18rem, 3vw, 1.55rem); }
 .library-entry p { margin: .45rem 0; }

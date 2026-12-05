@@ -900,6 +900,18 @@ global:
     - odm
     - power
     - thermal
+    ingestion:
+      adapter: technical-documents
+      document-ids:
+      - gb300-nvl72-architecture
+      allowed-hosts:
+      - docs.nvidia.com
+      max-pages: 1
+      max-documents: 1
+      html-bytes: 2097152
+      document-bytes: 5242880
+      timeout-seconds: 20
+      interval-hours: 24
   - id: nvidia-rubin-reference
     name: NVIDIA Vera Rubin NVL72 硬體參考架構
     url: https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware
@@ -911,6 +923,18 @@ global:
     - compute
     - memory
     - odm
+    ingestion:
+      adapter: technical-documents
+      document-ids:
+      - rubin-nvl72-architecture
+      allowed-hosts:
+      - docs.nvidia.com
+      max-pages: 1
+      max-documents: 1
+      html-bytes: 2097152
+      document-bytes: 5242880
+      timeout-seconds: 20
+      interval-hours: 24
   - id: amd-mi350-specifications
     name: AMD MI350 系列技術與供應說明
     url: https://www.amd.com/en/blogs/2025/amd-instinct-mi350-series-and-beyond-accelerating-the-future-of-ai-and-hpc.html
@@ -930,6 +954,18 @@ global:
     checked: '2026-12-05'
     segments:
     - memory
+    ingestion:
+      adapter: technical-documents
+      document-ids:
+      - micron-hbm4-gtc-disclosure
+      allowed-hosts:
+      - investors.micron.com
+      max-pages: 1
+      max-documents: 1
+      html-bytes: 2097152
+      document-bytes: 5242880
+      timeout-seconds: 20
+      interval-hours: 24
   - id: samsung-hbm4-shipment-2026
     name: Samsung 2026 年 2 月 HBM4 出貨公告
     url: https://news.samsung.com/global/samsung-ships-industry-first-commercial-hbm4-with-ultimate-performance-for-ai-computing

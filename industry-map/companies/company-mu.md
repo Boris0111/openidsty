@@ -33,10 +33,9 @@ claims:
   - 以 2026-03-16 公告中的兩種產品階段為準。
   reviewed: '2026-12-05'
   evidence:
-  - source-id: micron-hbm4-gtc-2026
-    url: https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx
-    locator: News highlights 與正文首兩段
-    read-scope: 已讀所列公開段落。
+  - document-id: micron-hbm4-gtc-disclosure
+    version-id: review-20261205
+    locator: shipment
     stance: supporting
     applicable-period: 2026-03-16 公告
 gaps:

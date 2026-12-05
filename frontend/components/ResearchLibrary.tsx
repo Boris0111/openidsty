@@ -5,6 +5,7 @@ import {useSearchParams} from 'next/navigation';
 import {useResearch, type ResearchDetail, type ResearchPage} from '@/lib/research-api';
 import {useResearchManifest} from '@/lib/research-manifest';
 import {ResearchDetailContent} from './ResearchDetailContent';
+import {ResearchDaily} from './ResearchDaily';
 import {ResearchReadStatus} from './ResearchReadStatus';
 
 function libraryHref(params: Record<string, string>) {
@@ -53,5 +54,6 @@ export function ResearchLibrary() {
       {items.length === 0 && <p>目前還沒有已發布的專題。</p>}
       {directory.data?.data.next_cursor && <Link href={libraryHref({cursor: directory.data.data.next_cursor, ...(release ? {release_id: release} : {})})}>下一頁</Link>}
     </section>}
+    {items && release && <ResearchDaily key={release} release={release}/>}
   </div>;
 }

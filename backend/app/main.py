@@ -19,12 +19,14 @@ from .research_publication import router as research_publication_router
 from .source_updates import router as source_updates_router
 from .research_compare import router as research_compare_router
 from .research_events import router as research_events_router
+from .research_briefs import router as research_briefs_router
 from .research_coverage import router as research_coverage_router
 from .research_updates import router as research_updates_router
 app.include_router(research_coverage_router)
 app.include_router(research_updates_router)
 app.include_router(research_compare_router)
 app.include_router(research_events_router)
+app.include_router(research_briefs_router)
 app.include_router(source_updates_router)
 app.include_router(research_publication_router)
 app.include_router(research_drafts_router)

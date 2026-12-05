@@ -35,16 +35,14 @@ claims:
   - 比較採原廠兩代 NVL72 的參考托盤配置。
   reviewed: '2026-12-05'
   evidence:
-  - source-id: nvidia-gb300-reference
-    url: https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components
-    locator: NVIDIA GB300 NVL Compute Tray
-    read-scope: 已讀所列公開段落。
+  - document-id: gb300-nvl72-architecture
+    version-id: review-20261205
+    locator: compute-tray
     stance: supporting
     applicable-period: 兩代硬體參考文件所載配置
-  - source-id: nvidia-rubin-reference
-    url: https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware
-    locator: NVIDIA Vera Rubin Compute Tray／Table 2
-    read-scope: 已讀所列公開段落。
+  - document-id: rubin-nvl72-architecture
+    version-id: review-20261205
+    locator: compute-tray
     stance: supporting
     applicable-period: 兩代硬體參考文件所載配置
 - id: mi350x-memory
@@ -67,10 +65,9 @@ claims:
   - 以 2026-03-16 公告中的兩種產品階段為準。
   reviewed: '2026-12-05'
   evidence:
-  - source-id: micron-hbm4-gtc-2026
-    url: https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx
-    locator: News highlights 與正文首兩段
-    read-scope: 已讀所列公開段落。
+  - document-id: micron-hbm4-gtc-disclosure
+    version-id: review-20261205
+    locator: shipment
     stance: supporting
     applicable-period: 2026-03-16 公告
 - id: hbm4-volume-shipment
@@ -185,6 +182,12 @@ gaps: []
 | [Supermicro SRS-GB300-NVL72](/next?focus=company-smci) | 型錄列 18 個運算節點、72 顆 B300 和機櫃內 CDU 配置。 |
 | [Dell PowerEdge XE9712](/next?focus=company-dell) | GB300 NVL72 手冊列出供電、交換托盤、液路及運算托盤的上電程序。 |
 | [廣達體系 QCT](/next?focus=company-2382-tw) | 光寶科公告與 QCT 展示 GB300 NVL72 的 33 kW 電源架整合。 |
+
+## 換代如何傳到台灣供應鏈？
+
+從公開規格出發，Rubin 換到 HBM4。這確認記憶體介面與相應的封裝整合需要重新對應。若系統整合商開始對新平台大量拉貨、而且新機櫃持續採用高密度供電和直接液冷，需求才可能進一步傳到 [電源架](/next?focus=product-power-shelf-psu) 與 [冷板](/next?focus=product-cold-plate)。網路需求仍要看客戶選用的 GPU 間互連及對外叢集網路配置，可由[叢集網路研究](/next?focus=application-ai-networking)比較。
+
+這條傳導是條件推論。若採用較少機櫃、既有管線可以容納新增系統，或場址交期延後，供電與液冷的新增交付可能慢於 GPU 換代。可用具名機櫃型號、客戶部署及場址驗收檢驗判斷。
 
 ## 判斷與限制
 

@@ -107,6 +107,41 @@ def scope_coverage(owner=Depends(require_owner), connection=Depends(get_admin_co
     return respond(payload)
 
 
+@router.get('/coverage/document-changes')
+def document_changes(owner=Depends(require_owner), connection=Depends(get_admin_connection)):
+    """One pending observation per document, with bounded published claims using that document."""
+    rows = connection.execute(text("""
+        WITH pending AS (
+          SELECT DISTINCT ON (o.document_id) o.document_id, o.id, o.fetched_at, o.official_version,
+                 t.title, o.url, o.data->>'change_kind' AS change_kind
+          FROM public.technical_observations o
+          JOIN public.technical_reviews r ON r.observation_id=o.id AND r.status='pending'
+          JOIN public.technical_documents t ON t.id=o.document_id AND t.active
+          ORDER BY o.document_id,o.id DESC
+        ), recent AS (
+          SELECT * FROM pending ORDER BY fetched_at DESC,id DESC LIMIT 50
+        )
+        SELECT recent.*, affected.claims
+        FROM recent
+        LEFT JOIN LATERAL (
+          SELECT json_agg(hit ORDER BY hit.entity_id,hit.claim_id) AS claims FROM (
+            SELECT DISTINCT c.entity_id,c.claim_id,s.name
+            FROM research.release_head h
+            JOIN research.claim_evidence c ON c.release_id=h.release_id
+            JOIN research.document_revisions d ON d.revision_id=c.revision_id AND d.document_id=recent.document_id
+            JOIN research.entity_snapshots s ON s.release_id=c.release_id AND s.entity_id=c.entity_id
+            ORDER BY c.entity_id,c.claim_id LIMIT 51
+          ) hit
+        ) affected ON true
+        ORDER BY CASE WHEN affected.claims IS NULL THEN 1 ELSE 0 END, fetched_at DESC,id DESC
+    """)).mappings().all()
+    items = []
+    for row in rows:
+        claims = row['claims'] or []
+        items.append({**dict(row), 'claims':claims[:50], 'claims_truncated':len(claims)>50})
+    return respond({'items':items})
+
+
 def compute_scope_coverage(connection):
     session = Session(bind=connection, expire_on_commit=False)
     data = coverage(session)

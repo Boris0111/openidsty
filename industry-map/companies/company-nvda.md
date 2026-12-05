@@ -73,16 +73,14 @@ claims:
   - 比較採原廠兩代 NVL72 的參考托盤配置。
   reviewed: '2026-12-05'
   evidence:
-  - source-id: nvidia-gb300-reference
-    url: https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components
-    locator: NVIDIA GB300 NVL Compute Tray
-    read-scope: 已讀所列公開段落。
+  - document-id: gb300-nvl72-architecture
+    version-id: review-20261205
+    locator: compute-tray
     stance: supporting
     applicable-period: 兩代硬體參考文件所載配置
-  - source-id: nvidia-rubin-reference
-    url: https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware
-    locator: NVIDIA Vera Rubin Compute Tray／Table 2
-    read-scope: 已讀所列公開段落。
+  - document-id: rubin-nvl72-architecture
+    version-id: review-20261205
+    locator: compute-tray
     stance: supporting
     applicable-period: 兩代硬體參考文件所載配置
 gaps:
