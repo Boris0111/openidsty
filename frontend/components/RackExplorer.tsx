@@ -52,7 +52,8 @@ export function RackExplorer() {
               <div className="rack-plane rack-plane-top" aria-hidden="true"/>
               {parts.map((part,index)=><button key={part.id} type="button" className={'rack-part rack-part-'+part.id}
                 style={{'--part':part.color,'--part-top':part.top,'--part-height':part.height,
-                  '--offset':exploded ? (part.id==='cooling' ? -38 : 30 + index*13)+'px' : '0px'} as CSSProperties}
+                  '--offset':exploded ? (part.id==='cooling' ? -38 : 30 + index*13)+'px' : '0px',
+                  '--slide':exploded && part.id==='memory' ? '64px' : '0px'} as CSSProperties}
                 aria-label={part.label} aria-pressed={selected.id===part.id} onClick={()=>select(part)}><span>{part.label}</span></button>)}
             </div>
           </div>

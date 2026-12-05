@@ -1,7 +1,7 @@
 'use client';
 import {ResearchReadStatus} from './ResearchReadStatus';
 import Link from 'next/link';
-import {useRouter,useSearchParams} from 'next/navigation';
+import {useSearchParams} from 'next/navigation';
 import {useResearch,ResearchPage} from '@/lib/research-api';
 
 export const directoryNames={segments:'產業環節',applications:'應用',roles:'供應角色',products:'產品',companies:'公司',themes:'題材',concepts:'術語'};
@@ -9,20 +9,31 @@ export type DirectoryView=keyof typeof directoryNames;
 export function directoryView(value:string|null):DirectoryView|null{return value&&Object.hasOwn(directoryNames,value)?value as DirectoryView:null}
 type IndexHref=(view:DirectoryView,filters?:Record<string,string>)=>string;
 
+function directoryFilters(view:DirectoryView,params:Pick<URLSearchParams,'get'>){
+  return {
+    market:view==='companies'?params.get('market')||'':'',
+    role:view==='companies'?params.get('role')||'':'',
+    category:['companies','products','roles'].includes(view)?params.get('category')||'':'',
+  };
+}
+
 export function ResearchDirectory({view,release,href,indexHref}:{view:DirectoryView;release:string;href:(id:string)=>string;indexHref:IndexHref}){
-  const params=useSearchParams(),router=useRouter();
-  const market=view==='companies'?params.get('market')||'':'';
-  const role=view==='companies'?params.get('role')||'':'';
-  const category=['companies','products','roles'].includes(view)?params.get('category')||'':'';
+  const params=useSearchParams();
   const cursor=params.get('cursor')||'';
-  const filters={market,role,category};
+  const filters=directoryFilters(view,params);
+  const {market,role,category}=filters;
   const query=new URLSearchParams({release_id:release});
   for(const [key,value] of Object.entries({...filters,cursor}))if(value)query.set(key,value);
   const result=useResearch<ResearchPage>(`/api/v2/${view}?${query}`);
   const applications=useResearch<ResearchPage>(['companies','products','roles'].includes(view)?`/api/v2/applications?release_id=${release}&limit=100`:null);
   const roles=useResearch<ResearchPage>(view==='companies'?`/api/v2/roles?release_id=${release}&limit=100`:null);
   const segments=useResearch<ResearchPage>(view==='companies'?`/api/v2/segments?release_id=${release}&limit=100`:null);
-  function change(key:string,value:string){router.push(indexHref(view,{...filters,[key]:value}),{scroll:false})}
+  function change(key:keyof typeof filters,value:string){
+    // Read the URL immediately so a quick second filter change keeps the first one.
+    const updated=directoryFilters(view,new URLSearchParams(window.location.search));
+    updated[key]=value;
+    window.history.pushState(null,'',indexHref(view,updated));
+  }
   return <section className="rs-directory" aria-label={directoryNames[view]+'清單'}>
     <ResearchReadStatus state={result}/><nav className="rs-directory-tabs" aria-label="研究目錄分類">{(Object.keys(directoryNames) as DirectoryView[]).map(key=><Link key={key} href={indexHref(key)} aria-current={view===key?'page':undefined}>{directoryNames[key]}</Link>)}</nav>
     {view==='companies'&&<p className="rs-directory-note">同一公司的跨環節角色合併為一份研究；產品能力與具名交易分開核對。</p>}

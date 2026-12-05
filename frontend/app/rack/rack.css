@@ -14,9 +14,9 @@
 .rack-plane-top { left:0; right:0; top:-30px; height:60px; background:#7584a0; border:3px solid #27354c; transform:rotateX(90deg); }
 .rack-part { top:var(--part-top); height:var(--part-height); left:6%; right:6%; color:#fff; border:2px solid #1d2a42; background:var(--part); transform:translateZ(calc(34px + var(--offset))); }
 .rack-part-compute, .rack-part-fabric, .rack-part-power { background:repeating-linear-gradient(to bottom,var(--part) 0 9px,#25324a 10px 12px); }
-.rack-model .rack-part[aria-pressed=true] { background:var(--part); border:3px solid #fff; z-index:2; }
-.rack-part-memory { right:12%; left:54%; transform:translateZ(calc(46px + var(--offset))); }
-.rack-part-cooling { right:-14%; left:92%; transform:translateZ(calc(-17px + var(--offset))) rotateY(90deg); }
+.rack-model .rack-part[aria-pressed=true] { background:var(--part); border:3px solid #fff; }
+.rack-part-memory { right:8%; left:57%; transform:translate3d(var(--slide,0px),0,calc(50px + var(--offset))); }
+.rack-part-cooling { right:-19%; left:97%; transform:translateZ(calc(-5px + var(--offset))) rotateY(33deg); }
 .rack-part span { font-size:.72rem; font-weight:700; text-shadow:0 1px 4px #111; }
 .rack-part-cooling span { writing-mode:vertical-rl; }
 .rack-legend { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap:.45rem; }

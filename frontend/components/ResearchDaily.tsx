@@ -15,7 +15,7 @@ type Entry = {
   url: string;
   locator: string;
 };
-type Coverage = {source: string; name: string; status: 'observed' | 'gap'; last_success: string | null; withheld: number};
+type Coverage = {source: string; name: string; status: 'observed' | 'gap'; last_success?: string | null; withheld?: number};
 type Feed = {through: string; start: string; coverage: Coverage[]; items: Entry[]; truncated: boolean};
 type ArchiveIndex = Omit<Feed, 'items'|'truncated'> & {release_id: string; months: string[]; published_at: string};
 
@@ -72,7 +72,7 @@ export function ResearchDaily({release}: {release: string}) {
 
   const feed = PUBLIC_SNAPSHOT ? index : latest.data?.data;
   const entries = PUBLIC_SNAPSHOT ? (items?.month===month ? items.items : undefined) : latest.data?.data.items;
-  const gaps=feed?.coverage.filter(row=>row.status==='gap'||row.withheld>0);
+  const gaps=feed?.coverage.filter(row=>row.status==='gap'||(row.withheld??0)>0);
   return <section className="library-daily" aria-label="每日研究簡報">
     <h2>每日研究簡報</h2>
     {feed && <p>公告資料 {feed.start} 至 {feed.through}（台北日期）。</p>}

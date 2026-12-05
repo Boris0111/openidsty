@@ -1,6 +1,6 @@
 """Prepare or publish one verified research library deployment from the deployment directory."""
 import argparse
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time as clock_time, timedelta, timezone
 import hashlib
 import json
 import os
@@ -92,8 +92,10 @@ def write_feed(site, release, data, commit):
     location = site / 'data/research'
     for month, items in months.items():
         write_json(location / f'{month}.json', {'release_id':release,'items':items})
+    coverage = [{'source':row['source'],'name':row['name'],
+                 'status':'gap' if row['withheld'] else row['status']} for row in data['coverage']]
     manifest = {'release_id':release,'revision':data['revision'],'through':data['through'],
-                'start':data['start'],'coverage':data['coverage'],'months':sorted(months,reverse=True),
+                'start':data['start'],'coverage':coverage,'months':sorted(months,reverse=True),
                 'published_at':datetime.now(timezone.utc).isoformat(timespec='seconds'),'commit':commit}
     write_json(location / 'latest.json', manifest)
     return manifest
@@ -221,6 +223,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--mode',choices=('prepare','preview','publish'),default='prepare')
     args = parser.parse_args()
+    local_time = datetime.now(timezone(timedelta(hours=8)))
+    if args.mode=='publish' and local_time.time()<clock_time(7,30):
+        return
     with lab.production('research-library-publisher') as (tag, _):
         record = lab.current_record(lab.read_ledger())
         if record['kind']=='rollback':

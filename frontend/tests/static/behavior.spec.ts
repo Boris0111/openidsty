@@ -58,6 +58,7 @@ test('events, indicators, history and watchlist are absent; milestones and citat
   await visit(page, '/next?focus=company-avc');
   await expect(page.getByRole('link', {name: '比較這家公司'})).toBeVisible();
   await expect(page.getByText('近期資訊')).toHaveCount(0);
+  await page.getByText('查看判斷與來源',{exact:true}).click();
   await page.getByText('查閱這份引用').first().click();
   await expect(page.getByText('合成摘錄。').first()).toBeVisible();
 });
