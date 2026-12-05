@@ -888,6 +888,79 @@ us:
     - power-bottleneck
 global:
   technical-documents:
+  - id: nvidia-gb300-reference
+    name: NVIDIA GB300 NVL72 硬體參考架構
+    url: https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-05'
+    segments:
+    - compute
+    - odm
+    - power
+    - thermal
+  - id: nvidia-rubin-reference
+    name: NVIDIA Vera Rubin NVL72 硬體參考架構
+    url: https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-05'
+    segments:
+    - compute
+    - memory
+    - odm
+  - id: amd-mi350-specifications
+    name: AMD MI350 系列技術與供應說明
+    url: https://www.amd.com/en/blogs/2025/amd-instinct-mi350-series-and-beyond-accelerating-the-future-of-ai-and-hpc.html
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-05'
+    segments:
+    - compute
+    - memory
+  - id: micron-hbm4-gtc-2026
+    name: Micron 2026 年 3 月 HBM4 出貨公告
+    url: https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-05'
+    segments:
+    - memory
+  - id: samsung-hbm4-shipment-2026
+    name: Samsung 2026 年 2 月 HBM4 出貨公告
+    url: https://news.samsung.com/global/samsung-ships-industry-first-commercial-hbm4-with-ultimate-performance-for-ai-computing
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-05'
+    segments:
+    - memory
+  - id: supermicro-srs-gb300
+    name: Supermicro SRS-GB300-NVL72 產品規格
+    url: https://www.supermicro.com/en/products/rack/srs-gb300-nvl72
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-05'
+    segments:
+    - odm
+    - thermal
+    - power
+  - id: dell-xe9712-rack
+    name: Dell XE9712 GB300 NVL72 安裝手冊
+    url: https://www.dell.com/support/manuals/en-us/poweredge-xe9712i/xe9712i_ism/rack-power-sequence?guid=guid-fca262ad-d755-445c-9efe-28a98dab5e10&lang=en-us
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-05'
+    segments:
+    - odm
+    - thermal
+    - power
   - id: twse-unimicron-company-3037
     name: "TWSE 欣興電子 3037 公司資訊"
     url: https://wwwc.twse.com.tw/pdf/en/3037_en.pdf

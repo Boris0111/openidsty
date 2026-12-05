@@ -1537,6 +1537,69 @@ offerings:
   claim-refs:
   - entity-id: company-3189-tw
     claim-id: kinsus-fcbga-abf-substrate-delivery
+- id: offering-nvda-ai-gpu-accelerator
+  company: company-nvda
+  product: product-ai-gpu-accelerator
+  role: role-merchant-accelerator
+  conditions:
+  - 比較採原廠兩代 NVL72 的參考托盤配置。
+  claim-refs:
+  - entity-id: company-nvda
+    claim-id: nvl72-memory
+- id: offering-amd-ai-gpu-accelerator
+  company: company-amd
+  product: product-ai-gpu-accelerator
+  role: role-merchant-accelerator
+  conditions:
+  - 峰值以 MI355X 單顆規格計，供應商名單適用 MI350 系列。
+  claim-refs:
+  - entity-id: company-amd
+    claim-id: mi350x-memory
+- id: offering-mu-hbm-stack
+  company: company-mu
+  product: product-hbm-stack
+  role: role-hbm-stack-supply
+  conditions:
+  - 以 2026-03-16 公告中的兩種產品階段為準。
+  claim-refs:
+  - entity-id: company-mu
+    claim-id: hbm4-shipment-stages
+- id: offering-000660-ks-hbm-stack
+  company: company-000660-ks
+  product: product-hbm-stack
+  role: role-hbm-stack-supply
+  conditions:
+  - 已披露的出貨是產品線口徑。
+  claim-refs:
+  - entity-id: company-000660-ks
+    claim-id: hbm4-volume-shipment
+- id: offering-005930-ks-hbm-stack
+  company: company-005930-ks
+  product: product-hbm-stack
+  role: role-hbm-stack-supply
+  conditions:
+  - 以公告所述商用出貨與 12 層產品規格為準。
+  claim-refs:
+  - entity-id: company-005930-ks
+    claim-id: hbm4-commercial-shipment
+- id: offering-smci-ai-rack-system
+  company: company-smci
+  product: product-ai-rack-system
+  role: role-rack-system-integration
+  conditions:
+  - 適用該型錄的 SRS-GB300-NVL72 配置。
+  claim-refs:
+  - entity-id: company-smci
+    claim-id: gb300-rack-integration
+- id: offering-dell-ai-rack-system
+  company: company-dell
+  product: product-ai-rack-system
+  role: role-rack-system-integration
+  conditions:
+  - 適用該安裝與服務手冊的 XE9712 配置。
+  claim-refs:
+  - entity-id: company-dell
+    claim-id: xe9712-gb300-integration
 relations:
 - id: relation-3189-tw-supplies-nvda-abf
   source: company-3189-tw
@@ -1877,3 +1940,31 @@ relations:
   claim-refs:
   - entity-id: company-amkr
     claim-id: named-competitors
+- id: relation-mu-amd-mi350-hbm3e
+  source: company-mu
+  target: company-amd
+  kind: named-supply
+  direction: directed
+  mechanism: AMD MI350 系列發布資料具名指出 HBM3E 來源。
+  product: product-hbm-stack
+  conditions:
+  - 限 2025 年發布的 MI350 系列。
+  confidence: well-supported
+  reviewed: '2026-12-05'
+  claim-refs:
+  - entity-id: company-amd
+    claim-id: mi350x-memory
+- id: relation-005930-ks-amd-mi350-hbm3e
+  source: company-005930-ks
+  target: company-amd
+  kind: named-supply
+  direction: directed
+  mechanism: AMD MI350 系列發布資料具名指出 HBM3E 來源。
+  product: product-hbm-stack
+  conditions:
+  - 限 2025 年發布的 MI350 系列。
+  confidence: well-supported
+  reviewed: '2026-12-05'
+  claim-refs:
+  - entity-id: company-amd
+    claim-id: mi350x-memory

@@ -8,7 +8,7 @@ import {ResearchIllustrations} from './ResearchIllustrations';
 
 function ProductCard({product,href}:{product:ChainProduct;href:(id:string)=>string}){
   return <Link className="rs-chain-product" href={href(product.id)}><strong>{product.name}</strong>
-    <span>{product.companies.length?'有產品證據：'+product.companies.map(company=>company.name).join('、'):'尚未核對公司的產品證據'}</span></Link>;
+    {product.companies.length>0&&<span>{product.companies.map(company=>company.name).join('、')}</span>}</Link>;
 }
 
 export function ChainSteps({steps,label}:{steps:{label:string;note?:string|null;here?:boolean}[];label:string}){
@@ -21,8 +21,7 @@ export function ResearchChainView({chain,href}:{chain:ResearchChain;href:(id:str
     <div className={chain.diagram?'rs-chain-top':'rs-chain-top rs-chain-text'}>
       {chain.diagram&&<div className="rs-chain-diagram"><ResearchIllustrations assets={chain.diagram.assets}/>
         <p className="rs-scope-note">功能示意。公司間的具名交易需另有來源，不能由流程相接推定。<Link href={href(chain.diagram.concept.id)}>讀懂{chain.diagram.concept.name}</Link></p></div>}
-      <div>{!chain.diagram&&<p className="rs-scope-note">這條供應鏈尚無圖解，先以文字步驟說明交付順序。</p>}
-        {chain.steps.length>0&&<ChainSteps steps={chain.steps} label="供應鏈步驟"/>}</div>
+      <div>{chain.steps.length>0&&<ChainSteps steps={chain.steps} label="供應鏈步驟"/>}</div>
     </div>
     <div className="rs-chain-products">{chain.steps.filter(step=>step.products.length).map(step=><div key={step.label} className="rs-chain-step">
       <h3>{step.label}</h3>{step.products.map(product=><ProductCard key={product.id} product={product} href={href}/>)}</div>)}</div>
@@ -46,7 +45,7 @@ export function ResearchCompanyChains({chains,href}:{chains:ChainMembership[];hr
   if(!chains.length)return null;
   return <section className="rs-company-chains" aria-label="所屬供應鏈與產品"><h2>所屬供應鏈與產品</h2><ul>{chains.map(chain=><li key={chain.id}>
     <Link href={href(chain.id)}>{chain.name}</Link>
-    <span>{chain.products.length?'有產品證據：'+chain.products.map(product=>product.name).join('、'):'依既有環節角色列入，尚未核對產品證據'}</span>
+    {chain.products.length>0&&<span>{chain.products.map(product=>product.name).join('、')}</span>}
   </li>)}</ul></section>;
 }
 
@@ -57,7 +56,7 @@ export function ResearchChainIndex({release,href}:{release:string;href:(id:strin
   if(!items)return <p role="status">正在讀取供應鏈…</p>;
   // One grid keeps chains of the same segment next to each other without one-card rows.
   const sorted=[...items].sort((a,b)=>(a.segments[0]?.name||'').localeCompare(b.segments[0]?.name||'','zh-Hant'));
-  return <div className="rs-chain-cards rs-chain-index">{sorted.map(chain=><ChainCard key={chain.id} chain={chain} href={href(chain.id)}/>)}</div>;
+  return <><p><Link href="/research-library">閱讀供應鏈專題</Link></p><div className="rs-chain-cards rs-chain-index">{sorted.map(chain=><ChainCard key={chain.id} chain={chain} href={href(chain.id)}/>)}</div></>;
 }
 
 export function ChainCard({chain,href}:{chain:ChainIndexItem;href:string}){

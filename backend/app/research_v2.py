@@ -28,8 +28,8 @@ def require_release(session, release_id):
 
 
 def reader_gaps(values):
-    """Readers see each gap's reason; the four-way status is maintenance data."""
-    return [gap['reason'] if isinstance(gap, dict) else gap for gap in values or []]
+    """Keep narrative limitations in reader payloads; structured gaps are owner work items."""
+    return [gap for gap in values or [] if isinstance(gap, str)]
 
 
 def envelope(release, data):
