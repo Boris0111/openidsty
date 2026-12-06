@@ -309,6 +309,9 @@ def official_page_links(html,base_url,hostname,path_pattern):
 
 def fetch_source(definition,http,tracked):
     adapter=definition['adapter']; url=definition['url']
+    if adapter=='research-brief':
+        from .research_brief_collect import fetch_briefs
+        return fetch_briefs(definition,http)
     if adapter in ('rss','tpca','moea','census','eia'):
         from .industry_connectors import fetch_industry
         return fetch_industry(definition,http,definition.get('_backfill_days',90))

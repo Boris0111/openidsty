@@ -42,26 +42,32 @@ test('the library, classification, and daily brief have distinct public entry po
 test('the independent brief reads only the selected month and links to the official source',async({page})=>{
   const release=manifest.release_id;
   const requests:string[]=[];
+  const highlight={id:'policy-sample',date:'2026-12-01',category:'macro',title:'貨幣政策樣本',summary:'政策利率區間維持。',
+    watch:'追蹤下一次公告。',publisher:'Federal Reserve',author:'FOMC',url:'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm'};
   const note={id:'sample',date:'2026-11-30',company_id:'company-tsmc',company:'台積電',title:'隔離簡報樣本',
               url:'https://mops.twse.com.tw/mops/web/t05st01',locator:'2330 2026-11-30 隔離簡報樣本'};
   await page.route('**/data/research/*.json',async route=>{
     const filename=new URL(route.request().url()).pathname.split('/').pop();
     if (filename==='latest.json') return route.fulfill({json:{release_id:release,start:'2026-11-30',through:'2026-12-01',
-      published_at:'2026-12-02T00:00:00Z',coverage:[{name:'SEC EDGAR',status:'gap'}],months:['2026-12','2026-11']}});
+      published_at:'2026-12-02T00:00:00Z',coverage:[{source:'sec-submissions',name:'SEC EDGAR',status:'gap'}],months:['2026-12','2026-11'],research_months:['2026-12'],highlights:[highlight]}});
     requests.push(filename!);
-    await route.fulfill({json:{release_id:release,items:filename==='2026-11.json'?[note]:[{...note,date:'2026-12-01'}]}});
+    await route.fulfill({json:{release_id:release,items:filename==='2026-11.json'?[note]:[highlight,{...note,date:'2026-12-01'}]}});
   });
   await page.setViewportSize({width:390,height:844});
   await page.goto('/research-library');
   await page.getByRole('navigation',{name:'主要導覽'}).getByRole('link',{name:'每日簡報'}).click();
   await expect(page.getByRole('heading',{name:'每日研究簡報',level:1})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'貨幣政策樣本'})).toBeVisible();
+  await expect(page.getByRole('link',{name:/閱讀原文/})).toHaveAttribute('href',highlight.url);
+  expect(requests).toEqual([]);
+  await page.getByRole('button',{name:'公司公告'}).click();
   await expect(page.getByLabel('公告日期')).toHaveValue('2026-12-01');
   expect(requests).toEqual(['2026-12.json']);
   await page.getByLabel('月份').selectOption('2026-11');
   await expect(page.getByLabel('公告日期')).toHaveValue('2026-11-30');
   await expect(page.getByRole('link',{name:'官方來源'})).toHaveAttribute('href',note.url);
   await expect(page.getByRole('link',{name:'台積電',exact:true})).toHaveAttribute('href',new RegExp('focus=company-tsmc.*'+release));
-  await expect(page.getByText('SEC EDGAR 的公告涵蓋有缺口。')).toBeVisible();
+  await expect(page.getByText('SEC EDGAR 的資料涵蓋有缺口。')).toBeVisible();
   await expect(page.locator('main')).not.toContainText('全鏈供應角色分類索引');
   await expectNoHorizontalOverflow(page,0);
 });

@@ -1,4 +1,4 @@
-"""Reader-safe daily projection of directly attributed official filings and disclosures."""
+"""Project independently verified research highlights and official company disclosures."""
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 import hashlib
@@ -10,13 +10,17 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
+import yaml
 
 from .research_db import get_research_session
 from .research_v2 import envelope, require_release
+from .config import DATA_DIR
+from .research_brief_policy import DISCLOSURES, MONITORED_RESEARCH, RESEARCH_SOURCES, highlight_matches, make_highlight
 
 router = APIRouter(prefix='/api/v2', tags=['research-briefs'])
 TAIPEI = ZoneInfo('Asia/Taipei')
-SOURCES = {'twse-announcements': 'TWSE', 'tpex-announcements': 'TPEx', 'sec-submissions': 'SEC EDGAR'}
+SOURCES = DISCLOSURES
+COVERAGE_SOURCES = {**SOURCES, **{source: RESEARCH_SOURCES[source][0] for source in MONITORED_RESEARCH}}
 SEC_FORMS = {'8-K', '8-K/A', '6-K', '6-K/A'}
 MAX_ITEMS = 10000
 
@@ -98,6 +102,36 @@ def project_rows(rows):
     return items, withheld
 
 
+def research_items(session, start, end):
+    rows = session.execute(text("""
+        SELECT source_id,url,raw->'research_brief' AS item
+        FROM public.events
+        WHERE lifecycle='published' AND published_at>=:earliest AND published_at<:latest
+          AND source_id=ANY(CAST(:sources AS text[])) AND raw->'research_brief' IS NOT NULL
+        ORDER BY published_at DESC,id DESC LIMIT 501
+    """), {'earliest': datetime.combine(start,time.min,TAIPEI)-timedelta(days=1),
+            'latest': datetime.combine(end,time.min,TAIPEI), 'sources':list(MONITORED_RESEARCH)}).mappings().all()
+    withheld = {source: 0 for source in MONITORED_RESEARCH}
+    items = {}
+    for row in rows[:500]:
+        item = row['item']
+        if (not isinstance(item,dict) or item.get('source')!=row['source_id'] or item.get('url')!=row['url']
+                or not highlight_matches(item)):
+            withheld[row['source_id']] += 1
+            continue
+        if start.isoformat() <= item['date'] < end.isoformat():
+            items.setdefault(item['id'],item)
+
+    editorial = DATA_DIR/'research-brief-editorial.yaml'
+    if editorial.is_file():
+        for row in yaml.safe_load(editorial.read_text(encoding='utf-8')):
+            row = dict(row)
+            item = make_highlight(row.pop('source'),row.pop('date'),row.pop('url'),row)
+            if start.isoformat() <= item['date'] < end.isoformat():
+                items[item['id']] = item
+    return list(items.values()), withheld, len(rows)>500
+
+
 @router.get('/research-briefs')
 def brief_rows(release_id: UUID | None = None, days: int = Query(7, ge=1, le=90),
                session=Depends(get_research_session)):
@@ -120,12 +154,15 @@ def brief_rows(release_id: UUID | None = None, days: int = Query(7, ge=1, le=90)
     """), {'release':release['release_id'], 'start':datetime.combine(start,time.min,TAIPEI),
             'end':datetime.combine(lookback,time.min,TAIPEI), 'limit':MAX_ITEMS+1}).mappings().all()
     items, withheld = project_rows(rows[:MAX_ITEMS])
+    highlights, brief_withheld, brief_truncated = research_items(session,start,lookback)
+    withheld.update(brief_withheld)
+    items = sorted([*items,*highlights],key=lambda item:(item['date'],item['id']),reverse=True)
     statistics = session.execute(text("""
         SELECT id,status,last_success FROM public.sources WHERE id=ANY(CAST(:sources AS text[]))
-    """), {'sources':list(SOURCES)}).mappings().all()
+    """), {'sources':list(COVERAGE_SOURCES)}).mappings().all()
     statuses = {row['id']:row for row in statistics}
     coverage = []
-    for source, name in SOURCES.items():
+    for source, name in COVERAGE_SOURCES.items():
         state = statuses.get(source)
         last = state['last_success'] if state else None
         status = state['status'] if state else None
@@ -133,5 +170,5 @@ def brief_rows(release_id: UUID | None = None, days: int = Query(7, ge=1, le=90)
         coverage.append({'source':source,'name':name,'status':'observed' if fresh and status=='success' else 'gap',
                          'last_success':last.isoformat() if last else None,'withheld':withheld[source]})
     data = {'start':start.isoformat(),'through':(lookback-timedelta(days=1)).isoformat(),
-            'coverage':coverage,'items':items,'truncated':len(rows)>MAX_ITEMS}
+            'coverage':coverage,'items':items,'truncated':len(rows)>MAX_ITEMS or brief_truncated}
     return envelope(release, {**data,'revision':fingerprint(data)})

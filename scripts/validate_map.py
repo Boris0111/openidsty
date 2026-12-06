@@ -560,7 +560,7 @@ def check_sources(segments: dict, themes: dict, errors: Errors) -> int:
                     errors.add(path, '{}.url 須為 HTTPS'.format(label))
                 ingestion = entry.get('ingestion')
                 if ingestion is not None:
-                    adapters = {'manual','tw','tsmc','delta','nvidia','microsoft','sec-submissions','sec-facts','rss','tpca','moea','census','eia','aaon-metrics','tsmc-metrics','technical-documents'}
+                    adapters = {'manual','tw','tsmc','delta','nvidia','microsoft','sec-submissions','sec-facts','rss','tpca','moea','census','eia','aaon-metrics','tsmc-metrics','technical-documents','research-brief'}
                     if not isinstance(ingestion, dict) or ingestion.get('adapter') not in adapters:
                         errors.add(path, '{}.ingestion adapter 不合法'.format(label))
                     else:

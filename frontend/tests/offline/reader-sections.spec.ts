@@ -14,8 +14,10 @@ test('the private library opens the daily brief without mixing in the classifica
     if(resource==='manifest')data={published_at:'2026-12-05',generation:1};
     else if(resource==='research'&&url.searchParams.get('edition')==='editorial')data={items:[article],next_cursor:null,has_more:false};
     else if(resource==='research-briefs'&&url.searchParams.get('release_id')===release)data={
-      start:'2026-12-02',through:'2026-12-04',coverage:[{name:'SEC EDGAR',status:'gap'}],truncated:false,
+      start:'2026-12-02',through:'2026-12-04',coverage:[{source:'sec-submissions',name:'SEC EDGAR',status:'gap'}],truncated:false,
       items:[
+        {id:'policy',category:'macro',date:'2026-12-03',title:'貨幣政策樣本',summary:'政策利率區間維持。',watch:'追蹤資料中心融資條件。',publisher:'Federal Reserve',author:'FOMC',url:'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm'},
+        {id:'report',category:'institutional',date:'2026-12-04',title:'機構研究樣本',summary:'報告摘要。',watch:'追蹤研究範圍。',publisher:'BIS',author:'BIS Bulletin',url:'https://www.bis.org/publications/bulletin-142-ai-firms-fx-borrowing'},
         {...company,id:'two',date:'2026-12-04',title:'較新公告',url:'https://mops.twse.com.tw/mops/web/t05st01',locator:'較新查詢條件'},
         {...company,id:'one',date:'2026-12-03',title:'較早公告',url:'https://mops.twse.com.tw/mops/web/t05st01',locator:'較早查詢條件'},
       ],
@@ -34,6 +36,11 @@ test('the private library opens the daily brief without mixing in the classifica
   await nav.getByRole('link',{name:'每日簡報'}).click();
   await expect(nav.getByRole('link',{name:'每日簡報'})).toHaveAttribute('aria-current','page');
   await expect(main.getByRole('heading',{name:'每日研究簡報',level:1})).toBeVisible();
+  await expect(main.getByRole('heading',{name:'貨幣政策樣本'})).toBeVisible();
+  await expect(main.locator('.brief-research h2')).toHaveText(['機構研究','總體與政策']);
+  await expect(main.getByText('追蹤資料中心融資條件。',{exact:false})).toBeVisible();
+  await expect(main.getByRole('heading',{name:'較新公告'})).toHaveCount(0);
+  await page.getByRole('button',{name:'公司公告'}).click();
   await expect(main.getByRole('heading',{name:'較新公告'})).toBeVisible();
   await page.getByLabel('公告日期').selectOption('2026-12-03');
   await expect(main.getByRole('heading',{name:'較早公告'})).toBeVisible();

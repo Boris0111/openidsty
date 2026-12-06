@@ -21,3 +21,12 @@
 .brief-list h2 { margin: .3rem 0; font-size: 1.08rem; line-height: 1.55; }
 .brief-list p { margin: .35rem 0 0; }
 .brief-company { font-size: .875rem; font-weight: 650; }
+.brief-views { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.brief-views button[aria-pressed="true"] { color: #fff; background: var(--brief-accent); border-color: var(--brief-accent); }
+.brief-research { margin-top: 1.2rem; }
+.brief-research section+section { margin-top: 1.6rem; }
+.brief-research h2 { color: var(--brief-accent); font-size: 1.12rem; margin: 0; }
+.brief-note { border-top: 1px solid var(--brief-rule); padding: .9rem 0; }
+.brief-note h3 { font-size: clamp(1.1rem, 3vw, 1.38rem); margin: .25rem 0; line-height: 1.5; }
+.brief-note p { line-height: 1.65; margin: .5rem 0; }
+.brief-note strong { color: var(--brief-muted); }

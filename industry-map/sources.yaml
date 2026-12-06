@@ -887,6 +887,55 @@ us:
     themes:
     - power-bottleneck
 global:
+  industry_media:
+  - id: fed-fomc-brief
+    provider: federal-reserve
+    name: Federal Reserve 貨幣政策聲明
+    url: https://www.federalreserve.gov/feeds/feeds.htm
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-12-06'
+    source_nature: official
+    notes: 只從 FOMC 決議核對目標利率區間。排除會議時程、折現率會議及監管公告。
+    ingestion:
+      adapter: research-brief
+      url: https://www.federalreserve.gov/feeds/press_monetary.xml
+  - id: nvidia-research-brief
+    provider: nvidia-technical-brief
+    name: NVIDIA Technical Blog
+    url: https://developer.nvidia.com/blog/
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-12-06'
+    segments: [compute, datacenter, thermal]
+    notes: 只依具名工程團隊原文發布已核對的事實與觀察。內容維持 NVIDIA 的廠商觀點歸屬。
+    ingestion:
+      adapter: research-brief
+      url: https://developer.nvidia.com/blog/feed/
+  - id: bis-research-brief
+    provider: bis-research
+    name: BIS 研究出版
+    url: https://www.bis.org/rss
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-12-06'
+    notes: 首批核對 AI 企業外幣融資的具體研究主張。
+    ingestion:
+      adapter: research-brief
+      url: https://www.bis.org/doclist/bis_fsi_publs.rss
+  - id: iea-research-brief
+    provider: iea
+    name: IEA 電力與 AI 報告
+    url: https://www.iea.org/reports/powering-artificial-intelligence/executive-summary
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-12-06'
+    segments: [power, datacenter]
+    notes: 公開執行摘要供人工核對。自動 HTTP 測試回應 403，保留有原文的編輯摘要。
   technical-documents:
   - id: nvidia-gb300-reference
     name: NVIDIA GB300 NVL72 硬體參考架構

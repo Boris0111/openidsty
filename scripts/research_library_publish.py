@@ -9,6 +9,7 @@ import re
 import shutil
 import tempfile
 import time
+import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -21,7 +22,11 @@ SITE = 'https://industryflow.pages.dev'
 PROJECT = 'industryflow'
 PREVIEW_BRANCH = 'research-preview'
 BRIEF_PAGE = '/research-briefs'
-SOURCES = {'twse-announcements', 'tpex-announcements', 'sec-submissions'}
+sys.path.insert(0, str(ROOT/'backend'))
+from app.research_brief_policy import DISCLOSURES, MONITORED_RESEARCH, highlight_matches, recent_highlights
+
+SOURCES = set(DISCLOSURES)
+COVERAGE_SOURCES = SOURCES | set(MONITORED_RESEARCH)
 ITEM_KEYS = {'id', 'date', 'company_id', 'company', 'kind', 'title', 'summary', 'source', 'url', 'locator', 'segments'}
 
 
@@ -57,8 +62,15 @@ def validate_feed(result, release):
     start, end = date.fromisoformat(data['start']), date.fromisoformat(data['through'])
     seen = set()
     for row in data['items']:
-        if set(row)!=ITEM_KEYS or not re.fullmatch(r'[a-f0-9]{24}', row['id']) or row['id'] in seen:
+        if not re.fullmatch(r'[a-f0-9]{24}', row['id']) or row['id'] in seen:
             raise ValueError('研究簡報含無效或重複的事件識別。')
+        seen.add(row['id'])
+        if 'category' in row:
+            if not highlight_matches(row) or not start<=date.fromisoformat(row['date'])<=end:
+                raise ValueError('研究摘要未通過來源與欄位驗證。')
+            continue
+        if set(row)!=ITEM_KEYS:
+            raise ValueError('公司公告欄位不合規。')
         source, url = row['source'], urlsplit(row['url'])
         official_url = (source=='sec-submissions' and url.netloc=='www.sec.gov' and url.path.startswith('/Archives/edgar/data/')) or (
             source in SOURCES-{'sec-submissions'} and url.netloc=='mops.twse.com.tw' and url.path=='/mops/web/t05st01')
@@ -68,9 +80,8 @@ def validate_feed(result, release):
                 all(isinstance(value,str) and 0<len(value)<600 for value in strings) and
                 all(re.fullmatch(r'segment-[a-z0-9-]+',segment) for segment in row['segments'])):
             raise ValueError('一筆簡報事件無法驗證來源或公司範圍。')
-        seen.add(row['id'])
     coverage = data['coverage']
-    if len(coverage) != len(SOURCES) or {row['source'] for row in coverage} != SOURCES or any(
+    if len(coverage) != len(COVERAGE_SOURCES) or {row['source'] for row in coverage} != COVERAGE_SOURCES or any(
         set(row) != {'source','name','status','last_success','withheld'} or row['status'] not in ('gap','observed')
         for row in coverage
     ):
@@ -80,8 +91,8 @@ def validate_feed(result, release):
     return data
 
 
-def feed(release, state):
-    query = urlencode({'release_id':release,'days':90 if state else 7})
+def feed(release):
+    query = urlencode({'release_id':release,'days':90})
     return validate_feed(read_json(lab.API+'/api/v2/research-briefs?'+query), release)
 
 
@@ -97,6 +108,9 @@ def write_feed(site, release, data, commit):
                  'status':'gap' if row['withheld'] else row['status']} for row in data['coverage']]
     manifest = {'release_id':release,'revision':data['revision'],'through':data['through'],
                 'start':data['start'],'coverage':coverage,'months':sorted(months,reverse=True),
+                'research_months':sorted({row['date'][:7] for row in data['items'] if 'category' in row},reverse=True),
+                'disclosure_months':sorted({row['date'][:7] for row in data['items'] if 'category' not in row},reverse=True),
+                'highlights':recent_highlights(data['items']),
                 'published_at':datetime.now(timezone.utc).isoformat(timespec='seconds'),'commit':commit}
     write_json(location / 'latest.json', manifest)
     return manifest
@@ -240,7 +254,7 @@ def main():
         if args.mode=='publish':
             recover(pages,state_file)
         state = json.loads(state_file.read_bytes()) if state_file.is_file() else {}
-        payload = feed(release, state)
+        payload = feed(release)
         if args.mode=='publish' and all(state.get(key)==value for key,value in [
                 ('through',payload['through']),('release_id',release),('commit',record['commit'])]):
             return
@@ -249,8 +263,6 @@ def main():
             site = Path(folder)/'site'
             shutil.copytree(base,site)
             marker = write_feed(site,release,payload,record['commit'])
-            from sys import path
-            path.insert(0,str(ROOT/'backend'))
             from app.public_snapshot import leak_findings
             secrets = [value for key,value in lab.env_pairs().items() if key in lab.SECRET_KEYS or key=='CLOUDFLARE_API_TOKEN']
             if leak_findings(site,secrets):
