@@ -22,7 +22,7 @@ listings:
   valid-to: null
 source-identifiers: []
 research-depth: deep
-reviewed: '2026-11-24'
+reviewed: '2026-12-05'
 financial-reporting:
   primary-source-family: tw-mops-summary
   confidence: well-supported
@@ -48,41 +48,43 @@ roles:
   baseline-path: semiconductor/foundry.md
 claims:
 - id: tsmc-cowos-l-family-production
-  statement: "台積電 CoWoS-S 為矽中介層、CoWoS-R 為 RDL、CoWoS-L 為 RDL 加 LSI。CoWoS-L 3.5× 自 2024 年量產。"
+  statement: 台積電 CoWoS-S 為矽中介層、CoWoS-R 為 RDL、CoWoS-L 為 RDL 加 LSI。CoWoS-L 3.5× 自 2024 年量產。
   confidence: well-supported
-  conditions: ["限指定技術家族與級距；未證實具名採用。"]
+  conditions:
+  - 限指定技術家族與級距；未證實具名採用。
   reviewed: '2026-11-24'
   evidence:
   - source-id: tsmc-3dfabric-cowos
     url: https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm
-    locator: "CoWoS–S/R/L"
-    read-scope: "查結構、整合位置和量產級距。"
+    locator: CoWoS–S/R/L
+    read-scope: 查結構、整合位置和量產級距。
     stance: supporting
-    applicable-period: "3DFabric 查核日"
+    applicable-period: 3DFabric 查核日
   - source-id: tsmc-2025-rd-packaging
     url: https://investor.tsmc.com/static/annualReports/2025/english/pdf/2025_tsmc_ar_e_ch5.pdf
-    locator: "CoWoS 研發段"
-    read-scope: "FY2025 年報確認 3.5× 自 2024 年量產。"
+    locator: CoWoS 研發段
+    read-scope: FY2025 年報確認 3.5× 自 2024 年量產。
     stance: supporting
-    applicable-period: "FY2025"
+    applicable-period: FY2025
 - id: tsmc-55x-qualification-boundary
-  statement: "FY2025 年報與 HPC 平台對 5.5× 的資格描述不同，分別指 2026 年完成資格及 2025 年完成 Q&R。"
+  statement: FY2025 年報與 HPC 平台對 5.5× 的資格描述不同，分別指 2026 年完成資格及 2025 年完成 Q&R。
   confidence: needs-verification
-  conditions: ["公開資料無法核對兩種認證是否同一閘門或交付，量產案另查。"]
+  conditions:
+  - 公開資料無法核對兩種認證是否同一閘門或交付，量產案另查。
   reviewed: '2026-11-24'
   evidence:
   - source-id: tsmc-2025-rd-packaging
     url: https://investor.tsmc.com/static/annualReports/2025/english/pdf/2025_tsmc_ar_e_ch5.pdf
-    locator: "CoWoS 研發段"
-    read-scope: "查 CoWoS-L 5.5× qualification 展望。"
+    locator: CoWoS 研發段
+    read-scope: 查 CoWoS-L 5.5× qualification 展望。
     stance: supporting
-    applicable-period: "FY2025"
+    applicable-period: FY2025
   - source-id: tsmc-3dfabric-hpc-qualification
     url: https://www.tsmc.com/english/dedicatedFoundry/technology/platform_HPC_tech_WLSI
-    locator: "CoWoS Q&R"
-    read-scope: "查 5.5× Q&R 與量產規劃。"
+    locator: CoWoS Q&R
+    read-scope: 查 5.5× Q&R 與量產規劃。
     stance: counter
-    applicable-period: "平台頁查核日"
+    applicable-period: 平台頁查核日
 - id: revenue-and-nodes
   statement: 年報揭露 114 年合併營收新台幣 3 兆 8,090.5 億元，較前一年成長 31.6%，稅後淨利 1 兆 7,178.8 億元，毛利率 59.9%；晶圓出貨約 1,500 萬片十二吋約當量，7 奈米及以下先進製程占晶圓銷售金額 74%（113 年 69%）。
   confidence: well-supported
@@ -161,12 +163,31 @@ claims:
     read-scope: 已讀產能布局段落
     stance: supporting
     applicable-period: 114 年度年報
+- id: hbm4-base-die-collaboration
+  statement: SK hynix 公告與台積電合作開發 HBM4 邏輯 base die，並優化 HBM 與 CoWoS 的整合。
+  confidence: well-supported
+  conditions:
+  - 公告支持開發合作、base die 與封裝整合。
+  reviewed: '2026-12-05'
+  evidence:
+  - source-id: skhynix-hbm-technical
+    url: https://news.skhynix.com/en/sk-hynix-partners-with-tsmc-to-strengthen-hbm-technological-leadership/
+    locator: 合作公告正文 HBM4 base die、CoWoS
+    read-scope: 已讀所列公開段落。
+    stance: supporting
+    applicable-period: 2024 年合作公告所述開發
 gaps:
 - status: not-public
   reason: 年報未揭露先進封裝（CoWoS、SoIC）營收、產能數字與客戶名稱。
 - status: not-researched
   reason: 年報財務報表另冊與 SEC 20-F 尚未讀取；本頁只用股東會年報本冊。
 ---
+
+## AI 機櫃研究
+
+SK hynix 公告與台積電合作開發 HBM4 邏輯 base die，並優化 HBM 與 CoWoS 的整合。
+
+這項合作位於記憶體與 GPU 整合的步驟。追蹤平台指定的封裝配置及合格產出的變化。 可由[產品頁](/next?focus=product-2p5d-interposer-package)或[專題讀表](/next?focus=research-hbm4-platform-adoption)繼續比較。
 
 ## 供應角色
 

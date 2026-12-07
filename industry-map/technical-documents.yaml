@@ -237,3 +237,77 @@ documents:
     content-hash: ac97d14cac1935bb7bebed6ed3d4fb201ff8bbdbc3d5212b84bb31b466736bbb
     parser-version: technical-text-v1
     raw-hash: cd57ebb1cfb8e0a9e9c7b63862b5b261855e9b77844f4cf85bd36ea3808911db
+- id: gb300-nvl72-architecture
+  source-id: nvidia-gb300-reference
+  title: NVIDIA GB300 NVL72 硬體參考架構
+  publisher: NVIDIA
+  doc-kind: vendor-explanation
+  segments:
+  - compute
+  - odm
+  - power
+  - thermal
+  themes:
+  - hbm4
+  versions:
+  - id: review-20261205
+    label: null
+    url: https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components
+    published: null
+    published-precision: unknown
+    reviewed: '2026-12-05'
+    read-scope: 已讀所列公開章節。
+    access-limitations: 適用所列平台或公告日期。
+    scope: GB300 NVL72 參考架構的機櫃、供電與運算托盤配置。
+    locators:
+    - id: compute-tray
+      section: NVIDIA GB300 NVL Compute Tray
+      excerpt: 4 Blackwell Ultra GPUs and 2 Grace CPUs
+- id: rubin-nvl72-architecture
+  source-id: nvidia-rubin-reference
+  title: NVIDIA Vera Rubin NVL72 硬體參考架構
+  publisher: NVIDIA
+  doc-kind: vendor-explanation
+  segments:
+  - compute
+  - memory
+  - odm
+  themes:
+  - hbm4
+  versions:
+  - id: review-20261205
+    label: null
+    url: https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware
+    published: null
+    published-precision: unknown
+    reviewed: '2026-12-05'
+    read-scope: 已讀所列公開章節。
+    access-limitations: 適用所列平台或公告日期。
+    scope: Vera Rubin NVL72 參考架構、HBM4 及運算托盤配置。
+    locators:
+    - id: compute-tray
+      section: NVIDIA Vera Rubin Compute Tray／Table 2
+      excerpt: 288 GB of HBM4 memory
+- id: micron-hbm4-gtc-disclosure
+  source-id: micron-hbm4-gtc-2026
+  title: Micron 2026 年 3 月 HBM4 出貨公告
+  publisher: Micron Technology
+  doc-kind: vendor-explanation
+  segments:
+  - memory
+  themes:
+  - hbm4
+  versions:
+  - id: review-20261205
+    label: null
+    url: https://investors.micron.com/news/press-release/2026/Micron-in-High-Volume-Production-of-HBM4-Designed-for-NVIDIA-Vera-Rubin-PCIe-Gen6-SSD-and-SOCAMM2-03-16-2026/default.aspx
+    published: '2026-03-16'
+    published-precision: day
+    reviewed: '2026-12-05'
+    read-scope: 已讀所列公開章節。
+    access-limitations: 適用所列平台或公告日期。
+    scope: 2026 年 3 月 HBM4 大量出貨與送樣產品。
+    locators:
+    - id: shipment
+      section: News highlights 與正文首兩段
+      excerpt: begun volume shipment of its HBM4 36GB 12H

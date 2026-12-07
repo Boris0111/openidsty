@@ -6,33 +6,68 @@ name-zh: HBM 高頻寬記憶體
 aliases:
 - HBM
 - HBM4
-summary: 堆疊在加速器旁、提供高頻寬的 DRAM。
-reviewed: '2026-10-18'
+summary: HBM 把近端高頻寬記憶體放在 GPU 旁。比較時分清世代、單堆疊容量、平台驗證與出貨。
+reviewed: '2026-12-05'
 definition: 多層 DRAM die 堆疊並連接邏輯 base die 的記憶體。
 purpose: 提供加速器所需的記憶體頻寬與容量。
 boundary: DRAM stack、base die 製程與 CoWoS 類封裝是不同分工；同環節公司不一定都是 HBM4 供應商。
 adoption-conditions:
-- 與指定加速器、封裝完成共同認證
-- 容量、頻寬、功耗與熱限制在同一世代核對
+- 同一供應商的不同料號可同時處於量產及驗證。GPU 合計容量與單堆疊容量必須分開閱讀。
 bottlenecks:
 - 堆疊與鍵合良率
 - 封裝配合與測試
 substitution-limits:
 - HBM 與伺服器 DRAM、NAND 不能直接互替
-claims: []
-gaps:
-- status: not-researched
-  reason: 尚未逐家核對代表公司在此產品的具體型號、客戶與收入；列名來自既有環節角色。
+claims:
+- id: hbm4-shipment-stages
+  statement: Micron 公告首季已大量出貨為 Vera Rubin 設計的 36 GB、12 層 HBM4。同次公告另披露 48 GB、16 層 HBM4 已送樣。
+  confidence: well-supported
+  conditions:
+  - 以 2026-03-16 公告中的兩種產品階段為準。
+  reviewed: '2026-12-05'
+  evidence:
+  - document-id: micron-hbm4-gtc-disclosure
+    version-id: review-20261205
+    locator: shipment
+    stance: supporting
+    applicable-period: 2026-03-16 公告
+- id: hbm4-volume-shipment
+  statement: SK hynix 在 2026 年第二季業績公告表示 HBM4 當季開始大量出貨。
+  confidence: well-supported
+  conditions:
+  - 已披露的出貨是產品線口徑。
+  reviewed: '2026-12-05'
+  evidence:
+  - source-id: sk-hynix-earnings-research
+    url: https://news.skhynix.com/en/q2-2026-business-results/
+    locator: 正文 HBM4 出貨段
+    read-scope: 已讀所列公開段落。
+    stance: supporting
+    applicable-period: 2026 年第二季實績
+- id: hbm4-commercial-shipment
+  statement: Samsung Electronics 在 2026 年 2 月公告開始量產 HBM4 並向客戶出貨，12 層配置標示 24–36 GB。
+  confidence: well-supported
+  conditions:
+  - 以公告所述商用出貨與 12 層產品規格為準。
+  reviewed: '2026-12-05'
+  evidence:
+  - source-id: samsung-hbm4-shipment-2026
+    url: https://news.samsung.com/global/samsung-ships-industry-first-commercial-hbm4-with-ultimate-performance-for-ai-computing
+    locator: 開頭與 Setting the Bar for Maximum Performance and Efficiency
+    read-scope: 已讀所列公開段落。
+    stance: supporting
+    applicable-period: 2026-02-12 公告
+gaps: []
 ---
 
 ## 定義與用途
 
-多層 DRAM die 堆疊並連接邏輯 base die 的記憶體。提供加速器所需的記憶體頻寬與容量。
+HBM 把近端高頻寬記憶體放在 GPU 旁。比較時分清世代、單堆疊容量、平台驗證與出貨。
 
 ## 採用條件與限制
 
-DRAM stack、base die 製程與 CoWoS 類封裝是不同分工；同環節公司不一定都是 HBM4 供應商。採用與替代判斷是研究分類推論，須以指定平台、料號與驗收資料核對。
+同一供應商的不同料號可同時處於量產及驗證。GPU 合計容量與單堆疊容量必須分開閱讀。
 
 ## 供應角色與公司
 
-屬於[HBM 堆疊供應](/next?focus=role-hbm-stack-supply)。依既有環節角色列入的代表公司：[SK 海力士](/next?focus=company-000660-ks)、[三星電子](/next?focus=company-005930-ks)、[美光](/next?focus=company-mu)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+[美光](/next?focus=company-mu)、[SK 海力士](/next?focus=company-000660-ks)、[三星電子](/next?focus=company-005930-ks)。可讀[平台換代專題](/next?focus=research-hbm4-platform-adoption)比較對應型號與出貨階段。
