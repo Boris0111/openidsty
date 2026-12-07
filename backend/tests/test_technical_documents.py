@@ -29,7 +29,8 @@ def pdf_fixture(text,title='test'):
 
 def test_read_only_document_api_bounds_and_pinned_baseline(client,db):
     result=client.get('/api/technical-documents?limit=2&offset=1').json()
-    assert result['total']==8 and len(result['items'])==2 and result['offset']==1
+    manifest = yaml.safe_load((MAP_DIR / 'technical-documents.yaml').read_text(encoding='utf-8'))
+    assert result['total'] == len(manifest['documents']) and len(result['items']) == 2 and result['offset'] == 1
     filtered=client.get('/api/technical-documents?theme=cpo-silicon-photonics').json()
     assert any(d['id']=='oif-cmis' for d in filtered['items'])
     assert client.get('/api/technical-documents?segment=missing').json()['total']==0

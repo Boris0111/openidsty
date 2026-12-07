@@ -2,11 +2,13 @@
 import os
 from datetime import datetime,timezone
 import pytest
+import yaml
 from sqlalchemy import create_engine,select,delete,text
 from sqlalchemy.orm import Session
 from app.models import Event,EventSegment,EventTheme,TechnicalDocument,ThemeAssessmentVersion
 from app.research_api import coverage
 from app.import_map import import_map
+from app.config import MAP_DIR
 
 @pytest.fixture
 def pg_engine():
@@ -18,9 +20,11 @@ def pg_engine():
     engine.dispose()
 
 def test_empty_migrated_pg_reimport_preserves_document_and_assessment_baselines(pg_engine):
+    manifest = yaml.safe_load((MAP_DIR / 'technical-documents.yaml').read_text(encoding='utf-8'))
+    expected_doc_ids = {document['id'] for document in manifest['documents']}
     with Session(pg_engine) as session:
         before=session.scalars(select(ThemeAssessmentVersion.id)).all();docs=session.scalars(select(TechnicalDocument.id)).all()
-        assert len(before)==7 and len(docs)==8
+        assert len(before) == 7 and set(docs) == expected_doc_ids
         import_map(session);import_map(session)
         assert session.scalars(select(ThemeAssessmentVersion.id)).all()==before
         assert session.scalars(select(TechnicalDocument.id)).all()==docs

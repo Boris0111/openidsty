@@ -74,6 +74,8 @@ test('事件最多 30 秒，304 保留內容；新資料會重新顯示',async({
 test('固定引用按需載入，更新失敗保留成功內容並可重試',async({page})=>{
   const {state,requests}=await fixture(page);await page.setViewportSize({width:390,height:844});await page.goto('/next?focus=company-cache&release_id='+first);
   await expect(page.locator('.rf-event-list')).toContainText('合成動態事件 100');expect(requests.some(row=>row.path.startsWith('documents/'))).toBe(false);
+  await page.getByText('查看判斷與來源',{exact:true}).click();
+  expect(requests.some(row=>row.path.startsWith('documents/'))).toBe(false);
   await page.locator('.rs-citation summary').click();await expect(page.locator('.rs-citation-reading')).toContainText('第一版固定引用');
   expect(requests.filter(row=>row.path.startsWith('documents/'))).toHaveLength(1);
   state.offline=true;await page.getByRole('button',{name:'檢查更新',exact:true}).click();await expect(page.getByText('目前無法更新，先保留上次成功讀取的內容。',{exact:false}).first()).toBeVisible();

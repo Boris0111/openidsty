@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import tarfile
 import pytest
+import yaml
 from app.config import ROOT
 from app.research_compile import compile_archive, digest, normalize
 
@@ -38,6 +39,8 @@ def test_same_git_commit_rebuild_retains_content_dates_and_evidence():
             Path(member.name).stem for member in source
             if member.isfile() and member.name.startswith('industry-map/companies/') and member.name.endswith('.md')
         }
+        document_manifest = source.extractfile('industry-map/technical-documents.yaml')
+        expected_document_ids = {document['id'] for document in yaml.safe_load(document_manifest)['documents']}
     assert {s['entity_id'] for s in first['snapshots'] if s['kind'] == 'company'} == company_ids
     counts = {kind: sum(s['kind'] == kind for s in first['snapshots']) for kind in ('segment', 'theme')}
     assert counts == {'segment': 17, 'theme': 7}
@@ -45,7 +48,7 @@ def test_same_git_commit_rebuild_retains_content_dates_and_evidence():
     assert all(t['reviewed'] == '2026-10-07' for t in themes)
     assert all(t['data']['assessment']['evidence'] for t in themes)
     assert all('https://' in t['markdown'] for t in themes)
-    assert len(first['documents']) == 8
+    assert {document['id'] for document in first['documents']} == expected_document_ids
     assert sum(c['review_status'] == 'candidate' for c in first['legacy_relations']) == 1
     assert len(first['indicator_definitions']['indicators']) == 9
 
