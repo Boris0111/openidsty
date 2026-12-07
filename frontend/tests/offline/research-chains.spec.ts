@@ -37,10 +37,10 @@ test('供應鏈索引與無圖解的鏈頁依步驟呈現產品與證據',async(
   await expect(page.locator('.rs-chain-card')).toHaveCount(2);await expect(page.locator('.rs-chain-card').filter({hasText:'合成供應鏈'}).first()).toContainText('取熱 → 排熱');
   await page.locator('.rs-chain-card').filter({hasText:'熱怎麼送出去？'}).click();
   await expect(page).toHaveURL(/focus=application-sample/);await expect(page.locator('h1')).toHaveText('熱怎麼送出去？');
-  await expect(page.getByText('這條供應鏈尚無圖解，先以文字步驟說明交付順序。')).toBeVisible();
   await expect(page.getByRole('list',{name:'供應鏈步驟'}).getByRole('listitem')).toHaveText([/取熱晶片端/,/排熱/]);
-  await expect(page.locator('.rs-chain-product').filter({hasText:'合成產品'}).first()).toContainText('有產品證據：合成公司');
-  await expect(page.locator('.rs-chain-other')).toContainText('尚未核對公司的產品證據');
+  await expect(page.locator('.rs-chain-product').filter({hasText:'合成產品'}).first()).toContainText('合成公司');
+  await expect(page.locator('.rs-chain-other .rs-chain-product')).toBeVisible();
+  await expect(page.locator('.rs-chain-other')).not.toContainText('尚未核對公司的產品證據');
   await expect(page.getByRole('navigation',{name:'研究位置'}).getByRole('link')).toHaveText(['產業地圖','散熱']);
 });
 
@@ -54,8 +54,8 @@ test('產品頁位置列標出所在步驟並回到供應鏈；公司頁獨立�
   await page.goto('/next?focus=company-sample&release_id='+release);
   const chains=page.getByRole('region',{name:'所屬供應鏈與產品'});
   await expect(chains.getByRole('listitem')).toHaveCount(2);
-  await expect(chains.getByRole('listitem').first()).toContainText('有產品證據：合成產品');
-  await expect(chains.getByRole('listitem').nth(1)).toContainText('依既有環節角色列入，尚未核對產品證據');
+  await expect(chains.getByRole('listitem').first()).toContainText('合成產品');
+  await expect(chains.getByRole('listitem').nth(1)).toHaveText('第二條合成供應鏈');
   await expect(page.locator('.rs-chain')).toHaveCount(0);await expect(page.getByRole('complementary',{name:'所在供應鏈'})).toHaveCount(0);
 });
 

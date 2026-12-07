@@ -49,17 +49,18 @@ test('產品完整說明與術語比較可閱讀，圖解適應手機並能返�
 test('引用按需讀固定版本、章節與頁碼，失效保留研究而不查 latest',async({page})=>{
   const requests=await fixtures(page);await page.goto('/next?focus=product-sample&release_id='+release);
   await expect(page.locator('.rs-citation')).toContainText('chapter-one');expect(requests.some(path=>path.includes('/documents/'))).toBe(false);
+  await page.getByText('查看判斷與來源',{exact:true}).click();
   await page.getByText('查閱這份引用',{exact:true}).click();await expect(page.locator('.rs-citation-reading')).toContainText('頁碼：4');await expect(page.locator('.rs-citation-reading')).toContainText('只讀第一章');
   await expect(page.locator('.rs-citation-reading')).toContainText('文件性質：草案');
   await expect(page.locator('.rs-citation-reading')).toContainText('合成合法摘錄');await expect(page.locator('.rs-citation-reading')).not.toContainText('另一章');
   expect(requests.filter(path=>path.includes('/documents/'))).toEqual(['/api/v2/documents/document-sample/revisions/fixed-old-version?release_id='+release]);
   await expect(page.locator('body')).not.toContainText('不得顯示的維護資料');
-  await page.unroute('**/api/v2/**');const failures=await fixtures(page,true);await page.reload();await page.getByText('查閱這份引用',{exact:true}).click();
+  await page.unroute('**/api/v2/**');const failures=await fixtures(page,true);await page.reload();await page.getByText('查看判斷與來源',{exact:true}).click();await page.getByText('查閱這份引用',{exact:true}).click();
   await expect(page.locator('.rs-citation')).toContainText('原判斷與引用位置保留');await expect(page.locator('.rs-prose')).toContainText('材質與壓降需一起驗證');
   expect(failures.filter(path=>path.includes('/documents/')).every(path=>path.includes('/fixed-old-version?')&&!path.includes('latest'))).toBe(true);
 });
 
 test('圖解失效仍有原創說明、技術條件與來源',async({page})=>{
   await fixtures(page);await page.route('**/api/v2/assets/**',route=>route.abort());await page.goto('/next?focus=concept-sample');
-  await expect(page.getByText('圖解目前無法讀取，可先閱讀下方說明與來源。')).toBeVisible();await expect(page.locator('.rs-prose')).toContainText('原創圖解的說明');await expect(page.locator('.rs-citation a')).toBeVisible();
+  await expect(page.getByText('圖解目前無法讀取，可先閱讀下方說明與來源。')).toBeVisible();await expect(page.locator('.rs-prose')).toContainText('原創圖解的說明');await page.getByText('查看判斷與來源',{exact:true}).click();await expect(page.locator('.rs-citation a')).toBeVisible();
 });

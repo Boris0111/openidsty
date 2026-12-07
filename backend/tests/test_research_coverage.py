@@ -15,8 +15,8 @@ from app import research_coverage
 from test_research_auth import owner, login  # noqa: F401 - pytest fixture
 
 
-def test_reader_gaps_keep_reason_and_hide_status():
-    assert reader_gaps(['研究限制', {'status': 'not-public', 'reason': '公司未揭露產品別營收'}]) == ['研究限制', '公司未揭露產品別營收']
+def test_reader_gaps_keep_narrative_limits_and_hide_maintenance_items():
+    assert reader_gaps(['研究限制', {'status': 'not-public', 'reason': '公司未揭露產品別營收'}]) == ['研究限制']
     assert reader_gaps(None) == []
 
 

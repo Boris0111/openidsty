@@ -37,13 +37,13 @@ test('公司頁只列近期資訊，舊財務分享連結仍可開啟且不顯�
   expect(requests.some(path=>path.includes('/financials'))).toBe(false);
 });
 
-test('比較可選 2–4 家，只並列業務、角色、產品與風險，缺口明示',async({page})=>{
+test('比較可選 2–4 家，只並列業務、角色、產品與風險，未查核欄位省略',async({page})=>{
   const requests=await fixtures(page);await page.goto('/next?view=compare&release_id='+release);
   await page.getByLabel('搜尋加入比較的公司').fill('合成');await page.getByRole('button',{name:'加入合成甲公司',exact:true}).click();
   await expect(page.getByText('請選擇 2–4 家不同公司。')).toBeVisible();
   await page.getByLabel('搜尋加入比較的公司').fill('合成');await page.getByRole('button',{name:'加入合成乙公司',exact:true}).first().click();
   await expect(page.locator('.rf-company-comparison')).toContainText('合成供應風險');
-  await expect(page.locator('.rf-company-comparison')).toContainText('尚未完成風險深研。');
+  await expect(page.locator('.rf-company-comparison')).not.toContainText('尚未完成風險深研。');
   await expect(page.locator('.rf-company-comparison a').filter({hasText:'合成產品'}).first()).toHaveAttribute('href',/release_id=/);
   await expect(page.getByLabel('比較財務口徑')).toHaveCount(0);await expect(page.getByRole('region',{name:'財務比較結果'})).toHaveCount(0);
   expect(requests.filter(path=>path.startsWith('compare?')).every(path=>!path.includes('basis='))).toBe(true);

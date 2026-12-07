@@ -4,16 +4,18 @@ import Link from 'next/link';
 import {usePathname,useSearchParams} from 'next/navigation';
 import {useResearch,ResearchPage} from '@/lib/research-api';
 import {PUBLIC_SNAPSHOT,snapshotDate} from '@/lib/public-snapshot';
+import {articleHref,isEditorialResearch} from '@/lib/research-navigation';
 
 const kindNames:Record<string,string>={segment:'環節',theme:'題材',application:'供應鏈',role:'供應角色',product:'產品',company:'公司',concept:'術語',research:'研究'};
 // One reading shell for the industry map, themes, events and /next research.
-export const readerSections=[['map','/','產業地圖'],['chains','/next?view=chains','供應鏈'],['companies','/next?view=companies','公司'],
+export const readerSections=[['map','/','產業地圖'],['research','/research-library','研究圖書館'],['chains','/next?view=chains','供應鏈'],['companies','/next?view=companies','公司'],
   ['themes','/themes','題材'],['compare','/next?view=compare','公司比較'],['events','/events','事件'],['watchlist','/next?view=watchlist','收藏']] as const;
 // The public snapshot carries research structure only: no event feed and no watchlist update checks.
 const visibleSections=PUBLIC_SNAPSHOT?readerSections.filter(([key])=>key!=='events'&&key!=='watchlist'):readerSections;
 
 export function readerSection(pathname:string,params:URLSearchParams){
   if(pathname==='/')return 'map';
+  if(pathname.startsWith('/research-library'))return 'research';
   if(pathname.startsWith('/themes'))return 'themes';
   if(pathname.startsWith('/events'))return 'events';
   if(!pathname.startsWith('/next'))return null;
@@ -28,6 +30,7 @@ export function readerSection(pathname:string,params:URLSearchParams){
 
 /** Themes keep their judgment, indicator and version reading on the theme page; everything else opens in /next. */
 export function searchHref(id:string,release:string|null){
+  if(isEditorialResearch(id))return articleHref(id,release);
   if(id.startsWith('theme-'))return '/themes/'+encodeURIComponent(id.slice(6));
   return '/next?'+new URLSearchParams({focus:id,...(release?{release_id:release}:{})});
 }

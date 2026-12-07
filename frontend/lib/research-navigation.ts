@@ -1,3 +1,13 @@
+export const CHAIN_CLASSIFICATION_ID='research-full-chain-classification';
+
+export function isEditorialResearch(id:string){
+  return id.startsWith('research-')&&id!==CHAIN_CLASSIFICATION_ID;
+}
+
+export function articleHref(id:string,release?:string|null){
+  return '/research-library?'+new URLSearchParams({article:id,...(release?{release_id:release}:{})});
+}
+
 // Only the existing map's bounded selection is allowed as a return location.
 export function mapReturn(value:string|null):string|undefined{
   if(!value||!value.startsWith('/?')||value.length>600)return;

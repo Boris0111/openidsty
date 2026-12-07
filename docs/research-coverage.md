@@ -20,7 +20,7 @@ Schema 規範見 [industry-map/README.md](../industry-map/README.md) 的 gaps �
 - `not-researched` 未研究、`not-public` 未公開、`not-obtained` 未取得、`not-applicable` 不適用。
 - 文字缺口列為「未分類」。93 家 basic 公司的模板句「尚未完成公司產品、客戶、競爭與風險的獨立深研」仍是文字；`research-depth: basic` 的公司另自動計一筆未研究，所以這 93 家同時有「未研究 1」與「未分類 1」。task 8.x 深研時逐家改寫成結構化缺口。
 - 不屬於四類的研究限制（例如「額定能力不等於場址驗收」）維持文字，不代表待辦。
-- 讀者 API（`/api/v2/{collection}/{id}` 與公司比較）只輸出 reason 文字，契約仍是 `string[]`；status 與計數不進一般閱讀。
+- 讀者 API（`/api/v2/{collection}/{id}` 與公司比較）只輸出文字形式的研究限制，契約仍是 `string[]`。結構化缺口及理由由管理端維護。
 
 本輪把 6 筆非模板缺口改為結構化：兩個角色頁 → 不適用；AI 機櫃散熱應用、雙鴻、Vertiv、冷板 → 未研究。CDU 額定能力與液冷迴路場址條件屬研究限制，維持文字。這些是 authoring 檔案的變更，要經研究發布流程才會進入預覽環境的正式 release；目前 application release 仍是原版。
 
