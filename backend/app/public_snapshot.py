@@ -36,13 +36,12 @@ ROUTES = [
     (r'/api/v2/(' + '|'.join(COLLECTIONS) + ')/(' + ID + ')', ('release_id',), 'v2/{0}/{1}.json'),
     (r'/api/v2/resolve', None, 'resolve'),
     (r'/api/v2/search', None, 'search'),
-    (r'/api/v2/compare', None, 'compare'),
     (r'/api/v2/(' + '|'.join(COLLECTIONS) + ')', None, 'directory'),
 ]
 
 # Fields that carry events, monitoring or source runtime state; their presence anywhere in a snapshot is a leak.
 FORBIDDEN_KEYS = {'events', 'undated_candidates', 'candidate_count', 'unknown_date_count', 'runtime',
-                  'history', 'last_attempt', 'last_success', 'current_version_id', 'list_url'}
+                  'history', 'last_attempt', 'last_success', 'current_version_id', 'list_url', 'research_depth'}
 # In an assessment `candidates` are event candidates; an ambiguous resolve lists company candidates, which is public.
 ASSESSMENT_FORBIDDEN_KEYS = {'candidates'}
 ASSET_URL = re.compile(r'/api/v2/assets/([0-9a-f]{64})\?release_id=([0-9a-f-]{36})')
@@ -129,6 +128,9 @@ def leak_findings(root, secrets=()):
     secrets = [value for value in secrets if len(value) >= 8]
     def walk(value, where, forbidden):
         if isinstance(value, dict):
+            if all(isinstance(value.get(end), str) and value[end].startswith('company-')
+                   for end in ('source', 'target')):
+                findings.append(f'{where}: company-to-company edge')
             for key, item in value.items():
                 if key in forbidden:
                     findings.append(f'{where}: forbidden field {key}')
@@ -141,6 +143,8 @@ def leak_findings(root, secrets=()):
             continue
         text = path.read_text(encoding='utf-8', errors='replace')
         where = path.relative_to(root).as_posix()
+        if 'v2/compare/' in where or where == 'compare.html' or where.startswith('compare/'):
+            findings.append(f'{where}: company comparison output')
         if path.suffix == '.json':
             walk(json.loads(text), where, FORBIDDEN_KEYS | (ASSESSMENT_FORBIDDEN_KEYS if path.name == 'assessment.json' else set()))
             if '"/api/' in text:
@@ -204,7 +208,6 @@ def collect(client, session, release_id=None):
     """Every public reader response for the published release, keyed by snapshot path, plus its asset bytes."""
     from fastapi.encoders import jsonable_encoder
     from sqlalchemy import text
-    from .research_compare import company_columns
     from .research_v2 import require_release
 
     def get(path, params=None, allow=(200,)):
@@ -224,6 +227,8 @@ def collect(client, session, release_id=None):
 
     manifest = get('/api/v2/manifest').json()
     release, schema = manifest['release_id'], manifest['schema_version']
+    if manifest['data'].get('reader_profile') != 'concept-v1':
+        raise SnapshotError('公開快照需要已發布的概念版研究。')
     if release_id and release_id.lower() != release.lower():
         raise SnapshotError(f'目前發布的研究版本是 {release}，不是 {release_id}；請匯出目前發布的版本。')
     scoped = {'release_id': release}
@@ -273,10 +278,6 @@ def collect(client, session, release_id=None):
     head = require_release(session, None)
     if str(head['release_id']) != release:
         raise SnapshotError('研究版本在匯出途中改變，請重新匯出。')
-    columns = {}
-    for row in directories['companies']:
-        columns[row['id']] = jsonable_encoder(company_columns(session, head, [row['id']])[0])
-        files[f'v2/compare/{row["id"]}.json'] = {'release_id': release, 'schema_version': schema, 'data': columns[row['id']]}
     entities = session.execute(text('''SELECT entity_id,kind,name,summary,reviewed,data->'roles' AS roles
         FROM research.entity_snapshots WHERE release_id=:r ORDER BY entity_id'''), {'r': release}).mappings().all()
     # Aliases keep the database's collation order, which the search ranks and matched_aliases rely on.
@@ -312,7 +313,7 @@ def collect(client, session, release_id=None):
                   technical_documents=sum(path.startswith('legacy/technical-documents/') for path in files),
                   legacy_segments=len(segments), legacy_themes=len(themes), resolve_keys=len(resolved))
     files['manifest.json'] = {'release_id': release, 'schema_version': schema, 'published_at': manifest['data']['published_at'],
-                              'generation': manifest['data']['generation'], 'counts': counts}
+                              'generation': manifest['data']['generation'], 'reader_profile': manifest['data']['reader_profile'], 'counts': counts}
     return release, files, assets
 
 

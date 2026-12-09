@@ -4,7 +4,7 @@ entity-id: company-gfs
 kind: company
 name-zh: 格羅方德
 aliases: []
-summary: 格羅方德的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 格羅方德在晶圓代工環節的角色包括特殊製程代工。
 legacy-keys:
 - GFS
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-foundry
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「特殊製程代工」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 特殊製程代工
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 晶圓代工：特殊製程代工。

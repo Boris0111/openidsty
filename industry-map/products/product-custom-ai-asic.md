@@ -33,4 +33,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[客製 ASIC 設計與交付](/next?focus=role-custom-asic-partner)。依既有環節角色列入的代表公司：[博通](/next?focus=company-avgo)、[邁威爾](/next?focus=company-mrvl)、[世芯](/next?focus=company-3661-tw)、[創意](/next?focus=company-3443-tw)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[客製 ASIC 設計與交付](/next?focus=role-custom-asic-partner)。依既有環節角色列入的代表公司：[博通](/next?focus=company-avgo)、[邁威爾](/next?focus=company-mrvl)、[世芯](/next?focus=company-3661-tw)、[創意](/next?focus=company-3443-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

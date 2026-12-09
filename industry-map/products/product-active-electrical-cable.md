@@ -128,7 +128,7 @@ gaps:
 
 [邁威爾](/next?focus=company-mrvl) Alaska A MV-CHA180C0C 是 800G AEC 用 8:8 線端 PAM4 DSP，線纜供應者交付完整線組。
 
-屬於[電訊號連接晶片與主動線材](/next?focus=role-electrical-connectivity)。[Credo](/next?focus=company-crdo)交付 SPAN、SHIFT 等完整 AEC 線組。[Astera Labs](/next?focus=company-alab)的 Taurus SCM 型錄描述線纜廠整合用的主動模組及診斷功能；比較整條線組前還須核對實際線纜組件的供應者及平台驗證。
+屬於[電訊號連接晶片與主動線材](/next?focus=role-electrical-connectivity)。[Credo](/next?focus=company-crdo)交付 SPAN、SHIFT 等完整 AEC 線組。[Astera Labs](/next?focus=company-alab)的[智慧線纜模組](/next?focus=product-smart-cable-module)型錄描述線纜廠整合用的主動模組及診斷功能；比較整條線組前還須核對實際線纜組件的供應者及平台驗證。
 
 ### 需求如何傳到線組
 

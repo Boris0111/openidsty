@@ -21,7 +21,7 @@ substitution-limits:
 claims: []
 gaps:
 - status: not-researched
-  reason: 川湖的導軌營收比重與客戶型態已於公司頁核對；具體型號、平台與其他供應者尚未研究。
+  reason: 川湖年報支持伺服器導軌的產品定位；具體型號、平台與其他供應者尚未研究。
 ---
 
 ## 定義與用途
@@ -34,4 +34,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[伺服器滑軌與理線](/next?focus=role-server-rail)。依既有環節角色列入的代表公司：[川湖](/next?focus=company-2059-tw)。川湖的導軌營收比重與客戶型態見公司頁；具體型號與平台仍待核對。
+屬於[伺服器滑軌與理線](/next?focus=role-server-rail)。依既有環節角色列入的代表公司：[川湖](/next?focus=company-2059-tw)。川湖的伺服器導軌能力與來源見公司概覽；具體型號與平台仍待核對。

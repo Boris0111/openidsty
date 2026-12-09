@@ -1,23 +1,31 @@
 """Draft integration uses the disposable PG database and real authored research."""
 import json
+import re
 import subprocess
 import uuid
 import pytest
 from sqlalchemy import text
-from app.research_compile import project
+from app.research_compile import compile_archive, project
 from app.research_documents import materialize, validate_payload
-from app.research_git import ManagedGit
+from app.research_git import ManagedGit, make_archive
 from test_research_auth import owner, login, ORIGIN
 from test_research_documents import authored
 
 
 @pytest.fixture
-def draft_context(owner, authored, tmp_path, monkeypatch):
+def draft_context(owner, authored, tmp_path, monkeypatch, request):
     client, engine = owner
     payload, assets = authored
     source = tmp_path / 'source'
     source.mkdir()
-    for name, content in materialize(payload, assets).items():
+    files = materialize(payload, assets)
+    historical = getattr(request, 'param', None) == 'legacy'
+    if historical:
+        for path, content in files.items():
+            if path.startswith('industry-map/companies/'):
+                files[path] = re.sub(br'^---\r?\n', b'---\nresearch-depth: basic\n', content, count=1)
+                files[path] += '\n## 研究界線\n\n合成的歷史正文。\n'.encode()
+    for name, content in files.items():
         target = source / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
@@ -32,8 +40,11 @@ def draft_context(owner, authored, tmp_path, monkeypatch):
     managed.seed(bundle.read_bytes(), head)
     monkeypatch.setenv('RESEARCH_GIT_ROOT', str(managed.root))
     monkeypatch.setenv('RESEARCH_ASSET_ROOT', str(assets))
-    valid, content = validate_payload(payload, assets)
-    assert valid['valid']
+    if historical:
+        content = compile_archive(make_archive(files), historical=True)
+    else:
+        valid, content = validate_payload(payload, assets)
+        assert valid['valid']
     with engine.begin() as connection:
         projected = project(connection, content, head, reason='Synthetic draft integration baseline')
         release = projected['release_id']

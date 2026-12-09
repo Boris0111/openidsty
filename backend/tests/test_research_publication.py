@@ -275,3 +275,79 @@ def test_storage_and_projection_failures_preserve_old_reader_and_retry(publishin
         assert publication.job(connection, key)['status'] == 'failed'
         assert connection.execute(text('SELECT count(*) FROM research.research_releases')).scalar_one() == count_before
     assert publication.run_job(key, engine)['status'] == 'published'
+
+
+@pytest.mark.parametrize('draft_context', ['legacy'], indirect=True)
+def test_first_concept_requires_complete_migration_and_switches_atomically(draft_context, authored, monkeypatch):
+    client, engine, base, headers = draft_context
+    payload, _ = authored
+
+    async def offline(*args, **kwargs):
+        return False
+    monkeypatch.setattr(publication, 'dispatch_job', offline)
+    with engine.begin() as db:
+        db.execute(text("""INSERT INTO research.release_head(singleton,release_id,generation) VALUES(true,:id,1)
+            ON CONFLICT(singleton) DO UPDATE SET release_id=:id,generation=1,first_concept_release_id=NULL"""), {'id': base})
+        original = publication.base_release(db, base)
+        archive = make_archive(ManagedGit().files(original['git_commit']))
+        assert publication.digest(compile_archive(archive, historical=True)) == original['content_hash']
+    draft = client.post('/api/admin/drafts', json={'base_release_id': base}, headers=headers).json()
+    url = '/api/admin/drafts/' + draft['draft_id']
+    path = 'industry-map/companies/company-auras.md'
+    partial = client.patch(url, json={'changes': [{'path': path, 'content': payload['files'][path]}]},
+                           headers={**headers, 'If-Match': '"1"'})
+    assert partial.status_code == 200, partial.text
+
+    def publish(draft_url, base_id, revision):
+        return client.post(draft_url + '/publish', json={'base_release_id': base_id, 'revision': revision,
+            'reason': 'Synthetic company migration'}, headers={**headers, 'Idempotency-Key': uuid.uuid4().hex})
+
+    assert publish(url, base, 2).status_code == 422
+    with engine.connect() as db:
+        head = publication.active(db)
+        assert str(head['release_id']) == base and head['first_concept_release_id'] is None
+    complete = client.get(url + '/export').json()
+    complete['files'] = payload['files']
+    saved = client.post(url + '/import', json=complete, headers={**headers, 'If-Match': '"2"'})
+    assert saved.status_code == 200, saved.text
+    accepted = publish(url, base, saved.json()['revision'])
+    assert accepted.status_code == 202, accepted.text
+    key = accepted.json()['job_id']
+
+    def interrupt(stage):
+        if stage == 'activation-transaction':
+            raise RuntimeError('Synthetic first activation failure')
+    with pytest.raises(RuntimeError, match='first activation'):
+        publication.run_job(key, engine, inject=interrupt)
+    with engine.connect() as db:
+        head = publication.active(db)
+        assert str(head['release_id']) == base and head['first_concept_release_id'] is None
+    first = str(publication.run_job(key, engine)['target_release_id'])
+    with engine.connect() as db:
+        head = publication.active(db)
+        assert str(head['first_concept_release_id']) == str(head['release_id']) == first
+    past = client.get('/api/admin/releases').json()['items']
+    assert any(row['release_id'] == base and row['reader_profile'] == 'legacy' for row in past)
+    restore_headers = {**headers, 'Idempotency-Key': uuid.uuid4().hex}
+    restore_payload = {'base_release_id': first, 'reason': 'Synthetic retired release restore'}
+    retired = client.post('/api/admin/releases/' + base + '/restore', json=restore_payload, headers=restore_headers)
+    assert (retired.status_code, retired.json()['code']) == (409, 'release-retired')
+    missing = client.post('/api/admin/releases/' + str(uuid.uuid4()) + '/restore',
+                          json=restore_payload, headers=restore_headers)
+    assert (missing.status_code, missing.json()['code']) == (404, 'release-not-found')
+    later = client.post('/api/admin/drafts', json={'base_release_id': first}, headers=headers).json()
+    later_url = '/api/admin/drafts/' + later['draft_id']
+    saved = client.patch(later_url, json={'changes': [{'path': path, 'content': payload['files'][path] + '\n合成更新。\n'}]},
+                         headers={**headers, 'If-Match': '"1"'})
+    assert saved.status_code == 200, saved.text
+    accepted = publish(later_url, first, 2)
+    assert accepted.status_code == 202, accepted.text
+    second = str(publication.run_job(accepted.json()['job_id'], engine)['target_release_id'])
+    with engine.connect() as db:
+        head = publication.active(db)
+        assert str(head['first_concept_release_id']) == first and str(head['release_id']) == second != first
+        changes = db.execute(text("""SELECT COALESCE(a.entity_id,b.entity_id)
+            FROM (SELECT * FROM research.entity_snapshots WHERE release_id=:later) a
+            FULL JOIN (SELECT * FROM research.entity_snapshots WHERE release_id=:first) b USING(entity_id)
+            WHERE a.semantic_hash IS DISTINCT FROM b.semantic_hash"""), {'later': second, 'first': first}).scalars().all()
+        assert changes == ['company-auras']

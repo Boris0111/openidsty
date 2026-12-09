@@ -16,8 +16,6 @@ def main():
     if url.database != 'industry_research' or url.username != 'industry' or url.host != 'db':
         raise RuntimeError('Only the isolated research initializer may run this check')
     archive = sys.stdin.buffer.read(100 * 1024 * 1024 + 1)
-    bundle = compile_archive(archive)
-    assert bundle == compile_archive(archive)
     # The application DB is read-only here: copy lineage into the explicit test DB.
     source = create_engine(url, hide_parameters=True)
     target = create_engine(url.set(database='industry_research_test'), hide_parameters=True)
@@ -25,6 +23,11 @@ def main():
     history_tables = ('theme_assessment_versions', 'indicators', 'indicator_observations',
                       'theme_indicators', 'technical_documents', 'technical_observations', 'technical_reviews')
     with source.connect() as connection:
+        profiles = connection.execute(text('SELECT DISTINCT reader_profile FROM research.research_releases WHERE git_commit=:commit'),
+                                      {'commit': args.commit}).scalars().all()
+        historical = profiles == ['legacy']
+        bundle = compile_archive(archive, historical=historical)
+        assert bundle == compile_archive(archive, historical=historical)
         lineage = {table: [dict(row) for row in connection.execute(text('SELECT * FROM public.' + table)).mappings()] for table in history_tables}
         sources = [dict(row) for row in connection.execute(text('SELECT * FROM public.sources')).mappings()]
     # Preserve public test DB data by using an uncommitted transaction, then rollback.

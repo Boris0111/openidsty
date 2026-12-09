@@ -58,6 +58,8 @@ async def reader(path: str, request: Request):
         return JSONResponse({'status':'ok'}, headers={'Cache-Control':'no-store'})
     if len(path)>2048 or len(request.url.query)>4096 or '\\' in path or '%' in path or any(ord(char)<32 for char in path) or any(part in ('.','..') for part in path.split('/')):
         return denied(403, '此路徑無法由讀者入口存取。')
+    if path in ('compare', 'api/v2/compare'):
+        return denied(404, '此比較功能已下架。')
     readable = path in ('', 'next', 'favicon.ico') or path.startswith(('_next/static/', 'api/v2/')) or reader_page(path) or legacy_read(path)
     permitted = request.method in ('GET','HEAD') and readable or request.method == 'POST' and path == 'api/v2/updates/query'
     if not permitted:

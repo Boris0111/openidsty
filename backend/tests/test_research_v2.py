@@ -11,7 +11,7 @@ from app.research_compile import insert, document, normalize
 
 
 @pytest.fixture
-def v2():
+def v2(request):
     url = os.environ.get('RESEARCH_PG_TEST_URL')
     if not url:
         pytest.skip('research v2 contracts require isolated PostgreSQL')
@@ -25,7 +25,7 @@ def v2():
     keys = ['company-v2-' + token + '-' + str(i) for i in range(3)]
     for release, status in [(published, 'ready'), (ready, 'ready'), (preparing, 'preparing')]:
         insert(connection, 'research_releases', {'release_id': release, 'git_commit': uuid.uuid4().hex + '00000000',
-            'schema_version': 'research-v1', 'content_hash': uuid.uuid4().hex * 2, 'status': status, 'reason': 'v2 isolated test'})
+            'reader_profile': getattr(request, 'param', 'legacy'), 'schema_version': 'research-v1', 'content_hash': uuid.uuid4().hex * 2, 'status': status, 'reason': 'v2 isolated test'})
     for index, key in enumerate(keys):
         insert(connection, 'entities', {'entity_id': key, 'kind': 'company'})
         insert(connection, 'entity_snapshots', {'release_id': published if index < 2 else ready,
@@ -81,10 +81,16 @@ def v2():
         'statement': '僅為合成測試主張', 'confidence': 'inference', 'conditions': ['測試'], 'reviewed': '2026-10-16'})
     insert(connection, 'claim_evidence', {'release_id': published, 'entity_id': keys[0], 'claim_id': 'product',
         'ordinal': 0, 'revision_id': cited, 'locator': 'section', 'stance': 'supporting', 'applicable_period': '測試', 'data': {}})
+    insert(connection, 'offering_claims', {'release_id': published, 'offering_id': 'test',
+        'entity_id': keys[0], 'claim_id': 'product'})
+    if getattr(request, 'param', None) != 'concept-v1':
+        insert(connection, 'relations', {'release_id': published, 'relation_id': 'old-named-supply',
+            'source_id': keys[0], 'target_id': keys[1], 'kind': 'named-supply', 'direction': 'directed',
+            'mechanism': '合成舊版供應關係', 'conditions': ['測試'], 'confidence': 'inference', 'data': {}})
     uncited = document(connection, ready, 'document-private-' + token, 'one', '未發布文件', 'https://example.org/private',
                        'informative', {'parser-error': 'must not appear'})
     connection.execute(text("UPDATE research.research_releases SET status='published',published_at=now() WHERE release_id=:id"), {'id': published})
-    connection.execute(text('INSERT INTO research.release_head VALUES (true,:id,1,now()) ON CONFLICT(singleton) DO UPDATE SET release_id=excluded.release_id'), {'id': published})
+    connection.execute(text('INSERT INTO research.release_head VALUES (true,:id,1,now()) ON CONFLICT(singleton) DO UPDATE SET release_id=excluded.release_id,first_concept_release_id=NULL'), {'id': published})
     connection.execute(text('SET CONSTRAINTS ALL IMMEDIATE'))
     connection.execute(text('SET LOCAL ROLE research_reader'))
     session = Session(bind=connection, expire_on_commit=False, join_transaction_mode='create_savepoint')
@@ -267,3 +273,24 @@ def test_database_failure_is_retryable_and_does_not_leak_details(v2):
     assert response.status_code == 503 and response.json()['retryable']
     assert response.headers['Retry-After'] == '5'
     assert 'private' not in response.text and response.json()['request_id']
+
+
+def test_role_company_products_and_claims_use_the_same_release(v2):
+    client, data = v2
+    params = {'release_id': data['release']}
+    role = client.get('/api/v2/roles/' + data['role'], params=params).json()
+    companies = role['data']['representative_companies']
+    assert role['release_id'] == data['release'] and not companies['truncated']
+    assert [company['id'] for company in companies['items']] == data['keys'][:1]
+    product, = companies['items'][0]['products']
+    assert product['id'] == data['product']
+    for ref in product['claim_refs']:
+        body = client.get('/api/v2/companies/' + ref['entity_id'], params=params).json()
+        claim = next(item for item in body['data']['claims'] if item['id'] == ref['claim_id'])
+        citation = claim['evidence'][0]
+        response = client.get('/api/v2/documents/' + citation['document_id'] + '/revisions/' + citation['revision_id'], params=params)
+        assert response.status_code == 200 and response.json()['release_id'] == data['release']
+    assert client.get('/api/v2/companies/company-unknown', params=params).status_code == 404
+    graph = client.get('/api/v2/graphs', params={**params, 'root': data['keys'][0]}).json()['data']
+    assert any(edge['kind'] == 'capability' and edge['target'] == data['product'] for edge in graph['edges'])
+    assert all(edge['kind'] != 'named-supply' for edge in graph['edges'])

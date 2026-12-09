@@ -236,7 +236,8 @@ def commit_info(commit):
     if not prefect:
         raise ValueError(f'{commit[:12]} pins no Prefect version in backend/runtime-constraints.txt')
     return {'commit': commit, 'alembic_head': migrations['head'], 'migrations': migrations['chain'],
-            'contract_revisions': migrations['contracts'], 'prefect_version': prefect.group(1)}
+            'contract_revisions': migrations['contracts'], 'prefect_version': prefect.group(1),
+            'reader_profiles': ['legacy', 'concept-v1'] if '0018' in migrations['chain'] else ['legacy']}
 
 
 # Labels fixed by the commit itself. contract-revisions is recorded but follows the lint rules as they evolve,
@@ -247,7 +248,9 @@ IDENTITY_LABELS = (REVISION, LABELS + 'alembic-head', LABELS + 'prefect-version'
 def image_labels(info):
     return {REVISION: info['commit'], LABELS + 'alembic-head': info['alembic_head'],
             LABELS + 'contract-revisions': ','.join(info['contract_revisions']),
-            LABELS + 'prefect-version': info['prefect_version'], LABELS + 'build': 'git-archive'}
+            LABELS + 'prefect-version': info['prefect_version'], LABELS + 'build': 'git-archive',
+            **({LABELS + 'reader-profiles': ','.join(info['reader_profiles'])}
+               if 'concept-v1' in info.get('reader_profiles', []) else {})}
 
 
 def existing_labels(name):
@@ -266,7 +269,8 @@ def build_images(commit):
         name = f'{IMAGES[kind]}:{tag}'
         existing = existing_labels(name)
         if existing is not None:
-            different = sorted(key for key in IDENTITY_LABELS if existing.get(key) != labels[key])
+            identity = (*IDENTITY_LABELS, LABELS + 'reader-profiles')
+            different = sorted(key for key in identity if existing.get(key) != labels.get(key))
             if different:
                 raise Refused(f'{name} exists with different labels ({", ".join(different)}); refusing to overwrite it')
             continue
@@ -315,6 +319,22 @@ def alembic_version(container):
     if not psql(container, "SELECT to_regclass('public.alembic_version') IS NOT NULL") == 't':
         return None
     return psql(container, 'SELECT version_num FROM public.alembic_version') or None
+
+
+def required_reader_profile(container):
+    if psql(container, """SELECT EXISTS (SELECT 1 FROM information_schema.columns
+        WHERE table_schema='research' AND table_name='release_head'
+        AND column_name='first_concept_release_id')""") == 't':
+        if psql(container, 'SELECT first_concept_release_id FROM research.release_head WHERE singleton'):
+            return 'concept-v1'
+    return 'legacy'
+
+
+def reader_profile_refusals(target, required):
+    if required in target.get('reader_profiles', ['legacy']):
+        return []
+    return [f'The database requires reader profile {required}; this image cannot serve that release. '
+            'Choose a compatible image or follow isolated recovery in docs/research-deployment.md']
 
 
 def http_status(url, attempts=12):
@@ -770,6 +790,9 @@ def deploy(commit, secondary=None, force=False, allow_contract=False, recreate_d
         if commit not in run(['git', 'rev-list', '--first-parent', 'origin/main'], cwd=ROOT, text=True).split():
             raise Refused(f'Refusing to deploy: {commit[:12]} is not on the first-parent chain of origin/main; '
                           'only merged commits are deployed (rehearse others with research_drill.py)')
+        db = running_services(PROJECT).get('db')
+        if db:
+            refuse_if(reader_profile_refusals(commit_info(commit), required_reader_profile(db['container'])), 'deploy')
         flags = [*(['--secondary', secondary] if secondary else []), *(['--force'] if force else []),
                  *(['--allow-contract'] if allow_contract else []), *(['--recreate-db'] if recreate_db else [])]
         code = hand_over(commit, ['deploy', '--commit', commit, *flags])
@@ -788,6 +811,7 @@ def deploy_target(commit, token, secondary=None, force=False, allow_contract=Fal
     db_version = alembic_version(running['db']['container'])
     busy, unreachable = prefect_busy(running, force)
     refusals, added = deploy_refusals(target, db_version, busy, force, allow_contract)
+    refusals += reader_profile_refusals(target, required_reader_profile(running['db']['container']))
     refusals += [unreachable] if unreachable else []
     if not same_path(running['db']['working_dir'], ROOT) and not recreate_db:
         refusals.append(f'The db container was created from {running["db"]["working_dir"]}; the first deploy from this '
@@ -828,6 +852,7 @@ def deploy_target(commit, token, secondary=None, force=False, allow_contract=Fal
 def rollback_record(target, seq, db_version, current, running):
     return {'kind': 'rollback', 'commit': target['commit'], 'tag': target['tag'], 'rolled_back_to': seq,
             **{key: target[key] for key in ('alembic_head', 'migrations', 'contract_revisions', 'prefect_version')},
+            'reader_profiles': target.get('reader_profiles', ['legacy']),
             'alembic_before': db_version, 'contract_boundary': False, 'replaced': False,
             'drift_before': service_drift(current, running), 'started_at': utc_now()}
 
@@ -851,6 +876,7 @@ def rollback(seq, secondary=None, force=False):
         records = [*ledger, *([commit_info(current['commit'])] if current.get('kind') != 'adopt' else [])]
         refusals = rollback_refusals(target, current, db_version, records,
                                      first_boundary(r for r in ledger if r['seq'] > seq))
+        refusals += reader_profile_refusals(target, required_reader_profile(running['db']['container']))
         busy, unreachable = prefect_busy(running, force)
         if busy:
             refusals.append(f'Prefect has {len(busy)} running flow run(s) ({", ".join(busy[:5])}); wait, or pass --force')
@@ -882,6 +908,7 @@ def rollback_target(seq, token, backup_name, force=False):
         raise Refused(f'Refusing to roll back: record {seq} or the research DB is missing')
     refuse_if(guard_problems(expect_head=target['commit'], containers=False), 'roll back')
     db_version = alembic_version(running['db']['container'])
+    refuse_if(reader_profile_refusals(target, required_reader_profile(running['db']['container'])), 'roll back')
     record = {**rollback_record(target, seq, db_version, current, running), 'backup': backup_name}
     try:
         tag, built = build_images(target['commit'])

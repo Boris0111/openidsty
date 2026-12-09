@@ -33,4 +33,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[高速線材與線束](/next?focus=role-cable-harness)。依既有環節角色列入的代表公司：[貿聯](/next?focus=company-3665-tw)、[信邦](/next?focus=company-3023-tw)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[高速線材與線束](/next?focus=role-cable-harness)。依既有環節角色列入的代表公司：[貿聯](/next?focus=company-3665-tw)、[信邦](/next?focus=company-3023-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

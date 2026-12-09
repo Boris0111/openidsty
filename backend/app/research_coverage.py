@@ -130,10 +130,10 @@ def compute_scope_coverage(connection):
 CURSOR = re.compile(r'^(?P<kind>[a-z]+):(?P<entity>[a-z0-9-]{1,200})$')
 GAP_SQL = '''WITH head AS (SELECT release_id FROM research.release_head WHERE singleton),
 base AS (
-  SELECT s.release_id,s.entity_id,s.kind,s.name,s.reviewed,s.data->>'research-depth' AS research_depth,
+  SELECT s.release_id,s.entity_id,s.kind,s.name,s.reviewed,s.summary,
     (SELECT count(*) FROM research.research_claims c WHERE c.release_id=s.release_id AND c.entity_id=s.entity_id) AS claims,
     g.not_researched,g.not_public,g.not_obtained,g.not_applicable,g.unclassified,
-    (s.kind='company' AND s.data->>'research-depth' IS DISTINCT FROM 'deep') AS implied_not_researched
+    (SELECT count(*) FROM research.company_offerings o WHERE o.release_id=s.release_id AND o.company_id=s.entity_id) AS offerings
   FROM research.entity_snapshots s JOIN head USING(release_id)
   CROSS JOIN LATERAL (SELECT
       count(*) FILTER (WHERE jsonb_typeof(x)='object' AND x->>'status'='not-researched') AS not_researched,
@@ -142,10 +142,7 @@ base AS (
       count(*) FILTER (WHERE jsonb_typeof(x)='object' AND x->>'status'='not-applicable') AS not_applicable,
       count(*) FILTER (WHERE jsonb_typeof(x)='string') AS unclassified
     FROM jsonb_array_elements(CASE WHEN jsonb_typeof(s.data->'gaps')='array' THEN s.data->'gaps' ELSE '[]'::jsonb END) x) g
-  WHERE s.kind=ANY(CAST(:kinds AS text[]))),
-counted AS (
-  SELECT *, not_researched+CASE WHEN implied_not_researched AND not_researched=0 THEN 1 ELSE 0 END AS effective_not_researched
-  FROM base)'''
+  WHERE s.kind=ANY(CAST(:kinds AS text[])))'''
 
 
 @router.get('/coverage/entities')
@@ -164,17 +161,17 @@ def entity_coverage(owner=Depends(require_owner), connection=Depends(get_admin_c
         raise ResearchError(409, 'publication-base-missing', '尚未建立完整正式研究。')
     kinds = [kind] if kind else list(RESEARCH_KINDS)
     totals = connection.execute(text(GAP_SQL + '''
-        SELECT kind,count(*) AS entities,count(*) FILTER (WHERE implied_not_researched) AS basic_companies,
-          sum(effective_not_researched) AS not_researched,sum(not_public) AS not_public,sum(not_obtained) AS not_obtained,
+        SELECT kind,count(*) AS entities,
+          sum(not_researched) AS not_researched,sum(not_public) AS not_public,sum(not_obtained) AS not_obtained,
           sum(not_applicable) AS not_applicable,sum(unclassified) AS unclassified
-        FROM counted GROUP BY kind ORDER BY kind'''), {'kinds': kinds}).mappings().all()
-    column = {'not-researched': 'effective_not_researched', 'not-public': 'not_public', 'not-obtained': 'not_obtained',
+        FROM base GROUP BY kind ORDER BY kind'''), {'kinds': kinds}).mappings().all()
+    column = {'not-researched': 'not_researched', 'not-public': 'not_public', 'not-obtained': 'not_obtained',
               'not-applicable': 'not_applicable', 'unclassified': 'unclassified'}.get(status)
     rows = connection.execute(text(GAP_SQL + '''
-        SELECT c.entity_id,c.kind,c.name,c.reviewed,c.research_depth,c.claims,c.implied_not_researched,
-          c.effective_not_researched AS not_researched,c.not_public,c.not_obtained,c.not_applicable,c.unclassified,
+        SELECT c.entity_id,c.kind,c.name,c.reviewed,c.summary,c.claims,c.offerings,
+          c.not_researched AS not_researched,c.not_public,c.not_obtained,c.not_applicable,c.unclassified,
           s.data->'gaps' AS gaps
-        FROM counted c JOIN research.entity_snapshots s ON s.release_id=c.release_id AND s.entity_id=c.entity_id
+        FROM base c JOIN research.entity_snapshots s ON s.release_id=c.release_id AND s.entity_id=c.entity_id
         WHERE (CAST(:after_kind AS text) IS NULL OR (c.kind,c.entity_id)>(CAST(:after_kind AS text),CAST(:after_entity AS text)))
           AND (''' + (f'c.{column}>0' if column else 'true') + ''')
         ORDER BY c.kind,c.entity_id LIMIT :limit'''),
@@ -191,4 +188,4 @@ def entity_coverage(owner=Depends(require_owner), connection=Depends(get_admin_c
         'next_cursor': f"{rows[limit - 1]['kind']}:{rows[limit - 1]['entity_id']}" if len(rows) > limit else None,
         'definitions': {'not-researched': '未研究', 'not-public': '未公開', 'not-obtained': '未取得',
                         'not-applicable': '不適用', 'unclassified': '未分類（舊文字缺口）'},
-        'counting': '缺口計數只取已發布研究；basic 公司即使沒有明列也計一筆未研究。研究限制文字列為未分類，不代表待辦。'})
+        'counting': '缺口計數只取已發布研究；依各物件明列的缺口加總。研究限制文字列為未分類，不代表待辦。'})

@@ -20,7 +20,7 @@ HEAD_LOCK = 38109071
 
 
 def active(connection):
-    row = connection.execute(text('SELECT release_id,generation FROM research.release_head WHERE singleton')).mappings().first()
+    row = connection.execute(text('SELECT release_id,generation,first_concept_release_id FROM research.release_head WHERE singleton')).mappings().first()
     if not row:
         raise ResearchError(409, 'publication-base-missing', '尚未建立完整正式研究。')
     return row
@@ -29,7 +29,7 @@ def active(connection):
 @router.get('/releases')
 def releases(owner=Depends(require_owner), connection=Depends(get_admin_connection),
              limit: int = Query(50, ge=1, le=100), cursor: uuid.UUID | None = None):
-    rows = connection.execute(text('''SELECT release_id,git_commit,schema_version,content_hash,published_at,reason
+    rows = connection.execute(text('''SELECT release_id,git_commit,schema_version,reader_profile,content_hash,published_at,reason
         FROM research.research_releases WHERE status='published' AND
         (CAST(:cursor AS uuid) IS NULL OR (created_at,release_id)<
          (SELECT created_at,release_id FROM research.research_releases WHERE release_id=:cursor))
@@ -130,7 +130,13 @@ async def restore(release_id: uuid.UUID, request: Request, background: Backgroun
     data = await body(request)
     if set(data) != {'base_release_id', 'reason'} or not isinstance(data['reason'], str) or not 1 <= len(data['reason'].strip()) <= 2000:
         raise ResearchError(422, 'invalid-restoration', '還原需要目前研究基準與理由。')
-    target = base_release(connection, release_id)
+    from .research_v2 import require_release
+    try:
+        target = require_release(connection, release_id)
+    except ResearchError as error:
+        if error.code == 'release-retired':
+            raise ResearchError(409, 'release-retired', '已退場的研究版本無法還原。') from None
+        raise
     if target['schema_version'] != SCHEMA:
         raise ResearchError(409, 'incompatible-release', '這個研究版本的 Schema 不相容。')
     payload = {**data, 'target_release_id': str(release_id)}
@@ -209,6 +215,33 @@ def checkpoint(connection, job_id, stage, values=None, target=None):
         {'id': job_id, 'stage': stage, 'values': canonical(values or {}), 'target': target})
 
 
+def validate_first_concept(connection, base, candidate):
+    versions = {'base': base, 'candidate': candidate}
+    # Keep every original identity and segment role. Additional identifiers and roles are allowed.
+    missing = connection.execute(text("""SELECT old.entity_id FROM research.entity_snapshots old
+        LEFT JOIN research.entity_snapshots new ON new.release_id=:candidate
+          AND new.entity_id=old.entity_id AND new.kind='company'
+        WHERE old.release_id=:base AND old.kind='company' AND (
+          new.entity_id IS NULL OR new.name<>old.name OR EXISTS (
+            SELECT 1 FROM unnest(ARRAY['aliases','legacy-keys','listings','source-identifiers','roles']) AS f(key)
+            WHERE NOT COALESCE(new.data->f.key,'[]'::jsonb) @> COALESCE(old.data->f.key,'[]'::jsonb)
+          )) ORDER BY old.entity_id LIMIT 1"""), versions).scalar()
+    if missing:
+        raise ResearchError(422, 'incomplete-company-migration', '公司概覽缺少既有身分或供應角色：' + missing)
+    # The reviewed ALAB correction moves a cable-end module to its own product category.
+    missing = connection.execute(text("""SELECT o.offering_id FROM research.company_offerings o
+        JOIN research.offering_claims ref USING(release_id,offering_id)
+        WHERE o.release_id=:base AND NOT EXISTS (
+          SELECT 1 FROM research.company_offerings n JOIN research.offering_claims nr USING(release_id,offering_id)
+          WHERE n.release_id=:candidate AND n.company_id=o.company_id AND n.role_id=o.role_id
+            AND (n.product_id=o.product_id OR (o.company_id='company-alab'
+              AND o.product_id='product-active-electrical-cable' AND n.product_id='product-smart-cable-module'))
+            AND nr.entity_id=ref.entity_id AND nr.claim_id=ref.claim_id)
+        ORDER BY o.offering_id LIMIT 1"""), versions).scalar()
+    if missing:
+        raise ResearchError(422, 'incomplete-company-migration', '公司概覽缺少既有產品能力或主張引用：' + missing)
+
+
 def activate(connection, current, release):
     connection.execute(text('SELECT pg_advisory_xact_lock(:key)'), {'key': HEAD_LOCK})
     head = active(connection)
@@ -218,11 +251,19 @@ def activate(connection, current, release):
         text('SELECT * FROM research.research_releases WHERE release_id=:id'), {'id': release}).mappings().one()
     if target['schema_version'] != SCHEMA or target['status'] not in ('ready', 'published'):
         raise ValueError('候選研究尚未完整備妥。')
+    concept = target['reader_profile'] == 'concept-v1'
+    if head['first_concept_release_id'] and not concept:
+        raise ResearchError(409, 'release-retired', '此研究版本已退場。')
+    if concept and not head['first_concept_release_id']:
+        validate_first_concept(connection, head['release_id'], release)
     if target['status'] == 'ready':
         connection.execute(text("UPDATE research.research_releases SET status='published',published_at=now() WHERE release_id=:id"), {'id': release})
     changed = head['release_id'] != uuid.UUID(str(release))
     if changed:
-        connection.execute(text('UPDATE research.release_head SET release_id=:id,generation=generation+1,activated_at=now() WHERE singleton'), {'id': release})
+        connection.execute(text('''UPDATE research.release_head SET release_id=:id,
+            first_concept_release_id=COALESCE(first_concept_release_id, CAST(:first AS uuid)),
+            generation=generation+1,activated_at=now() WHERE singleton'''),
+            {'id': release, 'first': release if concept else None})
     generation = head['generation'] + int(changed)
     connection.execute(text("UPDATE research.publish_jobs SET status='published',stage='complete',target_release_id=:release,lease_until=NULL,failure=NULL,updated_at=now() WHERE job_id=:id"), {'id': current['job_id'], 'release': release})
     if current['draft_id']:
@@ -296,13 +337,13 @@ def run_job(job_id, engine=None, inject=None):
                 with engine.connect() as connection:
                     target = dict(base_release(connection, current['target_release_id']))
                 commit, release = target['git_commit'], target['release_id']
-                bundle = compile_archive(make_archive(managed.files(commit)))
+                bundle = compile_archive(make_archive(managed.files(commit)), historical=target['reader_profile'] == 'legacy')
                 if digest(bundle) != target['content_hash']:
                     raise ValueError('還原版本內容 hash 不符。')
                 managed.protect_release(release, commit)
             point('before-activation')
             # Verify prepared content immediately before the activation transaction.
-            restored = compile_archive(make_archive(managed.files(commit)))
+            restored = compile_archive(make_archive(managed.files(commit)), historical='reader_profile' not in bundle)
             if digest(restored) != digest(bundle):
                 raise ValueError('候選 Git 內容不一致。')
             for asset in bundle['assets'].values():

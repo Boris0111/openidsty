@@ -4,10 +4,10 @@ test.skip(!process.env.RESEARCH_E2E,'Use only the isolated research preview');
 
 const release='88888888-8888-4888-8888-888888888888';
 const zero={not_researched:0,not_public:0,not_obtained:0,not_applicable:0,unclassified:0};
-const basic={...zero,entity_id:'company-synthetic-basic',kind:'company',name:'合成基本公司',reviewed:null,research_depth:'basic',claims:0,implied_not_researched:true,not_researched:1,unclassified:1,gaps:[{status:null,reason:'尚未完成合成獨立深研。'}]};
-const deep={...zero,entity_id:'company-synthetic-deep',kind:'company',name:'合成深研公司',reviewed:'2026-10-16',research_depth:'deep',claims:3,implied_not_researched:false,not_public:1,not_obtained:1,gaps:[{status:'not-public',reason:'合成公司未揭露產品別營收'},{status:'not-obtained',reason:'合成年報入口回應 403'}]};
-const product={...zero,entity_id:'product-synthetic',kind:'product',name:'合成產品',reviewed:'2026-10-16',research_depth:null,claims:1,implied_not_researched:false,not_applicable:1,gaps:[{status:'not-applicable',reason:'合成分類頁不承載公司財務'}]};
-const totals=[{...zero,kind:'company',entities:2,basic_companies:1,not_researched:1,not_public:1,not_obtained:1,unclassified:1},{...zero,kind:'product',entities:1,basic_companies:0,not_applicable:1}];
+const basic={...zero,entity_id:'company-synthetic-basic',kind:'company',name:'合成基本公司',reviewed:null,summary:'合成供應角色',offerings:0,claims:0,not_researched:0,unclassified:1,gaps:[{status:null,reason:'尚未完成合成獨立深研。'}]};
+const deep={...zero,entity_id:'company-synthetic-deep',kind:'company',name:'合成深研公司',reviewed:'2026-10-16',summary:'合成供應角色',offerings:0,claims:3,not_public:1,not_obtained:1,gaps:[{status:'not-public',reason:'合成公司未揭露產品別營收'},{status:'not-obtained',reason:'合成年報入口回應 403'}]};
+const product={...zero,entity_id:'product-synthetic',kind:'product',name:'合成產品',reviewed:'2026-10-16',summary:'合成分類',offerings:0,claims:1,not_applicable:1,gaps:[{status:'not-applicable',reason:'合成分類頁不承載公司財務'}]};
+const totals=[{...zero,kind:'company',entities:2,not_researched:0,not_public:1,not_obtained:1,unclassified:1},{...zero,kind:'product',entities:1,not_applicable:1}];
 const scopes={as_of:'2026-10-18T02:00:00Z',counting:'合成計數說明：直接事件、背景、公司提及與未知日期分開。',review_note:'待核對候選只在管理端呈現。',rows:[
   {id:'thermal',kind:'segment',name:'合成散熱',research_available:true,direct_30d:1,direct_90d:2,background_90d:3,unknown_date:4,company_mentions_90d:5,routine_90d:6,gaps:['合成來源待設定'],technical_reviewed:'2026-10-16',technical_gaps:['合成技術缺口'],
     technical_documents:[{id:'doc-synthetic',title:'合成技術文件',doc_kind:'normative',adopted:[{version_id:'v1',label:'1.0',reviewed:'2026-10-16',read_scope:'只讀合成章節',locators:[{id:'loop',section:'合成迴路章節'}]}],review_counts:{adopted:1,pending:2},
@@ -32,9 +32,9 @@ for(const mobile of [false,true])test(`維護覆蓋分開缺口類型與待核�
   });
   await page.goto('/admin');await page.getByRole('button',{name:'研究覆蓋',exact:true}).click();
   const summary=page.getByRole('table',{name:'已發布研究的缺口分類（各類物件合計）'});
-  await expect(summary.getByRole('row',{name:/公司/})).toContainText('basic 1');
+  await expect(summary.getByRole('row',{name:/公司/})).toContainText('2');
   await expect(page.getByText('合成公司未揭露產品別營收')).toBeVisible();
-  await expect(page.getByRole('cell',{name:/未研究\s*basic 公司尚未深研/})).toBeVisible();
+  await expect(page.getByText('產品能力 0').first()).toBeVisible();
   await expect(page.getByRole('cell',{name:/未分類\s*尚未完成合成獨立深研/})).toBeVisible();
   await expect(page.getByRole('link',{name:'合成深研公司'})).toHaveAttribute('href',new RegExp('focus=company-synthetic-deep&release_id='+release));
   await page.getByRole('button',{name:'載入更多研究物件'}).click();await expect(page.getByText('合成分類頁不承載公司財務')).toBeVisible();

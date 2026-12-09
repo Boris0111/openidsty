@@ -36,20 +36,16 @@ test('directory rejects what the API rejects and marks unexported filters',()=>{
   assert.equal(routes.directoryPage(directory,query('role=role-unknown')).body.code,'not-in-snapshot');
 });
 
-const column=id=>({...head,data:{...summary(id),products:[],risks:null}});
-const files={'v2/compare/company-a.json':column('company-a'),'v2/compare/company-b.json':column('company-b'),
+const files={
   'v2/companies/company-a.json':{...head,data:summary('company-a')},'v2/directory/companies.json':directory,
   'v2/resolve.json':{release_id:release,keys:{'2330':{status:200,body:{...head,data:summary('company-a')}},
     AMBIGUOUS:{status:409,body:{code:'ambiguous-identity',message:'這個入口對應多個主體，請選擇公司。',candidates:[summary('company-a'),summary('company-b')]}}}}};
 const load=async path=>Object.hasOwn(files,path)?files[path]:null;
 const read=key=>routes.snapshotRead(key,release,load);
 
-test('comparison keeps request order and the API input checks',async()=>{
-  const pair=await read('/api/v2/compare?company_ids=company-b%2Ccompany-a&release_id='+release);
-  assert.deepEqual(pair.body,{...head,data:{companies:[column('company-b').data,column('company-a').data]}});
-  for(const ids of ['company-a','company-a,company-a','a,b,c,d,e'])
-    assert.equal((await read('/api/v2/compare?'+query({company_ids:ids,release_id:release}))).body.code,'invalid-comparison',ids);
-  assert.equal((await read('/api/v2/compare?'+query({company_ids:'company-a,company-z',release_id:release}))).status,404);
+test('retired company comparison routes are absent',async()=>{
+  const response=await read('/api/v2/compare?company_ids=company-b%2Ccompany-a&release_id='+release);
+  assert.equal(response.status,404);
 });
 
 test('files, other releases and excluded data each answer distinctly',async()=>{

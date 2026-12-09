@@ -6,10 +6,8 @@ test('真實讀者代理可查比較與既有事件，不提供公司財務，�
   const release=manifest.release_id;
   // Company financial statements were removed; the reader API no longer serves them.
   expect((await request.get('/api/v2/companies/company-auras/financials',{params:{release_id:release}})).status()).toBe(404);
-  const compare=await request.get('/api/v2/compare',{params:{company_ids:'company-auras,company-vertiv',release_id:release}});
-  expect(compare.status()).toBe(200);const compared=await compare.json();
-  expect(compared.data.companies).toHaveLength(2);expect(compared.data.metrics).toBeUndefined();
-  expect(compared.release_id).toBe(release);expect(compare.headers()['cache-control']).toContain('max-age=86400');
+  const removed=await request.get('/api/v2/compare',{params:{company_ids:'company-auras,company-vertiv',release_id:release}});
+  expect(removed.status()).toBe(404);
   const events=await request.get('/api/v2/events',{params:{release_id:release,limit:3}});
   expect(events.status()).toBe(200);const current=await events.json();
   expect(current.data.items.length).toBeGreaterThan(0);

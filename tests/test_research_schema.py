@@ -24,20 +24,20 @@ class ResearchSchemaTests(unittest.TestCase):
             'schema-version': 'research-v1', 'entity-id': 'company-example', 'kind': 'company',
             'name-zh': '範例公司', 'summary': '結構測試，非真實公司研究。', 'aliases': ['範例'],
             'reviewed': None, 'claims': [], 'gaps': ['未研究'], 'legacy-keys': ['1234.TW'],
-            'source-identifiers': [], 'listings': [], 'roles': [], 'research-depth': 'basic',
+            'source-identifiers': [], 'listings': [], 'roles': [],
         }
         self.write(self.company)
 
-    def write(self, obj, body='\n## 供應角色\n\n測試\n\n## 研究界線\n\n未研究\n'):
+    def write(self, obj, body='\n## 供應角色\n\n測試\n'):
         folders = {'company': 'companies', 'product': 'products', 'role': 'roles', 'concept': 'concepts',
                    'application': 'applications'}
         path = self.root / folders[obj['kind']] / (obj['entity-id'] + '.md')
         path.parent.mkdir(exist_ok=True)
         path.write_text('---\n' + yaml.safe_dump(obj, allow_unicode=True, sort_keys=False) + '---\n' + body, encoding='utf-8')
 
-    def check(self, expected=None):
+    def check(self, expected=None, *, historical=False):
         errors = legacy.Errors()
-        value = validate_research(self.root, self.segments, {}, errors, legacy.parse_doc, legacy.load_yaml)
+        value = validate_research(self.root, self.segments, {}, errors, legacy.parse_doc, legacy.load_yaml, historical=historical)
         messages = '\n'.join(m for _, m in errors.items)
         if expected:
             self.assertIn(expected, messages)
@@ -198,6 +198,20 @@ class ResearchSchemaTests(unittest.TestCase):
         path.write_text(path.read_text(encoding='utf-8').replace('kind: company', 'kind: company\nkind: product'), encoding='utf-8')
         self.check('重複 YAML 鍵')
 
+    def write_historical_company(self):
+        self.company['research-depth'] = 'basic'
+        self.write(self.company, '## 供應角色\n角色\n## 研究界線\n原始範圍')
+
+    def test_company_overview_and_history(self):
+        self.check()
+        self.write(self.company, '## 供應角色\n角色\n## 商業模式\n授權')
+        self.check()
+        self.write(self.company, '## 供應角色\n角色\n## 業務曝險\n舊正文')
+        self.check('unsupported or empty section')
+        self.write_historical_company()
+        self.check('historical fields')
+        self.check(historical=True)
+
     def financial_profile(self):
         (self.root/'sources.yaml').write_text(yaml.safe_dump({'tw':{'filings':[{'id':'test-financial-source'}]}}),encoding='utf-8')
         return {'primary-source-family':'tw-mops-summary','confidence':'well-supported','reviewed':'2026-10-17',
@@ -206,14 +220,14 @@ class ResearchSchemaTests(unittest.TestCase):
                 'locator':'年度報表實際期間','read-scope':'合成格式測試，非真實財年研究。','applicable-period':'測試期間','stance':'supporting'}]}
 
     def test_financial_calendar_is_optional_but_evidence_and_dates_are_required(self):
-        self.company['financial-reporting']=self.financial_profile();self.write(self.company);self.check()
-        self.company['financial-reporting']['evidence']=[];self.write(self.company);self.check('evidence needs at least')
+        self.company['financial-reporting']=self.financial_profile();self.write_historical_company();self.check(historical=True)
+        self.company['financial-reporting']['evidence']=[];self.write_historical_company();self.check('evidence needs at least', historical=True)
 
     def test_financial_calendar_invalid_and_reversed_intervals_rejected(self):
         self.company['financial-reporting']=self.financial_profile()
-        self.company['financial-reporting']['fiscal-year-end']='02-30';self.write(self.company);self.check('year-end invalid')
+        self.company['financial-reporting']['fiscal-year-end']='02-30';self.write_historical_company();self.check('year-end invalid', historical=True)
         self.company['financial-reporting']['fiscal-year-end']='12-31'
-        self.company['financial-reporting']['calendar-valid-to']='2023-12-31';self.write(self.company);self.check('interval reversed')
+        self.company['financial-reporting']['calendar-valid-to']='2023-12-31';self.write_historical_company();self.check('interval reversed', historical=True)
 
     def flow_fixture(self, steps, **extra):
         """Application a → role → product-in; product-out sits under another application."""

@@ -51,7 +51,7 @@ def normalize(value):
     return ' '.join(unicodedata.normalize('NFKC', value).replace('臺', '台').casefold().split())
 
 
-def compile_archive(content):
+def compile_archive(content, *, historical=False):
     if len(content) > 100 * 1024 * 1024:
         raise ValueError('Bootstrap archive exceeds 100 MiB')
     sys.path.insert(0, str(ROOT / 'scripts'))
@@ -82,7 +82,7 @@ def compile_archive(content):
                 target.write_bytes(archive.extractfile(member).read())
         map_dir = folder / 'industry-map'
         result = subprocess.run([sys.executable, '-X', 'utf8', str(ROOT / 'scripts/validate_map.py'),
-                                 '--map-dir', str(map_dir)], capture_output=True, text=True, encoding='utf-8')
+                                 '--map-dir', str(map_dir), *(['--historical'] if historical else [])], capture_output=True, text=True, encoding='utf-8')
         if result.returncode:
             raise ValueError(result.stdout + result.stderr)
         errors = legacy.Errors()
@@ -91,7 +91,7 @@ def compile_archive(content):
             try:
                 legacy.MAP_DIR = map_dir
                 segments, themes = legacy.load_segments(errors), legacy.load_themes(errors)
-                research = validate_research(map_dir, segments, themes, errors, legacy.parse_doc, legacy.load_yaml)
+                research = validate_research(map_dir, segments, themes, errors, legacy.parse_doc, legacy.load_yaml, historical=historical)
             finally:
                 legacy.MAP_DIR = previous
         if errors:
@@ -121,7 +121,12 @@ def compile_archive(content):
         indicator_path = folder / 'data/theme-indicators.yaml'
         indicators = legacy.load_yaml(indicator_path.read_text(encoding='utf-8')) if indicator_path.exists() else {}
         asset_bytes = {key: (map_dir / asset['path']).read_bytes().hex() for key, asset in research['assets'].items()}
-        return clean({'snapshots': snapshots, 'sources': sorted(sources, key=lambda s: s['id']),
+        if not historical and (old_relations or any(
+                edge['source'].startswith('company-') and edge['target'].startswith('company-')
+                for edge in research['relations'])):
+            raise ValueError('概念版含有公司對公司的關係。')
+        profile = {} if historical else {'reader_profile': 'concept-v1'}
+        return clean({**profile, 'snapshots': snapshots, 'sources': sorted(sources, key=lambda s: s['id']),
                       'documents': documents, 'taxonomy': research['taxonomy'], 'offerings': research['offerings'],
                       'relations': research['relations'], 'legacy_relations': old_relations,
                       'assets': research['assets'], 'asset_bytes': asset_bytes, 'indicator_definitions': indicators})
@@ -319,6 +324,7 @@ def project(connection, bundle, commit, publish=False, reason='Initial legacy mi
     writer = ProjectionWriter(connection, immediate)
     write = writer.insert
     write('research_releases', {'release_id': release, 'git_commit': commit,
+        'reader_profile': bundle.get('reader_profile', 'legacy'),
         'schema_version': SCHEMA, 'content_hash': content_hash, 'status': 'preparing', 'reason': reason})
     mappings = {s['entity_id']: s for s in bundle['snapshots']}
     legacy_company = {}
@@ -481,7 +487,10 @@ def activate_bootstrap(connection, release, commit, content_hash, reason):
     if connection.execute(text('SELECT count(*) FROM research.release_head')).scalar_one():
         raise ValueError('Bootstrap refuses to replace an existing head; use owner publication')
     connection.execute(text("UPDATE research.research_releases SET status='published',published_at=now() WHERE release_id=:id"), {'id': release})
-    insert(connection, 'release_head', {'singleton': True, 'release_id': release, 'generation': 1})
+    profile = connection.execute(text('SELECT reader_profile FROM research.research_releases WHERE release_id=:id'),
+                                 {'id': release}).scalar_one()
+    insert(connection, 'release_head', {'singleton': True, 'release_id': release, 'generation': 1,
+                                        'first_concept_release_id': release if profile == 'concept-v1' else None})
     insert(connection, 'audit_log', {'actor': 'bootstrap-cli', 'operation': 'bootstrap', 'release_id': release,
         'detail': {'git_commit': commit, 'content_hash': content_hash, 'reason': reason}})
 

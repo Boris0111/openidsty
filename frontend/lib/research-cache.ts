@@ -6,8 +6,17 @@ type Payload=ResearchEnvelope<unknown>;
 type Stored={payload:Payload;etag:string|null;expires:number;ttl:number};
 type Pending={promise:Promise<Stored>;controller:AbortController;users:number};
 const completed=new Map<string,Stored>(),pending=new Map<string,Pending>();
-const roots=new Set(['manifest','catalog','chains','search','resolve','companies','products','themes','concepts','research','applications','roles','segments','documents','graphs','impact','events','observations','compare']);
+const roots=new Set(['manifest','catalog','chains','search','resolve','companies','products','themes','concepts','research','applications','roles','segments','documents','graphs','impact','events','observations']);
 const LIMIT=100;
+
+export class ResearchReadError extends Error {
+  constructor(message:string,readonly code:string){super(message)}
+}
+
+export function clearResearchRelease(release:string){
+  const same=(key:string)=>new URL(key,'http://reader.invalid').searchParams.get('release_id')===release;
+  for(const key of completed.keys())if(same(key))completed.delete(key);
+}
 
 export function researchKey(path:string){
   const url=new URL(path,'http://reader.invalid');
@@ -47,8 +56,11 @@ export function acquireResearch(key:string,force=false){
         payload=cached.payload;
       }else{
         const body=await response.json();
-        if(!response.ok)throw new Error(typeof body.message==='string'?body.message:'研究目前無法讀取，請稍後重試。');
         const release=new URL(key,'http://reader.invalid').searchParams.get('release_id');
+        if(!response.ok){
+          if(response.status===410&&release)clearResearchRelease(release);
+          throw new ResearchReadError(typeof body?.message==='string'?body.message:'研究目前無法讀取，請稍後重試。',body?.code||'');
+        }
         if(!body||typeof body.release_id!=='string'||typeof body.schema_version!=='string'||!body.data||release&&body.release_id.toLowerCase()!==release.toLowerCase())throw new Error('研究版本不一致，請重新開啟這份研究。');
         payload=body;
       }

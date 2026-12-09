@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from .db import get_session
 from .models import Company, Segment, Theme, Role, Event, Source, IngestionRun, EventSegment
 from .research_api import event_query, event_payloads, event_order, theme_payload, coverage, coverage_markdown
-from .graph import LAYERS, industry_graph, company_graph, impact_paths,segment_relations
+from .graph import LAYERS, industry_graph, impact_paths,segment_relations
 
 app = FastAPI(title='IndustryFlow 產業情報', version='0.1.0', docs_url='/api/docs', openapi_url='/api/openapi.json', redoc_url=None)
 from .research_v2 import router as research_router
@@ -17,13 +17,11 @@ from .research_auth import router as research_auth_router
 from .research_drafts import router as research_drafts_router
 from .research_publication import router as research_publication_router
 from .source_updates import router as source_updates_router
-from .research_compare import router as research_compare_router
 from .research_events import router as research_events_router
 from .research_coverage import router as research_coverage_router
 from .research_updates import router as research_updates_router
 app.include_router(research_coverage_router)
 app.include_router(research_updates_router)
-app.include_router(research_compare_router)
 app.include_router(research_events_router)
 app.include_router(source_updates_router)
 app.include_router(research_publication_router)
@@ -47,10 +45,8 @@ def require(session, model, key):
 def company_detail(session, ticker):
     company = require(session, Company, ticker)
     roles = [{'segment':r.segment_id, 'segment_name':s.name, 'layer':s.layer, 'role':r.role} for r,s in session.execute(select(Role,Segment).join(Segment,Role.segment_id==Segment.id).where(Role.ticker==ticker))]
-    events = list(session.scalars(event_query(ticker=ticker,include_routine=True).limit(20)))
-    # Mention-only events are a distinct collection; issuer always remains the primary company.
-    mentioned = [e for e in session.scalars(select(Event).order_by(*event_order())) if ticker in e.mentioned][:20]
-    return dict(columns(company, ('cik',)), roles=roles, events=event_payloads(session,events), mentioned_events=event_payloads(session,mentioned))
+    return dict(columns(company, ('cik',)), roles=roles)
+
 
 @app.middleware('http')
 async def cache_headers(request, call_next):
@@ -216,11 +212,6 @@ def companies(q:str=Query('',max_length=100), session:DbSession=Depends(get_sess
 @app.get('/api/companies/{ticker}')
 def company(ticker:str, session:DbSession=Depends(get_session)):
     return company_detail(session,ticker)
-
-@app.get('/api/companies/{ticker}/graph')
-def relations(ticker:str, include_candidates:bool=False, session:DbSession=Depends(get_session)):
-    require(session,Company,ticker)
-    return company_graph(session,ticker,include_candidates)
 
 @app.get('/api/events')
 def events(ticker:str|None=None, kind:str|None=None, industry:str|None=None,segment:str|None=None,theme:str|None=None,

@@ -4,7 +4,7 @@ entity-id: company-smci
 kind: company
 name-zh: 美超微
 aliases: []
-summary: 美超微的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 美超微在系統組裝與機櫃整合環節的角色包括伺服器品牌與整合。
 legacy-keys:
 - SMCI
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-odm
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「伺服器品牌與整合」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 伺服器品牌與整合
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 系統組裝與機櫃整合：伺服器品牌與整合。

@@ -8,7 +8,7 @@ test('真實 Next proxy 轉送條件標頭與 304；研究／比較／動態事�
   const profile=await request.get(path);expect(profile.status()).toBe(200);expect(profile.headers()['cache-control']).toContain('max-age=86400');
   const same=await request.get(path,{headers:{'If-None-Match':profile.headers()['etag']}});expect(same.status()).toBe(304);expect((await same.body()).length).toBe(0);
   const unpinned=await request.get('/api/v2/companies/company-auras',{headers:{'If-None-Match':profile.headers()['etag']}});expect(unpinned.status()).toBe(200);expect(unpinned.headers()['cache-control']).toBe('no-store');
-  const compare=await request.get('/api/v2/compare?company_ids=company-auras,company-vertiv&release_id='+release);expect(compare.headers()['cache-control']).toContain('max-age=86400');
+  const compare=await request.get('/api/v2/compare?company_ids=company-auras,company-vertiv&release_id='+release,{headers:{'If-None-Match':'W/"old-comparison"'}});expect(compare.status()).toBe(404);expect(compare.headers()['cache-control']).toBe('no-store');
   const eventsPath='/api/v2/events?limit=3&release_id='+release;
   const events=await request.get(eventsPath);expect(events.headers()['cache-control']).toContain('max-age=30');expect(events.headers()['cache-control']).not.toContain('immutable');
   expect((await request.get(eventsPath,{headers:{'If-None-Match':events.headers()['etag']}})).status()).toBe(304);

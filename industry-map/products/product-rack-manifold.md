@@ -32,4 +32,4 @@ CDU 管理迴路與換熱，歧管負責分配。採用與替代判斷是研究�
 
 ## 供應角色與公司
 
-屬於[機櫃歧管](/next?focus=role-rack-manifold)。依既有環節角色列入的代表公司：[雙鴻](/next?focus=company-auras)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[機櫃歧管](/next?focus=role-rack-manifold)。依既有環節角色列入的代表公司：[雙鴻](/next?focus=company-auras)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

@@ -4,7 +4,7 @@ entity-id: company-2344-tw
 kind: company
 name-zh: 華邦電
 aliases: []
-summary: 華邦電的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 華邦電在記憶體環節的角色包括利基型記憶體。
 legacy-keys:
 - 2344.TW
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-memory
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「利基型記憶體」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 利基型記憶體
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 記憶體：利基型記憶體。

@@ -4,7 +4,7 @@ from sqlalchemy import select, func
 from app.config import MAP_DIR
 from app.import_map import import_map
 from app.models import Company, Segment, Role
-from app.graph import impact_paths, company_graph
+from app.graph import impact_paths
 
 def test_import_is_idempotent_and_unique(db):
     before = db.scalar(select(func.count()).select_from(Company))
@@ -41,13 +41,9 @@ def test_readonly_endpoints_and_complete_graph(client):
     assert 'financials' not in client.get('/api/companies/NVDA').json()
     assert client.get('/api/sources').headers['cache-control']=='no-store'
 
-def test_company_graph_filters_and_keeps_neighbor_edges(db,client):
-    graph=company_graph(db,'NVDA')
-    assert all(e['review_status']=='confirmed' for e in graph['edges'])
-    expanded=company_graph(db,'NVDA',True)
-    assert any(e['source']=='2330.TW' and e['target']=='2317.TW' for e in expanded['edges'])
-    assert len([e for e in graph['edges'] if e['source']=='2330.TW' and e['target']=='NVDA'])==2
-    assert next(n for n in graph['nodes'] if n['id']=='2330.TW')['relevance']=='high'
+def test_legacy_company_graph_is_retired(client):
+    assert client.get('/api/companies/NVDA/graph').status_code == 404
+
 
 def test_migration_schema_matches_models(tmp_path):
     from alembic import command

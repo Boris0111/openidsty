@@ -40,4 +40,4 @@ gaps:
 
 ## 供應角色與公司
 
-[雙鴻](/next?focus=company-auras)、[奇鋐](/next?focus=company-avc)與[建準](/next?focus=company-2421-tw)的官方資料可支持冷板產品範圍：雙鴻依 2025 展會新聞，奇鋐與建準依年報產品項目。這不等於已確認某一客戶、訂單或液冷收入。[Boyd](/next?focus=company-boyd)依既有環節角色列入，尚未核對其冷板產品證據。
+[雙鴻](/next?focus=company-auras)、[奇鋐](/next?focus=company-avc)與[建準](/next?focus=company-2421-tw)的官方資料可支持冷板產品範圍：雙鴻依 2025 展會新聞，奇鋐與建準依年報產品項目。這不等於已確認某一客戶、訂單或液冷收入。

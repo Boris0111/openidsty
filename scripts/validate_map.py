@@ -808,6 +808,7 @@ def check_technical(segments, themes, errors):
 def main() -> int:
     parser = argparse.ArgumentParser(description="驗證產業地圖結構")
     parser.add_argument("--skip-prose", action="store_true", help="只檢查 frontmatter，供骨架階段使用")
+    parser.add_argument("--historical", action="store_true", help="依原規格驗證歷史版本")
     parser.add_argument("--map-dir", help="覆寫地圖目錄（供 fixture 測試使用）")
     args = parser.parse_args()
 
@@ -827,7 +828,7 @@ def main() -> int:
     check_assessments(segments, themes, errors, skip_prose=args.skip_prose)
     check_technical(segments, themes, errors)
     from research_schema import validate_research
-    validate_research(MAP_DIR, segments, themes, errors, parse_doc, load_yaml, args.skip_prose)
+    validate_research(MAP_DIR, segments, themes, errors, parse_doc, load_yaml, args.skip_prose, historical=args.historical)
 
     if not args.skip_prose:
         for seg in segments.values():

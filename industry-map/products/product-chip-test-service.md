@@ -33,4 +33,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[晶圓與成品測試服務](/next?focus=role-test-service)。依既有環節角色列入的代表公司：[京元電](/next?focus=company-2449-tw)、[欣銓](/next?focus=company-3264-two)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[晶圓與成品測試服務](/next?focus=role-test-service)。依既有環節角色列入的代表公司：[京元電](/next?focus=company-2449-tw)、[欣銓](/next?focus=company-3264-two)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

@@ -1959,6 +1959,15 @@ global:
     checked: '2026-11-24'
     segments: [networking, interconnect]
     notes: "2026-01-05，已讀 3665 上市身分、透過子公司完成收購與 XFS 交付範圍。"
+  - id: bizlink-datacenter-internal-cables
+    name: 貿聯資料中心內部連接線產品頁
+    url: https://www.bizlinktech.com/products/data-center-internal-cables
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-08'
+    segments: [interconnect]
+    notes: 已讀內部連接線用途與產品類別。
   - id: bizlink-mpo-assemblies
     name: "貿聯 MPO 產品清單"
     url: https://www.bizlinktech.com/product-categories/mpo-connectors

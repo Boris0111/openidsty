@@ -1,6 +1,6 @@
 from collections import deque
 from sqlalchemy import select
-from .models import Segment, Theme, Company, Relation
+from .models import Segment, Theme
 
 LAYERS = {'ai-server': 'AI 伺服器', 'semiconductor': '半導體'}
 
@@ -55,20 +55,3 @@ def impact_paths(session, seeds, max_depth=3):
                 visited.add(target)
                 queue.append((target, path+[target], depth+1))
     return results
-
-def company_graph(session, ticker, include_candidates=False):
-    query = select(Relation)
-    if not include_candidates:
-        query = query.where(Relation.review_status == 'confirmed')
-    relations = list(session.scalars(query))
-    direct = [r for r in relations if ticker in (r.source,r.target)]
-    neighbors = {ticker} | {n for r in direct for n in (r.source,r.target)}
-    edges = [r for r in relations if r.source in neighbors and r.target in neighbors]
-    ranking = {'unknown':0, 'low':1,'medium':2,'high':3}
-    nodes = []
-    for tid in sorted(neighbors):
-        company = session.get(Company, tid)
-        related = [r for r in direct if tid in (r.source,r.target)]
-        grade = max((r.relevance for r in related), key=lambda g:ranking[g], default='unknown')
-        nodes.append({'id':tid,'name':company.name,'center':tid==ticker,'relevance':grade,'size':72 if tid==ticker else {'high':62,'medium':48,'low':36,'unknown':32}[grade]})
-    return {'center':ticker,'include_candidates':include_candidates,'nodes':nodes,'edges':[dict(r.data, id=r.id, color_role='partner' if r.kind=='partner' else 'upstream' if r.target==ticker else 'downstream' if r.source==ticker else 'supply') for r in edges]}

@@ -2,7 +2,7 @@
 import {readdirSync,readFileSync,statSync} from 'node:fs';
 import path from 'node:path';
 
-export const FORBIDDEN_KEYS=['events','undated_candidates','candidate_count','unknown_date_count','runtime','history','last_attempt','last_success','current_version_id','list_url'];
+export const FORBIDDEN_KEYS=['events','undated_candidates','candidate_count','unknown_date_count','runtime','history','last_attempt','last_success','current_version_id','list_url','research_depth'];
 // In an assessment `candidates` are event candidates; an ambiguous resolve lists company candidates, which is public.
 export const ASSESSMENT_FORBIDDEN_KEYS=['candidates'];
 const TEXT=new Set(['.json','.html','.js','.txt','.css','']);
@@ -21,11 +21,19 @@ export function leakFindings(root,secrets=[]){
     const name=path.basename(file),extension=path.extname(file);
     if(!TEXT.has(extension)&&name!=='_headers'||!statSync(file).isFile())continue;
     const text=readFileSync(file,'utf8'),where=path.relative(root,file).split(path.sep).join('/');
+    if(where.includes('v2/compare/')||where==='compare.html'||where.startsWith('compare/'))findings.push(`${where}: company comparison output`);
     if(extension==='.json'){
       const forbidden=new Set([...FORBIDDEN_KEYS,...(name==='assessment.json'?ASSESSMENT_FORBIDDEN_KEYS:[])]);
       const walk=value=>{
         if(Array.isArray(value))value.forEach(walk);
-        else if(value&&typeof value==='object')for(const [key,item] of Object.entries(value)){if(forbidden.has(key))findings.push(`${where}: forbidden field ${key}`);walk(item)}
+        else if(value&&typeof value==='object'){
+          if(['source','target'].every(end=>typeof value[end]==='string'&&value[end].startsWith('company-')))
+            findings.push(`${where}: company-to-company edge`);
+          for(const [key,item] of Object.entries(value)){
+            if(forbidden.has(key))findings.push(`${where}: forbidden field ${key}`);
+            walk(item);
+          }
+        }
       };
       walk(JSON.parse(text));
       if(text.includes('"/api/'))findings.push(`${where}: private API path`);

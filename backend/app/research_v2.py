@@ -17,13 +17,15 @@ CATALOG_KINDS = ['application', 'segment', 'role', 'theme', 'product', 'concept'
 
 def require_release(session, release_id):
     if release_id is None:
-        row = session.execute(text("SELECT r.*,h.generation FROM research.release_head h JOIN research.research_releases r USING(release_id) WHERE r.status='published'")).mappings().first()
+        row = session.execute(text("SELECT r.*,h.generation,h.first_concept_release_id FROM research.release_head h JOIN research.research_releases r USING(release_id) WHERE r.status='published'")).mappings().first()
         if not row:
             raise ResearchError(503, 'research-unavailable', '新版研究尚未完成初始化。', True)
     else:
-        row = session.execute(text("SELECT * FROM research.research_releases WHERE release_id=:id AND status='published'"), {'id': release_id}).mappings().first()
+        row = session.execute(text("SELECT r.*, (SELECT first_concept_release_id FROM research.release_head WHERE singleton) AS first_concept_release_id FROM research.research_releases r WHERE r.release_id=:id AND r.status='published'"), {'id': release_id}).mappings().first()
         if not row:
             raise ResearchError(404, 'release-not-found', '找不到這個已發布研究版本。')
+    if row['first_concept_release_id'] and row['reader_profile'] == 'legacy':
+        raise ResearchError(410, 'release-retired', '這個固定版本已退場，請開啟新版研究。')
     return row
 
 
@@ -108,7 +110,7 @@ def page(session, release, collection, kinds, limit, cursor, market=None, role=N
 @router.get('/manifest')
 def manifest(session=Depends(get_research_session)):
     release = require_release(session, None)
-    return envelope(release, {'published_at': release['published_at'], 'generation': release['generation']})
+    return envelope(release, {'published_at': release['published_at'], 'generation': release['generation'], 'reader_profile': release['reader_profile']})
 
 
 @router.get('/catalog')
@@ -241,14 +243,45 @@ def detail(collection: str, entity_id: str, release_id: uuid.UUID | None = None,
     return envelope(release, detail_payload(session, release, row))
 
 
+def role_companies(session, release, role_id):
+    rows = session.execute(text("""WITH companies AS (
+        SELECT company_id,count(*) OVER () AS company_count
+        FROM research.company_offerings WHERE release_id=:r AND role_id=:id GROUP BY company_id
+        ORDER BY company_id LIMIT 100
+      )
+      SELECT c.entity_id AS company_id,c.name AS company_name,p.entity_id AS product_id,p.name AS product_name,
+             ref.entity_id AS claim_entity_id,ref.claim_id,selected.company_count
+      FROM companies selected
+      JOIN research.company_offerings o ON o.release_id=:r AND o.role_id=:id AND o.company_id=selected.company_id
+      JOIN research.entity_snapshots c ON c.release_id=o.release_id AND c.entity_id=o.company_id
+      JOIN research.entity_snapshots p ON p.release_id=o.release_id AND p.entity_id=o.product_id
+      JOIN research.offering_claims ref ON ref.release_id=o.release_id AND ref.offering_id=o.offering_id
+      ORDER BY c.entity_id,p.entity_id,ref.entity_id,ref.claim_id"""),
+      {'r': release['release_id'], 'id': role_id}).mappings()
+    companies = {}
+    truncated = False
+    for row in rows:
+        truncated = row['company_count'] > 100
+        company = companies.setdefault(row['company_id'], {'id': row['company_id'], 'name': row['company_name'], 'products': {}})
+        product = company['products'].setdefault(row['product_id'],
+            {'id': row['product_id'], 'name': row['product_name'], 'claim_refs': []})
+        ref = {'entity_id': row['claim_entity_id'], 'claim_id': row['claim_id']}
+        if ref not in product['claim_refs']:
+            product['claim_refs'].append(ref)
+    return {'items': [{**item, 'products': list(item['products'].values())} for item in companies.values()],
+            'truncated': truncated}
+
+
 def detail_payload(session, release, row):
     """Same curated reader contract for published content and owner-only previews."""
     entity_id = row['entity_id']
     data = row['data']
     fields = ('definition', 'purpose', 'boundary', 'adoption-conditions', 'bottlenecks', 'substitution-limits', 'question',
               'scope', 'comparisons', 'related-ids', 'diagram-assets', 'gaps', 'aliases', 'listings',
-              'roles', 'research-depth', 'status', 'milestones', 'kpis', 'signals', 'upstream', 'downstream', 'themes', 'segments')
+              'roles', 'status', 'milestones', 'kpis', 'signals', 'upstream', 'downstream', 'themes', 'segments')
     content = {key.replace('-', '_'): data[key] for key in fields if key in data}
+    if release.get('reader_profile') == 'legacy' and 'research-depth' in data:
+        content['research_depth'] = data['research-depth']
     if 'gaps' in content:
         content['gaps'] = reader_gaps(content['gaps'])
     if 'roles' in content:
@@ -275,7 +308,8 @@ def detail_payload(session, release, row):
         content['comparisons'] = [item for item in content['comparisons'] if item['left'] in available and item['right'] in available]
     assets = asset_payload(session, release, data['diagram-assets']) if data.get('diagram-assets') else []
     chain = supply_chain(session, release, row) if row['kind'] == 'application' else None
-    return {**summary(row), 'markdown': row['markdown'], 'content': content, 'claims': claims,
+    representatives = role_companies(session, release, entity_id) if row['kind'] == 'role' else None
+    return {**summary(row), 'representative_companies': representatives, 'markdown': row['markdown'], 'content': content, 'claims': claims,
         'assets': assets, 'chain': chain,
         'chains': [] if chain else chain_memberships(session, release, row),
         'legacy_return': legacy_return(session,release,entity_id),

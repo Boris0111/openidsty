@@ -68,7 +68,9 @@ function detail(entity:ResearchSummary):ResearchDetail{
     trail:entity.kind==='company'?[]:[{id:'segment-thermal',kind:'segment',name:'散熱',url:'/?layer=ai-server&segment=thermal'}]};
   if(entity.kind==='application')return {...base,chain:{question:'熱怎麼送出去？',steps:[{label:'取熱',note:null,products:[{id:'product-cold-plate',name:'冷板',companies:[{id:'company-avc',name:'奇鋐'}]}]},{label:'排熱',note:null,products:[]}],
     other_products:[],diagram:{concept:{id:'concept-thermal-resistance',name:'熱阻'},assets:chainItem.assets}}};
-  if(entity.kind==='product'||entity.kind==='role')return {...base,chains:[{id:chainItem.id,name:chainItem.name,question:chainItem.question,steps:[{label:'取熱',here:true},{label:'排熱',here:false}],products:[{id:'product-cold-plate',name:'冷板'}]}]};
+  if(entity.kind==='role')return {...base,representative_companies:{truncated:false,items:[{id:'company-avc',name:'奇鋐',
+    products:[{id:'product-cold-plate',name:'冷板',claim_refs:[{entity_id:'company-avc',claim_id:'claim-company-avc'}]}]}]}};
+  if(entity.kind==='product')return {...base,chains:[{id:chainItem.id,name:chainItem.name,question:chainItem.question,steps:[{label:'取熱',here:true},{label:'排熱',here:false}],products:[{id:'product-cold-plate',name:'冷板'}]}]};
   if(entity.kind==='company')return {...base,content:{roles:[{segment_id:'segment-thermal',description:'散熱角色'}],listings:[{ticker:entity.id==='company-tsmc'?'2330.TW':'3017.TW',market:'TW'}]}};
   if(entity.kind==='segment')return {...base,legacy_return:{url:'/?layer='+layers[entity.id.slice(8)]+'&segment='+entity.id.slice(8),label:'回到「'+entity.name+'」產業地圖'}};
   return base;
@@ -88,9 +90,7 @@ const directory=(kind:string)=>{
   if(['company','product','role'].includes(kind))filters.category={'application-liquid-cooling':kind==='company'?['company-avc']:items.map(item=>item.id)};
   return {release_id:RELEASE,schema_version:SCHEMA,items,filters};
 };
-const column=(id:string)=>envelope({...byId[id],roles:[{segment_id:'segment-thermal',description:'散熱角色'}],
-  products:id==='company-avc'?[{company_id:id,product_id:'product-cold-plate',name:'冷板',role_id:'role-cold-plate-maker',role_name:'冷板供應商',conditions:['合成'],n:1}]:[],
-  risks:'集中風險。',business_model:'合成業務模式。',claims:[],gaps:[],research_depth:'basic',truncated:false});
+
 const aliases:[string,string,string][]=([['2330','2330','company-tsmc'],['3017','3017','company-avc'],['AVC','avc','company-avc'],['TSMC','tsmc','company-tsmc'],
   ['Cold Plate','cold plate','product-cold-plate'],['台積電','台積電','company-tsmc'],['奇鋐','奇鋐','company-avc'],['液冷','液冷','theme-liquid-cooling'],
   ['散熱','散熱','segment-thermal'],['冷板','冷板','product-cold-plate'],['臺積電','台積電','company-tsmc']] as [string,string,string][]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
@@ -105,7 +105,7 @@ export function fixtureFiles():Record<string,unknown>{
   for(const id of Object.keys(names))files[`legacy/segments/${id}.json`]=segment(id);
   files['legacy/themes.json']=[theme];files['legacy/themes/liquid-cooling.json']=theme;files['legacy/themes/liquid-cooling/assessment.json']=assessment;
   files[`legacy/technical-documents/${document.id}.json`]=document;
-  files['v2/manifest.json']=envelope({published_at:PUBLISHED,generation:1});
+  files['v2/manifest.json']=envelope({published_at:PUBLISHED,generation:1,reader_profile:'concept-v1'});
   for(const entity of entities){
     files[`v2/${collection[entity.kind]}/${entity.id}.json`]=envelope(detail(entity));
     files[`v2/graphs/${entity.id}.json`]=envelope(graph(entity));
@@ -114,10 +114,9 @@ export function fixtureFiles():Record<string,unknown>{
   files['v2/chains.json']=envelope({items:[chainItem]});
   for(const id of Object.keys(names))files[`v2/chains/segment-${id}.json`]=envelope({items:id==='thermal'?[chainItem]:[]});
   files['v2/documents/document-cold-plate/rev-1.json']=envelope(citation);
-  for(const id of ['company-avc','company-tsmc'])files[`v2/compare/${id}.json`]=column(id);
   files['v2/search.json']={release_id:RELEASE,schema_version:SCHEMA,entities:entities.map(entity=>({...entity,roles:entity.kind==='company'?['合成角色']:[]})),aliases};
   files['v2/resolve.json']={release_id:RELEASE,keys:{'2330.TW':{status:200,body:envelope(byId['company-tsmc'])},'3017.TW':{status:200,body:envelope(byId['company-avc'])}}};
-  files['manifest.json']={release_id:RELEASE,schema_version:SCHEMA,published_at:PUBLISHED,generation:1,counts:{companies:2}};
+  files['manifest.json']={release_id:RELEASE,schema_version:SCHEMA,published_at:PUBLISHED,generation:1,reader_profile:'concept-v1',counts:{companies:2}};
   files['export.json']={exported_at:PUBLISHED};
   return files;
 }

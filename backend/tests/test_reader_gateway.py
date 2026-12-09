@@ -6,10 +6,13 @@ from app.reader_gateway import app
 def test_reader_rejects_admin_legacy_host_spoof_and_mutations():
     with TestClient(app, base_url='http://localhost:3015') as client:
         for path in ['/admin','/api/admin/session','/api/admin/drafts','/sources','/api/sources','/coverage','/api/coverage',
-                     '/api/search?q=x','/api/theme-updates?ids=liquid-cooling','/api/companies/2330.TW','/api/compare','/watchlist','/compare',
+                     '/api/search?q=x','/api/theme-updates?ids=liquid-cooling','/api/companies/2330.TW','/api/compare','/watchlist',
                      '/api/docs','/api/openapi.json','/api/v2/%2e%2e/admin/session','/api/v2/%252e%252e/admin/session',
                      '/themes/liquid-cooling/extra','/companies/3324.TW/extra','/api/themes/../admin']:
             assert client.get(path).status_code==403, path
+        assert client.get('/compare').status_code == 404
+        denied_compare = client.get('/api/v2/compare', headers={'If-None-Match': 'W/"old"'})
+        assert denied_compare.status_code == 404 and denied_compare.headers['cache-control'] == 'no-store'
         assert client.get('/next', headers={'Host':'evil.example'}).status_code==403
         for method in ['POST','PATCH','DELETE','PUT']:
             assert client.request(method,'/next').status_code==403

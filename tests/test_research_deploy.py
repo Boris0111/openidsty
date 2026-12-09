@@ -23,7 +23,7 @@ class ParentTests(unittest.TestCase):
         lab.append_record(deploy_record())
         self.calls, self.head, self.first_parent = [], OLD, [NEW, OLD]
         for name, value in (('guard_problems', []), ('exclusion_conflicts', []), ('running_containers', {}),
-                            ('listening_ports', set())):
+                            ('listening_ports', set()), ('running_services', {}), ('required_reader_profile', 'legacy')):
             patcher = mock.patch.object(lab, name, return_value=value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -61,6 +61,14 @@ class ParentTests(unittest.TestCase):
             lab.deploy(NEW)
         self.assertFalse(any(c[0] == 'child' or c[:2] == ['git', 'checkout'] for c in self.calls))
         self.assertFalse(lab.HANDOVER.exists())
+
+    def test_concept_head_refuses_old_reader_before_checkout(self):
+        with mock.patch.object(lab, 'running_services', return_value={'db': {'container': 'db1'}}), mock.patch.object(
+                lab, 'commit_info', return_value=target_info(NEW)), mock.patch.object(
+                lab, 'required_reader_profile', return_value='concept-v1'):
+            with self.assertRaisesRegex(lab.Refused, 'requires reader profile concept-v1'):
+                lab.deploy(NEW)
+        self.assertFalse(any(call[:2] == ['git', 'checkout'] for call in self.calls))
 
     def test_target_version_script_takes_over(self):
         lab.deploy(NEW, force=True)
@@ -151,6 +159,7 @@ class TargetHarness(unittest.TestCase):
                  'commit_info': lambda commit: self.target,
                  'running_services': lambda project: self.running,
                  'alembic_version': lambda container: self.db_version,
+                 'required_reader_profile': lambda container: 'legacy',
                  'prefect_runs': self.prefect,
                  'wait_for_idle': lambda: self.log('wait') or self.still,
                  'validate': lambda tag: self.log('validate', tag) or {},

@@ -343,3 +343,10 @@ code review 修正（tasks group 8）改動了部署、回退、備份與演練�
 | 防護與遮蔽 | 與 7.8 相同：worktree 內 `deploy`、`setup` 在改變任何狀態前拒絕，故意失敗的演練步驟中演練祕密出現 0 次 |
 
 **順帶發現（正式 Prefect，非本 change 造成）**：`research-publication-reconciliation/minute` 有一筆 flow run 自 2026-10-21 停在 PENDING／Submitting，這個 deployment 最後一次完成是 2026-10-22。`deploy` 原本把 PENDING 也算忙碌，會因此擋住所有部署；已改為只計 RUNNING 與 CANCELLING。那筆卡住的 run 要由 Boris 決定如何處理。
+
+
+## 概念版的部署與回退
+
+新 image 中繼資料與部署紀錄記下支援的 reader profile。首次發布概念版前，資料庫仍使用 `legacy` 讀者契約。首版發布後，資料庫以 `first_concept_release_id` 持續要求 `concept-v1`。部署與回退會在替換服務前檢查相容性。目標 image 支援 `concept-v1` 時可依既有 Alembic 與 Prefect 相容規則進行回退。
+
+首版發生事故時，使用支援 `concept-v1` 的修正版 image。需從備份復原時，先在演練環境還原，核對已發布概念版、版本限制和舊固定連結的 410，再依正式復原流程開放服務。

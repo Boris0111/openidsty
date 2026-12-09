@@ -31,7 +31,7 @@ TREE = ROOT / '.work/research-scale/tree'
 COMPANIES, RELATIONS = 300, 3000
 DAY = '2026-10-19'
 SOURCE = 'synthetic-load-test'
-HEADINGS = ('供應角色', '研究界線', '產品與用途', '商業模式', '客戶與供應商', '競爭與替代', '業務曝險', '風險', '財務可取性')
+HEADINGS = ('供應角色',)
 DB = ['docker', 'exec', '-i', 'industryflow-research-drill-db-1', 'psql', '-U', 'industry', '-d', 'industry_research',
       '-v', 'ON_ERROR_STOP=1', '-At']
 
@@ -58,7 +58,7 @@ def build_tree():
     for index, entity in enumerate(synthetic, 1):
         front = {'schema-version': 'research-v1', 'entity-id': entity, 'kind': 'company', 'name-zh': f'合成測試公司 {index:03d}',
                  'aliases': [], 'summary': '效能測試用的合成公司，不代表任何真實企業。', 'legacy-keys': [], 'listings': [],
-                 'source-identifiers': [], 'research-depth': 'deep', 'reviewed': DAY, 'roles': [],
+                 'source-identifiers': [], 'reviewed': DAY, 'roles': [],
                  'claims': [{'id': 'synthetic-basis', 'statement': '此主張只供效能測試，引用合成來源。', 'confidence': 'well-supported',
                              'conditions': ['合成負載測試資料'], 'reviewed': DAY,
                              'evidence': [{'source-id': SOURCE, 'url': 'https://example.com/synthetic-load-test', 'locator': '合成測試',
@@ -79,18 +79,18 @@ def build_tree():
     relations = yaml.safe_load((maps / 'research-relations.yaml').read_text(encoding='utf-8'))
     for index, entity in enumerate(synthetic):
         relations['taxonomy'].append({'id': f'taxonomy-{entity}', 'parent': roles[index % len(roles)], 'child': entity})
+    products = sorted(path.stem for path in (maps / 'products').glob('*.md'))
     rng, pairs = random.Random(92), {tuple(sorted((r['source'], r['target']))) for r in relations['relations']}
     while len(relations['relations']) < RELATIONS:
         source = rng.choice(synthetic)
-        target = rng.choice(real) if rng.random() < 0.3 else rng.choice(synthetic)
+        target = rng.choice(products)
         pair = tuple(sorted((source, target)))
         if source == target or pair in pairs:
             continue
         pairs.add(pair)
-        supply = rng.random() < 0.5
         relations['relations'].append({
             'id': f'relation-synth-{len(relations["relations"]):04d}', 'source': source, 'target': target,
-            'kind': 'named-supply' if supply else 'competition', 'direction': 'directed' if supply else 'symmetric',
+            'kind': 'capability', 'direction': 'directed',
             'mechanism': '合成負載測試關係', 'conditions': ['合成負載測試資料'], 'confidence': 'well-supported', 'reviewed': DAY,
             'claim-refs': [{'entity-id': source, 'claim-id': 'synthetic-basis'}]})
     (maps / 'research-relations.yaml').write_text(yaml.safe_dump(relations, allow_unicode=True, sort_keys=False, width=1000),

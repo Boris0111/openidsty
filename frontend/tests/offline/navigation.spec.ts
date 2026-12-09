@@ -36,8 +36,7 @@ test('tracked public routes work without a backend', async ({page, request}) => 
   await page.goto('/companies/2330.TW');
   await expect(page.getByRole('heading', {name: '無法開啟這家公司的研究'})).toBeVisible();
   await expect(page.getByRole('link', {name: '前往公司索引'})).toHaveAttribute('href', '/next?view=companies');
-  await page.goto('/compare?tickers=NVDA,AMD');
-  await expect(page).toHaveURL(/\/next\?view=compare/);
+  expect((await page.goto('/compare?tickers=NVDA,AMD'))?.status()).toBe(404);
   await expect(nav.getByRole('link', {name: '公司比較'})).toHaveAttribute('aria-current', 'page');
   expect(unexpected).toEqual([]); expect(errors).toEqual([]);
 });

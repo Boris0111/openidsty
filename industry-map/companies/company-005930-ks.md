@@ -4,7 +4,7 @@ entity-id: company-005930-ks
 kind: company
 name-zh: 三星電子
 aliases: []
-summary: 三星電子的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 三星電子在記憶體、晶圓代工環節的角色包括HBM 與 DRAM、先進製程代工。
 legacy-keys:
 - 005930.KS
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-memory
@@ -29,14 +28,10 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「HBM 與 DRAM、先進製程代工」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- HBM 與 DRAM
-- 先進製程代工
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 記憶體：HBM 與 DRAM。
+- 晶圓代工：先進製程代工。
