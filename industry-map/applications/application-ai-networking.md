@@ -20,7 +20,7 @@ substitution-limits:
 flow-steps:
 - label: 機櫃內
   note: 依加速器／主機拓樸查板端 PCIe／CXL 與短距媒介。
-  products: [product-retimer, product-active-electrical-cable, product-datacenter-network-adapter]
+  products: [product-retimer, product-smart-cable-module, product-active-electrical-cable, product-datacenter-network-adapter]
 - label: 機櫃間
   note: 交換端依架構用光模組或銅纜。DSP 與雷射屬模組內外的元件，磊晶是晶粒上游。
   products: [product-ethernet-switch-asic, product-datacenter-switch, product-optical-transceiver, product-fiber-cable-assembly, product-optical-dsp, product-inp-laser-chip, product-optical-epiwafer]

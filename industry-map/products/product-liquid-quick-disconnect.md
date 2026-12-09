@@ -33,4 +33,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[液路快接頭](/next?focus=role-liquid-quick-disconnect)。依既有環節角色列入的代表公司：[安費諾](/next?focus=company-aph)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[液路快接頭](/next?focus=role-liquid-quick-disconnect)。依既有環節角色列入的代表公司：[安費諾](/next?focus=company-aph)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

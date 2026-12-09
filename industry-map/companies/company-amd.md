@@ -5,7 +5,7 @@ kind: company
 name-zh: 超微
 aliases:
 - Advanced Micro Devices
-summary: 超微的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 超微在運算晶片環節的角色包括MI 系列 GPU。
 legacy-keys:
 - AMD
 listings:
@@ -18,7 +18,6 @@ listings:
 source-identifiers:
 - provider: sec-cik
   value: '2488'
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-compute
@@ -28,13 +27,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「MI 系列 GPU」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- MI 系列 GPU
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 運算晶片：MI 系列 GPU。

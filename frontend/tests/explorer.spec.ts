@@ -108,7 +108,7 @@ test('mobile readable list, immediate reading, local map, fullscreen and keyboar
 test('old company and comparison URLs open the new research pages',async({page})=>{
   await page.goto('/companies/2330.TW');await expect(page).toHaveURL(/focus=company-tsmc/);await expect(page.locator('.rs-detail > h2')).toHaveText('台積電');
   await expect(page.getByRole('navigation',{name:'主要導覽'}).getByRole('link',{name:'公司',exact:true})).toHaveAttribute('aria-current','page');
-  await page.goto('/compare?tickers=NVDA,AMD');await expect(page).toHaveURL(/\/next\?view=compare/);
+  expect((await page.goto('/compare?tickers=NVDA,AMD'))?.status()).toBe(404);
   await page.goto('/companies/UNKNOWN');await expect(page.getByRole('heading',{name:'無法開啟這家公司的研究'})).toBeVisible();
 });
 

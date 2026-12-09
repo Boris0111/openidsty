@@ -30,7 +30,7 @@ flow-steps:
 claims: []
 gaps:
 - status: not-researched
-  reason: 代表公司依既有環節角色列出；各公司在此應用的產品能力、客戶與收入尚待逐家深研。
+  reason: 代表公司依既有環節角色列出；各公司的產品交付範圍尚待逐家核對。
 ---
 
 ## 定義與用途

@@ -32,4 +32,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[先進邏輯代工](/next?focus=role-advanced-logic-foundry)。依既有環節角色列入的代表公司：[台積電](/next?focus=company-tsmc)、[三星電子](/next?focus=company-005930-ks)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[先進邏輯代工](/next?focus=role-advanced-logic-foundry)。依既有環節角色列入的代表公司：[台積電](/next?focus=company-tsmc)、[三星電子](/next?focus=company-005930-ks)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

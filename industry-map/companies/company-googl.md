@@ -6,7 +6,7 @@ name-zh: 谷歌
 aliases:
 - Google
 - Alphabet
-summary: 谷歌的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 谷歌在運算晶片、資料中心與雲端業者環節的角色包括自研 TPU、超大規模雲端業者。
 legacy-keys:
 - GOOGL
 listings:
@@ -19,7 +19,6 @@ listings:
 source-identifiers:
 - provider: sec-cik
   value: '1652044'
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-compute
@@ -33,14 +32,10 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「自研 TPU、超大規模雲端業者」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 自研 TPU
-- 超大規模雲端業者
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 運算晶片：自研 TPU。
+- 資料中心與雲端業者：超大規模雲端業者。

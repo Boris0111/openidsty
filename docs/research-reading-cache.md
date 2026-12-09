@@ -48,3 +48,6 @@ npx playwright test research-cache.spec.ts research-dynamic.spec.ts research-ser
 ```
 
 合成快取／新版提示與中斷測試只 mock 瀏覽器 API，DB 測試只使用獨立 test DB。Application 的既有研究及 1793 筆真實財務沒有改寫，沒有為截圖建立假發布或新財務。工程畫面存於忽略的 `.work/research-cache-review/`，不等同 Boris 的閱讀驗收。
+
+
+首次概念版發布後，舊研究固定請求回 410。讀者前端在收到 `release-retired` 時清除該版記憶體快取，轉而查詢新版入口。仍可讀的固定概念版繼續使用 ETag。原公司比較 API 回 404。

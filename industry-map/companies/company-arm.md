@@ -4,7 +4,7 @@ entity-id: company-arm
 kind: company
 name-zh: 安謀
 aliases: []
-summary: 安謀的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 安謀在EDA 工具與矽智財環節的角色包括處理器架構授權。
 legacy-keys:
 - ARM
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-eda-ip
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「處理器架構授權」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 處理器架構授權
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- EDA 工具與矽智財：處理器架構授權。

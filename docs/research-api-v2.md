@@ -4,7 +4,7 @@ Legacy `/api/*` 與新版 `/api/v2/*` 並存。新版使用獨立 reader pool、
 
 | GET 路徑 | 行為 |
 |---|---|
-| `/api/v2/manifest` | active release、schema、published_at、generation；no-store |
+| `/api/v2/manifest` | active release、schema、published_at、generation、reader_profile；no-store |
 | `/api/v2/catalog` | 應用／環節／角色／題材／產品／術語／研究分類，可分頁；分類邊最多 400，超限明示 links_truncated |
 | `/api/v2/chains` | 每個應用視為一條供應鏈，回傳 id、名稱、摘要、`question`、步驟標籤、所屬環節與圖解資產（最多 200 筆）；可用 `segment=segment-…` 篩選，格式不符回 422。固定 release 時與目錄一樣長快取 |
 | `/api/v2/{companies,products,themes,concepts,research,applications,roles,segments}` | 目錄；limit 預設 50、最大 100，回 items／next_cursor／has_more；不依賴搜尋才找到物件 |
@@ -14,7 +14,11 @@ Legacy `/api/*` 與新版 `/api/v2/*` 並存。新版使用獨立 reader pool、
 
 除 manifest 外皆接受 `release_id=<UUID>`；省略只在請求開始時取 active release。每個成功回應為 `{release_id,schema_version,data}`，讀者頁應保存這個 release_id 後再請求其他物件，避免混版。
 
+首次啟用 `concept-v1` 後，所有 `legacy` 固定版本都回 HTTP 410、`release-retired` 與 `Cache-Control: no-store`。此判斷先於 ETag 驗證，涵蓋搜尋、圖、文件引用、資產、事件與收藏更新。未知或尚未發布的版本回 404。仍可讀的固定概念版可在內容相同時回 304。取得新版入口請讀 manifest。
+
 清單可以 `market=TW`、`role=role-...` 或 `category=...` 篩選。公司市場依 listing，未上市公司不捏造市場；role 同時支援新 offering 與既有 segment 基本索引，category 經分類子樹查詢，公司也納入 offering 的 role／product 位於該子樹的項目。能力對應不代表具名交易。Cursor 綁定 release／collection／篩選；條件改變回 409，格式錯誤或 limit 超額回 422。SQL 使用索引、LIMIT 與參數綁定，不將完整名單載到 Python 後再篩選。
+
+角色詳情的 `representative_companies` 以同版 `offerings` 彙整代表公司。每家公司列出產品與可在同版詳情查閱的 `claim_refs`。最多 100 家，超過時 `truncated` 為 true，可用角色條件查公司目錄。
 
 詳情另含 `legacy_return: {url,label} | null`：由同一 release 的分類祖先找到既有 segment，提供中文返回標籤及本站地圖 layer／segment URL；無對應即 null，不按名稱猜測。此欄位不開放 raw mappings 或維護資料。完整閱讀操作見 [讀者導覽](research-navigation.md)。
 
@@ -35,7 +39,7 @@ Legacy `/api/*` 與新版 `/api/v2/*` 並存。新版使用獨立 reader pool、
 
 固定文件的 revision_id 使用不可變 hash；舊 manifest 的 version key 在同一 published release 內只有一個對應時亦可解析，回應帶正式 revision_id。`latest` 不解析；不能用新版本替代失效的舊引用。未被引用的 manifest 版本與未發布文件不提供讀者存取。
 
-詳情的主張／證據與相關分類各有回應上限，超過時 `truncated=true` 明示；一般研究仍保留完整 Markdown。圖形與搜尋見下方契約；事件、觀察及公司比較見 [動態讀取 API](research-dynamic-api.md)。收藏更新依後續 task 實作，沒有用空成功回應冒充功能。已完成 release pin、manifest 採用、ETag 及有界的請求合併，見 [版本與快取](research-reading-cache.md)。
+詳情的主張／證據與相關分類各有回應上限，超過時 `truncated=true` 明示；一般研究仍保留完整 Markdown。圖形與搜尋見下方契約；事件與觀察見 [動態讀取 API](research-dynamic-api.md)。收藏更新依後續 task 實作，沒有用空成功回應冒充功能。已完成 release pin、manifest 採用、ETag 及有界的請求合併，見 [版本與快取](research-reading-cache.md)。
 
 詳情的 `related` 同時包含 taxonomy 相鄰項目、作者 `related-ids` 與 `comparisons` 左右對象的中文摘要，最多 100 筆，全部取自同一 release。`content.related_ids`／`content.comparisons` 只保留已解析於該次範圍的引用；沒有對應不能向其他 release 補查或洩漏未發布主體。固定引用的讀者操作見 [內容閱讀](research-content-reading.md)。
 

@@ -46,7 +46,7 @@ def test_same_git_commit_rebuild_retains_content_dates_and_evidence():
     assert all(t['data']['assessment']['evidence'] for t in themes)
     assert all('https://' in t['markdown'] for t in themes)
     assert len(first['documents']) == 8
-    assert sum(c['review_status'] == 'candidate' for c in first['legacy_relations']) == 1
+    assert first['reader_profile'] == 'concept-v1' and first['legacy_relations'] == []
     assert len(first['indicator_definitions']['indicators']) == 9
 
 

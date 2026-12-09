@@ -9,7 +9,7 @@
 | 產業地圖與環節閱讀 | 事件、事件候選、傳聞觀察 |
 | 供應鏈、公司、產品、供應角色、術語、研究頁 | 題材指標數值、判讀版本歷史 |
 | 題材全文、目前判讀與里程碑 | 此裝置收藏與更新檢查 |
-| 關係圖、搜尋、公司比較 | 資料覆蓋、來源設定與執行狀態 |
+| 關係圖、搜尋 | 公司比較、公司對公司連線、資料覆蓋、來源設定與執行狀態 |
 | 研究引用的文件出處與摘錄 | 草稿、後台與所有 `/api` |
 
 匯出時會刪除以下欄位：
@@ -37,7 +37,7 @@
 cd frontend
 npm run build:static -- --snapshot ../public-snapshot/<release_id>
 
-# 3. 和正式 API 逐一比對搜尋、目錄篩選、公司比較、resolve、研究詳情與關係圖
+# 3. 和正式 API 逐一比對搜尋、目錄篩選、resolve、研究詳情與關係圖
 node scripts/snapshot-parity.mjs --snapshot ../public-snapshot/<release_id>
 
 # 4. 保存這一版的輸出，回復時使用（public-snapshot/ 不進 Git）
@@ -89,7 +89,7 @@ Netlify 免費方案以點數計費，部署與流量都會扣點，超額會暫
 
 在公開網址檢查以下事項：
 
-- 地圖、公司、題材、搜尋、比較都能讀。
+- 地圖、公司、角色、題材與搜尋都能讀。
 - 開發者工具的網路分頁沒有 `/api` 請求。
 - `curl -I https://<網址>/` 有 `X-Content-Type-Options`、`Content-Security-Policy`。
 - `curl -I https://<網址>/_next/static/...` 帶有 `immutable`。
@@ -98,7 +98,7 @@ Netlify 免費方案以點數計費，部署與流量都會扣點，超額會暫
 
 公開版有問題時，有兩種回復方式：
 
-- 重新部署前一份保存的 `public-snapshot/<release_id>-site`，或使用主機的「回復到先前部署」。
+- 重新部署前一份符合 `concept-v1` 的 `public-snapshot/<release_id>-site`。
 - 只想回到前一個研究版本時，對該版本的快照重新執行步驟 2 到 4。
 
 兩種方式都不影響私人研究服務。
@@ -115,3 +115,8 @@ Netlify 免費方案以點數計費，部署與流量都會扣點，超額會暫
   - `frontend/tests/static/`
   - `frontend/scripts/snapshot-parity.mjs`
 - **CI**：以 `frontend/tests/static/fixture-snapshot.ts` 的合成快照建置公開版，並跑靜態頁面測試。
+
+
+## 首次概念版公開切換
+
+部署前記錄站方仍可管理的舊部署網址與自訂網域，保存可回復的概念版輸出。部署後先測試新版公司、角色與來源連結，再以舊固定版本 URL 核對新版導覽。確認 `/compare` 回 404，`/next?view=compare` 顯示未知檢視。撤下舊部署並清除管理範圍內與舊部署相關的 CDN 快取，包含舊 HTML、固定研究資料與資產路徑。逐一請求已盤點的 URL，保存狀態碼、部署 ID 與查核時間。

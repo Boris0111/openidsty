@@ -4,7 +4,7 @@ entity-id: company-3436-t
 kind: company
 name-zh: SUMCO
 aliases: []
-summary: SUMCO的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: SUMCO在半導體材料環節的角色包括矽晶圓。
 legacy-keys:
 - 3436.T
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-materials
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「矽晶圓」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 矽晶圓
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 半導體材料：矽晶圓。

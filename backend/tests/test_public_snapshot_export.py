@@ -15,6 +15,7 @@ def read(root, relative):
     return json.loads((root / relative).read_text(encoding='utf-8'))
 
 
+@pytest.mark.parametrize('v2', ['concept-v1'], indirect=True)
 def test_export_matches_database_and_repeats_byte_for_byte(v2, tmp_path):
     client, data = v2
     session = data['session']
@@ -35,16 +36,27 @@ def test_export_matches_database_and_repeats_byte_for_byte(v2, tmp_path):
     resolve = read(first, 'v2/resolve.json')['keys']
     assert resolve['TEST']['status'] == 200 and resolve['TEST']['body']['data']['id'] == company
     assert resolve['AMBIGUOUS']['status'] == 409 and resolve['1234.TW']['body']['data']['id'] == company
-    pair = client.get('/api/v2/compare', params={'company_ids': ','.join(data['keys'][:2]), 'release_id': data['release']}).json()['data']['companies']
-    assert [read(first, f'v2/compare/{key}.json')['data'] for key in data['keys'][:2]] == pair
+    role = data['role']
+    api_role = client.get(f'/api/v2/roles/{role}', params={'release_id': data['release']}).json()
+    assert read(first, f'v2/roles/{role}.json') == api_role
+    assert api_role['data']['representative_companies']['items'][0]['id'] == company
+    assert not (first / 'v2/compare').exists()
     search = read(first, 'v2/search.json')
     assert ['台積電', '台積電', company] in search['aliases'] and data['keys'][2] not in {row['id'] for row in search['entities']}
     assert (first / f'v2/documents/{data["doc"]}/{data["cited"]}.json').exists()
     assert not (first / f'v2/documents/{data["private_doc"]}').exists()
 
 
+@pytest.mark.parametrize('v2', ['concept-v1'], indirect=True)
 def test_export_refuses_a_release_that_is_not_published_now(v2, tmp_path):
     _, data = v2
     with pytest.raises(SnapshotError):
         export(tmp_path, release_id=data['ready'], session=data['session'])
+    assert not any(tmp_path.iterdir())
+
+
+def test_export_refuses_legacy_head(v2, tmp_path):
+    _, data = v2
+    with pytest.raises(SnapshotError, match='概念版'):
+        export(tmp_path, session=data['session'])
     assert not any(tmp_path.iterdir())

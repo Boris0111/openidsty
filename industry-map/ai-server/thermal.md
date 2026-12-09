@@ -100,7 +100,7 @@ technical-profile:
 
 ## 玩家格局
 
-台股的奇鋐（3017.TW）以 VC、氣冷模組及整體散熱供應能力列為主要玩家；雙鴻（3324.TW）覆蓋冷板與液冷迴路組件；建準（2421.TW）著重風扇，受惠條件取決於殘餘氣冷負載與產品升級。美股 Vertiv（VRT）偏向機房、機櫃熱管理與 CDU，與晶片冷板廠的收入邊界不同。Boyd（PRIVATE:boyd）提供冷板及液冷系統，保留非上市主體鍵以表示實際供應角色，不能把該鍵當可交易代號。`led_by: [TW]` 描述台灣在伺服器散熱零組件的供應地位，並不宣稱台灣主導所有設施冷卻設備。[Boyd 液冷迴路說明](https://cn.boydcorp.com/about-boyd/resources/technical-papers-and-guides/coolant-distribution-unit-technical-paper.html)。
+台股的奇鋐（3017.TW）以 VC、氣冷模組及整體散熱供應能力列為主要玩家；雙鴻（3324.TW）覆蓋冷板與液冷迴路組件；建準（2421.TW）著重風扇，受惠條件取決於殘餘氣冷負載與產品升級。美股 Vertiv（VRT）偏向機房、機櫃熱管理與 CDU，與晶片冷板廠的收入邊界不同。原 Boyd 熱管理業務曾供應冷板與液冷系統。其非上市鍵記錄歷史身分，2026 年 3 月業務移轉後的公司定位見[公司概覽](/next?focus=company-boyd)。`led_by: [TW]` 描述台灣在伺服器散熱零組件的供應地位，並不宣稱台灣主導所有設施冷卻設備。[Boyd 液冷迴路說明](https://cn.boydcorp.com/about-boyd/resources/technical-papers-and-guides/coolant-distribution-unit-technical-paper.html)。
 
 ## 傳導鏈
 

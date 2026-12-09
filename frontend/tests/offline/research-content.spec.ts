@@ -18,20 +18,20 @@ async function fixtures(page:Page,failed=false){
     else if(pathname==='graphs')data={root:url.searchParams.get('root'),nodes:[],edges:[],truncated:false,continue_from:[]};
     else if(pathname==='events'||pathname==='observations')data={as_of:'2026-10-17T12:00:00Z',items:[],has_more:false,next_cursor:null};
     else if(pathname.startsWith('documents/'))data={...source,document_kind:'draft',published:'2025-01-01',read_scope:'只讀第一章，未核對量產',locators:[{id:'chapter-one',page:4,section:'合成章節',excerpt:'合成合法摘錄，僅供測試固定版本。'},{id:'chapter-two',excerpt:'不應顯示的另一章'}],parser_error:'不得顯示的維護資料'};
-    else if(pathname.startsWith('companies/'))data={...company,markdown:['供應角色','研究界線','產品與用途','商業模式','客戶與供應商','競爭與替代','業務曝險','風險','財務可取性'].map(heading=>'## '+heading+'\n\n合成'+heading+'說明，僅用於流程測試。').join('\n\n'),content:{roles:roles.map(row=>({segment_id:row.id,description:'合成跨環節角色'}))},claims:[claim],related:roles,assets:[],truncated:false};
+    else if(pathname.startsWith('companies/'))data={...company,markdown:['供應角色','商業模式'].map(heading=>'## '+heading+'\n\n合成'+heading+'說明，僅用於流程測試。').join('\n\n'),content:{roles:roles.map(row=>({segment_id:row.id,description:'合成跨環節角色'}))},claims:[claim],related:roles,assets:[],truncated:false};
+    else if(pathname.startsWith('roles/'))data={...summary('role-sample','冷板供應角色'),markdown:'',content:{},claims:[],related:[product,company],assets:[],truncated:false,
+      representative_companies:{truncated:false,items:[{id:company.id,name:company.name,products:[{id:product.id,name:product.name,claim_refs:[{entity_id:company.id,claim_id:claim.id}]}]}]}};
     else if(pathname.startsWith('products/'))data={...product,markdown:'## 定義與用途\n\n完整產品研究：材質與壓降需一起驗證。\n\n## 供應角色與公司\n\n[合成公司](/next?focus=company-sample)',content:{},claims:[claim],related:[company],assets:[],truncated:false};
     else data={...summary('concept-sample','合成技術圖解'),markdown:'## 中文解釋\n\n原創圖解的說明。\n\n## 適用範圍\n\n僅為合成測試。',content:{scope:'限於同一設備邊界',comparisons:[{left:product.id,right:other.id,conditions:['相同回路與流量'],limitations:['兩者互補，不可用額定量排名']}]},claims:[claim],related:[product,other,company],assets:['desktop','mobile'].map(kind=>({id:'asset-test-'+kind,url:'/api/v2/assets/'+kind+'?release_id='+release,alt:'合成研究圖解',attribution:'合成原創資產'})),truncated:false};
     return route.fulfill({json:{release_id:release,schema_version:'research-v1',data}});
   });return requests;
 }
 
-test('公司模板保留八項實質段落與跨環節角色，不增空白研究或內部資訊',async({page})=>{
+test('公司概覽合併跨環節角色並顯示已知商業模式',async({page})=>{
   await fixtures(page);await page.goto('/next?focus=company-sample');
   await expect(page.locator('.rs-company-roles a')).toHaveText(['運算','網通']);
-  const nav=page.getByRole('navigation',{name:'公司研究內容'});await expect(nav.getByRole('link')).toHaveCount(9);
-  await nav.getByRole('link',{name:'商業模式',exact:true}).click();await expect(page).toHaveURL(/#rs-section-company-sample-/);
-  await expect(page.getByRole('heading',{name:'商業模式',exact:true})).toBeInViewport();
-  for(const heading of ['產品與用途','客戶與供應商','競爭與替代','業務曝險','風險','財務可取性'])await expect(page.getByRole('heading',{name:heading,exact:true})).toBeAttached();
+  await expect(page.getByRole('heading',{name:'商業模式',exact:true})).toBeVisible();
+  for(const heading of ['客戶與供應商','業務曝險','財務可取性'])await expect(page.getByRole('heading',{name:heading,exact:true})).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText(/parser_error|不得顯示的維護資料|進階資訊|待核對佇列/);
 });
 
@@ -62,4 +62,14 @@ test('引用按需讀固定版本、章節與頁碼，失效保留研究而不�
 test('圖解失效仍有原創說明、技術條件與來源',async({page})=>{
   await fixtures(page);await page.route('**/api/v2/assets/**',route=>route.abort());await page.goto('/next?focus=concept-sample');
   await expect(page.getByText('圖解目前無法讀取，可先閱讀下方說明與來源。')).toBeVisible();await expect(page.locator('.rs-prose')).toContainText('原創圖解的說明');await expect(page.locator('.rs-citation a')).toBeVisible();
+});
+
+test('角色頁從代表公司連到同版產品與引用',async({page})=>{
+  await fixtures(page);await page.goto('/next?focus=role-sample&release_id='+release);
+  const list=page.locator('.rs-company-links').filter({has:page.getByRole('heading',{name:'代表公司與產品'})});
+  await expect(list.getByRole('link',{name:'測試冷板'})).toHaveAttribute('href',/focus=product-sample/);
+  const sourceLink=list.getByRole('link',{name:'查看主張與來源'});
+  await expect(sourceLink).toHaveAttribute('href',new RegExp('release_id='+release+'#claim-sample$'));
+  await sourceLink.click();
+  await expect(page.locator('#claim-sample')).toContainText('合成測試主張');
 });

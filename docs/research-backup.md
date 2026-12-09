@@ -166,3 +166,6 @@ close-research-backup-and-exclusion-gaps task 5，從該 change 的 worktree 執
 | 20261018T215359Z | 工作排程器 `Start-ScheduledTask` | ok（LastTaskResult 0），D 槽副本相符 | 52.4 秒 |
 
 下一次自動執行：2026-10-20 03:30（本機時間）。
+
+
+首次發布概念版後，隔離復原時須以支援 `concept-v1` 的 image 啟動讀者服務。使用含概念版 head 與 `first_concept_release_id` 的備份，並在演練環境驗證新概覽及舊固定版本的 410。需要重建首版時，先在隔離環境還原資料、完成合規概念版發布及檢查，再開放正式服務。

@@ -256,6 +256,8 @@ def restore(backup, baseline=None):
     compose('exec', '-T', 'db', 'rm', '/tmp/restore.dump', tag=tag)
     tool = ('--profile', 'tools', 'run', '--rm', '--no-deps', '-T', 'bootstrap')
     compose(*tool, 'python', '-m', 'app.research_roles', tag=tag)
+    lab.refuse_if(lab.reader_profile_refusals(lab.commit_info(commit), lab.required_reader_profile(db)),
+                  'start the restored reader services')
     timings['database_restored'] = time.time() - started
     # Backups before 2026-10-30 have no prefect.dump. The drill never starts Prefect, so nothing writes to the
     # restored database and its check below is stable.
@@ -328,6 +330,7 @@ def deploy_rehearsal(commit, force=False, allow_contract=False):
     db = drill_db(baseline[:12])
     version_before = lab.alembic_version(db)
     refusals, added = lab.deploy_refusals(target, version_before, [], force, allow_contract)
+    refusals += lab.reader_profile_refusals(target, lab.required_reader_profile(db))
     lab.refuse_if(refusals, 'rehearse the deploy')
     protected, preview = protected_snapshot(), preview_snapshot()
     before, _ = db_inventory(db)
@@ -366,6 +369,7 @@ def rollback_rehearsal(commit=None):
     version = lab.alembic_version(db)
     boundary = f'{restored["backup"]} (the backup this drill was restored from)' if restored else None
     refusals = lab.rollback_refusals(target, current, version, [target, current], boundary)
+    refusals += lab.reader_profile_refusals(target, lab.required_reader_profile(db))
     report = {'kind': 'rollback-rehearsal', 'from_commit': current_commit, 'to_commit': target_commit,
               'database_version': version, 'target_head': target['alembic_head'], 'refusals': refusals,
               'worktree_dirty': worktree_dirty()}

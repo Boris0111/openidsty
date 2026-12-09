@@ -1,4 +1,4 @@
-// Compare the public snapshot's computed reads (search, directories, comparison, resolve) and stored files with the
+// Compare the public snapshot's computed reads (search, directories, resolve) and stored files with the
 // private API for the same release. Any difference is listed and exits non-zero.
 // Usage: node scripts/snapshot-parity.mjs --snapshot <public-snapshot/<release_id>> [--api http://127.0.0.1:8010]
 import {readFileSync,existsSync} from 'node:fs';
@@ -74,14 +74,6 @@ for(const collection of ['segments','applications','roles','products','companies
 }
 
 const companies=index.entities.filter(entity=>entity.kind==='company').map(entity=>entity.id);
-const groups=[[companies[0]],[companies[0],companies[0]],companies.slice(0,5)];
-for(let n=0;n<300;n++)groups.push(pick(companies,2+Math.floor(random()*3)));
-for(const ids of groups){
-  const params={company_ids:ids.join(','),release_id:release};
-  const [expected,actual]=[await remote(key('/api/v2/compare',params)),await local(key('/api/v2/compare',params))];
-  record('compare',ids.join(','),{status:expected.status,body:expected.status===200?expected.body:expected.body?.code},{status:actual.status,body:actual.status===200?actual.body:actual.body?.code});
-}
-
 const resolveKeys=[...Object.keys(read('v2/resolve.json').keys),...companies,'NO-SUCH-TICKER'];
 for(const value of resolveKeys){
   const params={kind:'company',key:value};

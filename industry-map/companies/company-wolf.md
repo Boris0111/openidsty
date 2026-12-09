@@ -4,7 +4,7 @@ entity-id: company-wolf
 kind: company
 name-zh: Wolfspeed
 aliases: []
-summary: Wolfspeed的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: Wolfspeed在功率與分離式元件環節的角色包括碳化矽基板與元件。
 legacy-keys:
 - WOLF
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-power-discrete
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「碳化矽基板與元件」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 碳化矽基板與元件
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 功率與分離式元件：碳化矽基板與元件。

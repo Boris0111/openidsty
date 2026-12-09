@@ -5,9 +5,9 @@ kind: role
 name-zh: 電訊號連接晶片與主動線材
 aliases:
 - electrical connectivity
-summary: 供應重定時、橋接晶片與主動電纜的角色。
+summary: 供應重定時、橋接晶片、智慧線纜模組與主動電纜的角色。
 reviewed: '2026-10-18'
-definition: 設計延伸電訊號距離的重定時、橋接晶片與主動電纜。
+definition: 設計延伸電訊號距離的重定時、橋接晶片、智慧線纜模組與主動電纜。
 purpose: 辨認可彼此替換的供應者，再進入產品與公司研究。
 boundary: 不含光元件與交換晶片。
 adoption-conditions:
@@ -24,7 +24,7 @@ gaps:
 
 ## 定義與用途
 
-設計延伸電訊號距離的重定時、橋接晶片與主動電纜。主要產品類別：[重定時與橋接晶片](/next?focus=product-retimer)、[主動電纜](/next?focus=product-active-electrical-cable)。
+設計延伸電訊號距離的重定時、橋接晶片、智慧線纜模組與主動電纜。主要產品類別：[重定時與橋接晶片](/next?focus=product-retimer)、[智慧線纜模組](/next?focus=product-smart-cable-module)、[主動電纜](/next?focus=product-active-electrical-cable)。
 
 依既有環節角色列入的代表公司：[Credo](/next?focus=company-crdo)、[Astera Labs](/next?focus=company-alab)。
 

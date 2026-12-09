@@ -1,14 +1,10 @@
-# 事件、觀察與公司比較 API
+# 事件與觀察 API
 
 所有入口使用 `/api/v2`、reader role 及 published release 檢查，回 `{release_id,schema_version,data}`。事件與觀察的 `data.as_of` 是這次讀取時間，不是發布日或研究日期；未指定 release 時為 `no-store`；固定研究 release 時採 ETag 與最多 30 秒快取，304 保留原 `as_of`，詳見 [版本與快取](research-reading-cache.md)。指定研究 release 只固定公司身分與研究內容，不會將事件凍結於當時，也不會在讀取時擷取外部網站。
 
 公司財報（財務觀測、修訂、財務比較與官方補錄）已於 2026-10-23 由 change `remove-company-financials` 移除；`/companies/{company_id}/financials` 不再存在。題材所需的公司營收只作為題材代理指標，見 [題材指標](theme-indicators.md)。
 
-## 公司比較
-
-`GET /compare?company_ids=company-auras,company-vertiv&release_id=...` 接受 2–4 家不同公司；選太少、太多或重複時回 422，任一公司不在指定 release 時回 404。回應的 `data.companies` 依序列出每家公司的摘要、供應角色、產品（含角色名稱）、商業模式、風險、主張與已知缺口；超過顯示範圍時以 `truncated` 明示。
-
-比較只並列研究內容，不含任何財務數值、排名或口徑選擇。某公司缺少商業模式或風險段落時回 null，由介面明示「尚未完成深研」，不以其他公司內容代替。比較內容固定於研究 release，指定 release 時與其他研究內容一樣長期快取，新 release 使用不同快取 key；舊連結帶的 `basis` 參數會被忽略。
+`GET /api/v2/compare` 回 404。角色頁提供代表公司、產品及相應的能力主張。
 
 ## 事件與獨立觀察
 
@@ -22,4 +18,4 @@
 
 ## 驗證及界線
 
-`python scripts/research_drill.py pg-check --commit <sha> --suite research-dynamic` 使用真實 reader role 測公司比較（2–4 家、缺口、不含財務）、觀察分流、日期與分頁及未發布拒絕。既有事件索引另由 `source-updates` suite 驗證。
+`python scripts/research_drill.py pg-check --commit <sha> --suite research-dynamic` 使用真實 reader role 測比較入口的 404、觀察分流、日期與分頁及未發布拒絕。既有事件索引另由 `source-updates` suite 驗證。

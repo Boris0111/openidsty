@@ -21,7 +21,7 @@ substitution-limits:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未逐家核對代表公司在此產品的具體型號、客戶與收入；列名來自既有環節角色。
+  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
 ---
 
 ## 定義與用途
@@ -34,4 +34,4 @@ Si、SiC、GaN 等材料的功率開關元件。執行電力轉換。
 
 ## 供應角色與公司
 
-屬於[功率開關元件](/next?focus=role-power-switch-device)。依既有環節角色列入的代表公司：[英飛凌](/next?focus=company-ifx-de)、[安森美](/next?focus=company-on)、[Wolfspeed](/next?focus=company-wolf)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[功率開關元件](/next?focus=role-power-switch-device)。依既有環節角色列入的代表公司：[英飛凌](/next?focus=company-ifx-de)、[安森美](/next?focus=company-on)、[Wolfspeed](/next?focus=company-wolf)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

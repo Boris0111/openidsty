@@ -4,7 +4,7 @@ entity-id: company-crwv
 kind: company
 name-zh: CoreWeave
 aliases: []
-summary: CoreWeave的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: CoreWeave在資料中心與雲端業者環節的角色包括新興 AI 雲端業者。
 legacy-keys:
 - CRWV
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-datacenter
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「新興 AI 雲端業者」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 新興 AI 雲端業者
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 資料中心與雲端業者：新興 AI 雲端業者。

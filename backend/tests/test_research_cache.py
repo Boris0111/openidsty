@@ -1,4 +1,5 @@
 """Published reader cache contracts on a rollback-only, isolated PostgreSQL DB."""
+import pytest
 from sqlalchemy import text
 from app.main import app
 from app.research_compile import insert
@@ -28,19 +29,14 @@ def test_static_pins_conditionals_canonical_parameters_and_unpublished_denial(v2
         assert result.status_code!=304 and result.headers['cache-control']=='no-store'
 
 
-def test_compare_is_pinned_research_and_long_cached(v2):
-    client,data=v2
-    params={'release_id':data['release'],'company_ids':','.join(data['keys'][:2])}
-    result=client.get('/api/v2/compare',params=params)
-    assert result.status_code==200 and 'max-age=86400' in result.headers['cache-control']
-    assert client.get('/api/v2/compare',params=params,headers={'If-None-Match':result.headers['etag']}).status_code==304
-    # Without a pinned release the reader must re-read the current head.
-    assert client.get('/api/v2/compare',params={'company_ids':params['company_ids']}).headers['cache-control']=='no-store'
-
-
+@pytest.mark.parametrize('dynamic', ['concept-v1'], indirect=True)
 def test_head_publish_restore_keeps_pinned_profiles(dynamic):
     client,keys,release,ready,_,connection=dynamic
     path='/api/v2/companies/'+keys[0]
+    # This scenario starts with a concept version already active.
+    connection.execute(text('RESET ROLE'))
+    connection.execute(text('UPDATE research.release_head SET first_concept_release_id=:id'), {'id':release})
+    connection.execute(text('SET LOCAL ROLE research_reader'))
     original=client.get(path,params={'release_id':str(release)})
     connection.execute(text('RESET ROLE'))
     for key in keys:
@@ -81,3 +77,28 @@ def test_conditional_read_cannot_hide_database_outage(v2):
     result=client.get(path,params={'release_id':data['release']},headers={'If-None-Match':response.headers['etag']})
     assert result.status_code==503 and result.json()['retryable']
     assert result.headers['cache-control']=='no-store' and 'etag' not in result.headers
+
+
+def test_first_switch_retires_every_legacy_reader_before_conditional_response(dynamic):
+    import uuid
+    client, keys, legacy, concept, _, connection = dynamic
+    params = {'release_id': str(legacy)}
+    path = '/api/v2/companies/' + keys[0]
+    old_tag = client.get(path, params=params).headers['etag']
+    connection.execute(text('RESET ROLE'))
+    connection.execute(text("UPDATE research.research_releases SET reader_profile='concept-v1',status='published',published_at=now() WHERE release_id=:id"), {'id': concept})
+    connection.execute(text('UPDATE research.release_head SET release_id=:id,first_concept_release_id=:id,generation=generation+1'), {'id': concept})
+    connection.execute(text('SET LOCAL ROLE research_reader'))
+    condition = {'If-None-Match': old_tag}
+    for route, extra in [(path, {}), ('/api/v2/catalog', {}), ('/api/v2/chains', {}),
+                         ('/api/v2/documents/old/revisions/one', {}), ('/api/v2/events', {}),
+                         ('/api/v2/search', {'q': '冷板'}), ('/api/v2/graphs', {'root': keys[0]}),
+                         ('/api/v2/assets/' + 'a'*64, {})]:
+        result = client.get(route, params={**params, **extra}, headers=condition)
+        assert (result.status_code, result.json()['code']) == (410, 'release-retired'), route
+        assert result.headers['cache-control'] == 'no-store' and 'etag' not in result.headers
+    result = client.post('/api/v2/updates/query', json={**params, 'items': []})
+    assert result.status_code == 410 and result.json()['code'] == 'release-retired'
+    unknown = client.get(path, params={'release_id': str(uuid.uuid4())}, headers=condition)
+    assert unknown.status_code == 404 and unknown.json()['code'] == 'release-not-found'
+    assert client.get('/api/v2/manifest').json()['release_id'] == str(concept)

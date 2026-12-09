@@ -33,7 +33,6 @@ const ROUTES:[string,Key[]|null,string][]=[
   ['/api/v2/('+COLLECTIONS.join('|')+')/('+ID+')',['release_id'],'v2/{0}/{1}.json'],
   ['/api/v2/resolve',null,'resolve'],
   ['/api/v2/search',null,'search'],
-  ['/api/v2/compare',null,'compare'],
   ['/api/v2/('+COLLECTIONS.join('|')+')',null,'directory'],
 ];
 
@@ -118,17 +117,6 @@ export function searchPage(index:SearchIndex,params:URLSearchParams):SnapshotRes
   return envelope(index,{items,has_more:more,next_cursor:more?page[page.length-1].rank+'-'+page[page.length-1].entity.id:null});
 }
 
-export function comparePage(columns:({release_id:string;schema_version:string;data:unknown}|null)[]):SnapshotResult{
-  if(columns.some(column=>!column))return error(404,'company-not-found','找不到這家公司。');
-  return envelope(columns[0]!,{companies:columns.map(column=>column!.data)});
-}
-
-export function compareIds(params:URLSearchParams){
-  const value=params.get('company_ids')||'',ids=value.split(',');
-  if(value.length>850||ids.length<2||ids.length>4||new Set(ids).size!==ids.length)return null;
-  return ids;
-}
-
 /** Answer one reader GET from the snapshot: the same status and body the private API gives for this release. */
 export async function snapshotRead(key:string,release:string,load:SnapshotLoad):Promise<SnapshotResult>{
   const route=snapshotRoute(key,release);
@@ -143,12 +131,6 @@ export async function snapshotRead(key:string,release:string,load:SnapshotLoad):
   if(route[1]==='search'){
     const index=await load('v2/search.json') as SearchIndex|null;
     return index?searchPage(index,params):notInSnapshot();
-  }
-  if(route[1]==='compare'){
-    const ids=compareIds(params);
-    if(!ids)return error(422,'invalid-comparison','比較須選擇 2 至 4 家不同公司。');
-    if(ids.some(id=>!new RegExp('^'+ID+'$').test(id)))return error(404,'company-not-found','找不到這家公司。');
-    return comparePage(await Promise.all(ids.map(id=>load('v2/compare/'+id+'.json'))) as ({release_id:string;schema_version:string;data:unknown}|null)[]);
   }
   const kind=params.get('kind')||'',value=params.get('key')||'';
   if(!KINDS.includes(kind))return error(422,'invalid-kind','研究類別不正確。');

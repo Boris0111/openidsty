@@ -20,11 +20,10 @@ test('combined directory filters and an empty market read like the private servi
   await expect(page.getByText('此範圍尚未列出研究')).toBeVisible();
 });
 
-test('compare any two companies, and ask for two to four', async ({page}) => {
-  await visit(page, '/next?view=compare&company_ids=company-tsmc,company-avc');
-  await expect(page.locator('.rf-company-comparison h2')).toHaveText(['台積電', '奇鋐']);
-  await visit(page, '/next?view=compare&company_ids=company-avc');
-  await expect(page.getByText('請選擇 2–4 家不同公司。')).toBeVisible();
+test('company comparison page and view are retired', async ({page}) => {
+  expect((await page.goto('/compare'))?.status()).toBe(404);
+  await page.goto('/next?view=compare&company_ids=company-tsmc,company-avc');
+  await expect(page.locator('.rs-error')).toContainText('公開版未收錄這個檢視');
 });
 
 test('research outside the snapshot says so and offers a way back', async ({page}) => {
@@ -38,7 +37,7 @@ test('research outside the snapshot says so and offers a way back', async ({page
 test('a link to another release points back to the snapshot release', async ({page}) => {
   await page.goto('/next?focus=company-avc&release_id=11111111-1111-4111-8111-111111111111');
   await expect(page.getByText('此公開版只收錄')).toBeVisible();
-  await page.getByRole('button', {name: '改看公開版本'}).click();
+  await page.getByRole('link', {name: '改看公開版本'}).click();
   await expect(page).toHaveURL(new RegExp('release_id=' + FIXTURE_RELEASE));
   await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
 });
@@ -56,7 +55,7 @@ test('events, indicators, history and watchlist are absent; milestones and citat
   await page.getByRole('tab', {name: '里程碑與追蹤'}).click();
   await expect(page.getByText('整櫃液冷交付')).toBeVisible();
   await visit(page, '/next?focus=company-avc');
-  await expect(page.getByRole('link', {name: '比較這家公司'})).toBeVisible();
+  await expect(page.getByRole('link', {name: '比較這家公司'})).toHaveCount(0);
   await expect(page.getByText('近期資訊')).toHaveCount(0);
   await page.getByText('查閱這份引用').first().click();
   await expect(page.getByText('合成摘錄。').first()).toBeVisible();

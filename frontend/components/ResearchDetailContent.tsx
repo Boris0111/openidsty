@@ -11,7 +11,7 @@ const confidenceNames:Record<string,string>={'well-supported':'有明確證據�
 
 function SourceClaims({claims,release}:{claims:ResearchClaim[];release?:string}) {
   if(!claims.length)return null;
-  return <section className="rs-claims" aria-label="判斷與來源"><h3>這個判斷的依據</h3>{claims.map(claim=><article key={claim.id}>
+  return <section className="rs-claims" aria-label="判斷與來源"><h3>這個判斷的依據</h3>{claims.map(claim=><article key={claim.id} id={'claim-'+claim.id}>
     <span className="rs-confidence" data-confidence={claim.confidence}>{confidenceNames[claim.confidence]||'仍待核實'}</span><p>{claim.statement}</p>
     {claim.conditions.map(condition=><p className="rs-condition" key={condition}>{condition}</p>)}
     {claim.evidence.map((source,index)=><ResearchCitation key={source.revision_id+index} source={source} release={release}/>)}
@@ -38,6 +38,15 @@ export function ResearchDetailContent({item,href,companies=[],products=[],onSele
     {illustrations&&item.assets.length>0&&<section aria-label="研究圖解"><ResearchIllustrations assets={item.assets}/></section>}
     {item.content.adoption_conditions&&<section className="rs-conditions"><h3>採用前要核對</h3><ul>{[...item.content.adoption_conditions,...(item.content.bottlenecks||[])].map(condition=><li key={condition}>{condition}</li>)}</ul></section>}
     {item.content.substitution_limits&&<section><h3>替代與比較限制</h3><ul>{item.content.substitution_limits.map(condition=><li key={condition}>{condition}</li>)}</ul></section>}
+    {item.representative_companies && item.representative_companies.items.length>0&&<section className="rs-company-links">
+      <h3>代表公司與產品</h3>
+      {item.representative_companies.items.map(company=><div key={company.id}><Internal id={company.id}>{company.name}</Internal>
+        <ul>{company.products.map(product=><li key={product.id}><Internal id={product.id}>{product.name}</Internal>
+          {product.claim_refs.map(ref=><Link key={ref.entity_id+':'+ref.claim_id}
+            href={href(ref.entity_id)+'#claim-'+ref.claim_id}>查看主張與來源</Link>)}</li>)}</ul>
+      </div>)}
+      {item.representative_companies.truncated&&<Link href={'/next?'+new URLSearchParams({view:'companies',role:item.id,...(release?{release_id:release}:{})})}>在公司目錄查看全部</Link>}
+    </section>}
     {companies.length>0&&<section className="rs-company-links"><h3>有產品證據的公司</h3>{companies.map(company=><Internal key={company.id} id={company.id}><strong>{company.name}</strong><span>閱讀產品範圍與證據</span></Internal>)}</section>}
     {products.length>0&&<section className="rs-company-links"><h3>已核對的產品角色</h3>{products.map(product=><Internal key={product.id} id={product.id}><strong>{product.name}</strong><span>{product.summary}</span></Internal>)}</section>}
     {item.content.comparisons?.length?<section className="rs-technical-comparisons" aria-label="技術比較"><h3>在什麼條件下比較</h3>{item.content.comparisons.map((comparison,index)=><article key={index}>

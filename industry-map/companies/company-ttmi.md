@@ -4,7 +4,7 @@ entity-id: company-ttmi
 kind: company
 name-zh: TTM Technologies
 aliases: []
-summary: TTM Technologies的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: TTM Technologies在印刷電路板與銅箔基板環節的角色包括美系高階電路板。
 legacy-keys:
 - TTMI
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-pcb
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「美系高階電路板」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 美系高階電路板
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 印刷電路板與銅箔基板：美系高階電路板。

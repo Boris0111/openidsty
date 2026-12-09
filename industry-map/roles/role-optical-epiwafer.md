@@ -27,7 +27,7 @@ gaps:
 
 以 MOCVD 等磊晶製程，為光通訊雷射與檢光晶片廠生產磷化銦、砷化鎵磊晶片。主要產品類別：[III-V 族光通訊磊晶片](/next?focus=product-optical-epiwafer)。
 
-代表公司：[聯亞](/next?focus=company-3081-two)。聯亞原列於[光通訊雷射與光電晶片](/next?focus=role-optical-chip)；task 8.13 依其 114 年度年報（磊晶片及加工品占營收 99.21%）改列本角色。
+代表公司：[聯亞](/next?focus=company-3081-two)。聯亞依元件結構與規格交付磊晶片，下游晶粒加工另屬其他角色。
 
 ## 採用條件與限制
 

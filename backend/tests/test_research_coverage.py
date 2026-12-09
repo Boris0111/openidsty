@@ -164,13 +164,13 @@ def test_entity_gap_statuses_are_counted_in_sql_and_paginated(seeded):
     assert page['release_id'] == str(release)
     rows = {item['entity_id']: item for item in page['items']}
     basic, deep, product = (rows['company-cov-basic-' + tag], rows['company-cov-deep-' + tag], rows['product-cov-' + tag])
-    assert (basic['not_researched'], basic['unclassified'], basic['implied_not_researched']) == (1, 1, True)
+    assert (basic['not_researched'], basic['unclassified'], basic['offerings']) == (0, 1, 0)
     assert (deep['not_researched'], deep['not_public'], deep['not_obtained']) == (0, 1, 1)
     assert (product['not_applicable'], product['unclassified']) == (1, 1)
     assert deep['gaps'][0] == {'status': 'not-public', 'reason': '未揭露產品別營收'}
     assert product['gaps'][1] == {'status': None, 'reason': '額定能力不等於場址驗收'}
     totals = {row['kind']: row for row in page['totals']}
-    assert (totals['company']['entities'], totals['company']['basic_companies'], totals['company']['not_researched']) == (2, 1, 1)
+    assert (totals['company']['entities'], totals['company']['not_researched']) == (2, 0)
 
     filtered = client.get('/api/admin/coverage/entities', params={'status': 'not-public'}).json()['items']
     assert [item['entity_id'] for item in filtered] == ['company-cov-deep-' + tag]

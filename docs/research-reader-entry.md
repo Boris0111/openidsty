@@ -23,3 +23,6 @@ TLS 憑證、主機名稱及裝置信任須依實際私人網路設定；本輪�
 ## 驗證方式
 
 原生單元測試：`python -m pytest -q backend/tests/test_reader_gateway.py`。Live reader 測試需先啟動 reader，設定 `RESEARCH_READER_E2E=1`、`E2E_BASE_URL=http://127.0.0.1:3015`，執行 `frontend/tests/research-reader-entry.spec.ts`。驗證研究—公司—圖解仍可讀、release pin 留在同一入口，以及匿名／偽造 cookie／Host／管理路徑均被拒絕。
+
+
+舊的 `/compare` 與 `/api/v2/compare` 入口回 404。需要找同一角色的供應商時，可以打開角色頁查看對應產品與來源。

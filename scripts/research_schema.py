@@ -19,9 +19,10 @@ def get(mapping, key):
 
 
 class ResearchValidator:
-    def __init__(self, root, segments, themes, errors, parse_doc, load_yaml, skip_prose):
+    def __init__(self, root, segments, themes, errors, parse_doc, load_yaml, skip_prose, historical):
         self.root, self.errors = root, errors
         self.parse_doc, self.load_yaml, self.skip_prose = parse_doc, load_yaml, skip_prose
+        self.historical = historical
         self.segments = segments
         self.legacy = {'segment-' + k: v for k, v in segments.items()}
         self.legacy.update({'theme-' + k: v for k, v in themes.items()})
@@ -220,7 +221,7 @@ class ResearchValidator:
                 segment = get(self.legacy, role.get('segment-id'))
                 if segment and role.get('baseline-path') != segment['_path'].relative_to(self.root).as_posix():
                     self.fail(path, 'role baseline-path mismatch')
-            if obj.get('research-depth') not in ('basic', 'deep'):
+            if self.historical and obj.get('research-depth') not in ('basic', 'deep'):
                 self.fail(path, 'research-depth invalid')
         if (self.root / 'companies').exists():
             for segment in self.segments.values():
@@ -274,8 +275,20 @@ class ResearchValidator:
                 self.evidence(claim.get('evidence'), path, sources, documents)
             headings = []
             if kind == 'company':
-                headings = ['供應角色', '研究界線']
-                if obj.get('research-depth') == 'deep':
+                headings = ['供應角色']
+                if self.historical:
+                    headings.append('研究界線')
+                else:
+                    if {'research-depth', 'financial-reporting'} & obj.keys():
+                        self.fail(path, 'company overview contains historical fields')
+                    if not self.skip_prose:
+                        sections = re.split(r'^#{1,6}[ \t]+(.+?)[ \t]*$', obj['_body'], flags=re.M)
+                        titles = sections[1::2]
+                        if (sections[0].strip() or len(set(titles)) != len(titles)
+                                or any(title not in ('供應角色', '商業模式') for title in titles)
+                                or any(not body.strip() for body in sections[2::2])):
+                            self.fail(path, 'company overview has an unsupported or empty section')
+                if self.historical and obj.get('research-depth') == 'deep':
                     headings += ['產品與用途', '商業模式', '客戶與供應商', '競爭與替代', '業務曝險', '風險', '財務可取性']
                     if not obj['_claims'] or obj.get('reviewed') is None:
                         self.fail(path, 'deep research needs claims and reviewed')
@@ -479,8 +492,8 @@ class ResearchValidator:
                     named.add(product)
 
 
-def validate_research(map_dir, segments, themes, errors, parse_doc, load_yaml, skip_prose=False):
-    validator = ResearchValidator(map_dir, segments, themes, errors, parse_doc, load_yaml, skip_prose)
+def validate_research(map_dir, segments, themes, errors, parse_doc, load_yaml, skip_prose=False, *, historical=False):
+    validator = ResearchValidator(map_dir, segments, themes, errors, parse_doc, load_yaml, skip_prose, historical)
     validator.load()
     validator.companies()
     validator.asset_manifest()

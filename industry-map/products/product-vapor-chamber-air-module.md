@@ -33,4 +33,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[氣冷模組與均熱板](/next?focus=role-air-cooling-module)。依既有環節角色列入的代表公司：[奇鋐](/next?focus=company-avc)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[氣冷模組與均熱板](/next?focus=role-air-cooling-module)。依既有環節角色列入的代表公司：[奇鋐](/next?focus=company-avc)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

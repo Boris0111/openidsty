@@ -20,7 +20,7 @@ substitution-limits:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未逐家核對代表公司在此產品的具體型號、客戶與收入；列名來自既有環節角色。
+  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
 ---
 
 ## 定義與用途
@@ -33,4 +33,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[整櫃與伺服器代工整合](/next?focus=role-rack-system-integration)。依既有環節角色列入的代表公司：[鴻海](/next?focus=company-hon-hai)、[廣達](/next?focus=company-2382-tw)、[緯創](/next?focus=company-3231-tw)、[緯穎](/next?focus=company-6669-tw)、[英業達](/next?focus=company-2356-tw)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[整櫃與伺服器代工整合](/next?focus=role-rack-system-integration)。依既有環節角色列入的代表公司：[鴻海](/next?focus=company-hon-hai)、[廣達](/next?focus=company-2382-tw)、[緯創](/next?focus=company-3231-tw)、[緯穎](/next?focus=company-6669-tw)、[英業達](/next?focus=company-2356-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

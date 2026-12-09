@@ -25,6 +25,7 @@ function jsonFiles(root){
 if(!existsSync(path.join(snapshot,'manifest.json')))fail('Pass --snapshot <folder with manifest.json>, e.g. public-snapshot/<release_id>.');
 const manifest=JSON.parse(readFileSync(path.join(snapshot,'manifest.json'),'utf8'));
 const release=manifest.release_id;
+if(manifest.reader_profile!=='concept-v1')fail('Public builds require a concept-v1 research snapshot.');
 if(path.basename(snapshot)!==release)fail(`Snapshot folder must be named after its release ${release}.`);
 
 // Every reference the reader can follow must exist inside the snapshot, or the public site would show gaps.

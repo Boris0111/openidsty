@@ -4,7 +4,7 @@ entity-id: company-8035-t
 kind: company
 name-zh: 東京威力科創
 aliases: []
-summary: 東京威力科創的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 東京威力科創在半導體設備環節的角色包括塗佈顯影與蝕刻設備。
 legacy-keys:
 - 8035.T
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-equipment
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「塗佈顯影與蝕刻設備」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 塗佈顯影與蝕刻設備
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 半導體設備：塗佈顯影與蝕刻設備。

@@ -18,7 +18,9 @@ WITH edges AS (
       FROM research.relation_claims c WHERE c.release_id=r.release_id AND c.relation_id=r.relation_id),'[]') AS claims,
     COALESCE(r.data->'metadata'->'evidence','[]') AS evidence,
     r.data#>>'{original,source_url}' AS evidence_url
-  FROM research.relations r WHERE r.release_id=:r AND COALESCE(r.data->>'review_status','confirmed')<>'candidate'
+  FROM research.relations r WHERE r.release_id=:r
+    AND NOT (r.source_id LIKE 'company-%' AND r.target_id LIKE 'company-%')
+    AND COALESCE(r.data->>'review_status','confirmed')<>'candidate'
   UNION ALL
   SELECT 'classification:'||t.link_id,t.parent_id,t.child_id,'classification','directed',
     '研究分類與供應角色索引','[]'::jsonb,NULL::text,NULL::date,'[]'::jsonb,'[]'::jsonb,NULL::text

@@ -4,7 +4,7 @@ entity-id: company-4919-tw
 kind: company
 name-zh: 新唐
 aliases: []
-summary: 新唐的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 新唐在功率與分離式元件環節的角色包括微控制器與電源管理。
 legacy-keys:
 - 4919.TW
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-power-discrete
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「微控制器與電源管理」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 微控制器與電源管理
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 功率與分離式元件：微控制器與電源管理。

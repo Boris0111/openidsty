@@ -4,8 +4,8 @@ import {useEffect,useState} from 'react';
 type Api=<T>(path:string)=>Promise<T>;
 type Gap={status:string|null;reason:string};
 type Counts={not_researched:number;not_public:number;not_obtained:number;not_applicable:number;unclassified:number};
-type Entity=Counts&{entity_id:string;kind:string;name:string;reviewed:string|null;research_depth:string|null;claims:number;implied_not_researched:boolean;gaps:Gap[]};
-type Total=Counts&{kind:string;entities:number;basic_companies:number};
+type Entity=Counts&{entity_id:string;kind:string;name:string;reviewed:string|null;summary:string;offerings:number;claims:number;gaps:Gap[]};
+type Total=Counts&{kind:string;entities:number};
 type Entities={release_id:string;totals:Total[];items:Entity[];has_more:boolean;next_cursor:string|null;counting:string};
 type Version={version_id:string;label:string|null;reviewed:string|null;read_scope:string|null;locators:{id:string;section:string|null}[]};
 type Candidate={observation_id:number;official_version:string|null;fetched_at:string;status:string;reason:string|null};
@@ -33,10 +33,10 @@ export function AdminCoverage({api}:{api:Api}){
     <nav aria-label="覆蓋檢視">{(['entities','scopes'] as const).map(value=><button key={value} aria-pressed={view===value} onClick={()=>setView(value)}>{value==='entities'?'研究缺口':'環節與題材'}</button>)}</nav>
     {error&&<p className="ra-error" role="alert">{error}</p>}{loading&&<p role="status">正在讀取覆蓋資料…</p>}
     {view==='entities'&&entities&&<>
-      <div className="ra-table"><table><caption>已發布研究的缺口分類（各類物件合計）</caption><thead><tr><th>類型</th><th>物件</th>{columns.map(([,label])=><th key={label}>{label}</th>)}</tr></thead><tbody>{entities.totals.map(total=><tr key={total.kind}><th>{kinds[total.kind]||total.kind}</th><td>{total.entities}{total.kind==='company'&&<small>（basic {total.basic_companies}）</small>}</td>{columns.map(([field])=><td key={field}>{total[field]}</td>)}</tr>)}</tbody></table></div>
+      <div className="ra-table"><table><caption>已發布研究的缺口分類（各類物件合計）</caption><thead><tr><th>類型</th><th>物件</th>{columns.map(([,label])=><th key={label}>{label}</th>)}</tr></thead><tbody>{entities.totals.map(total=><tr key={total.kind}><th>{kinds[total.kind]||total.kind}</th><td>{total.entities}</td>{columns.map(([field])=><td key={field}>{total[field]}</td>)}</tr>)}</tbody></table></div>
       <p className="ra-note">{entities.counting}</p>
       <div className="ra-toolbar"><label>類型<select value={kind} onChange={event=>setKind(event.target.value)}><option value="">全部</option>{Object.entries(kinds).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>缺口<select value={status} onChange={event=>setStatus(event.target.value)}><option value="">全部</option>{Object.entries(gapLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label></div>
-      <div className="ra-table"><table><thead><tr><th>研究物件</th><th>深度／查核</th><th>缺口與理由</th></tr></thead><tbody>{entities.items.map(item=><tr key={item.entity_id}><td><a href={'/next?'+new URLSearchParams({focus:item.entity_id,release_id:entities.release_id})} target="_blank" rel="noreferrer">{item.name}</a><small>{kinds[item.kind]||item.kind}</small></td><td>{item.research_depth==='deep'?'深研':item.kind==='company'?'基本索引':'—'}<small>查核 {item.reviewed||'未提供'}；主張 {item.claims}</small></td><td>{item.implied_not_researched&&!item.gaps.some(gap=>gap.status==='not-researched')&&<p><strong>未研究</strong>　basic 公司尚未深研</p>}{item.gaps.map((gap,index)=><p key={index}><strong>{gapLabels[gap.status||'unclassified']}</strong>　{gap.reason}</p>)}{!item.gaps.length&&!item.implied_not_researched&&'無列出缺口'}</td></tr>)}</tbody></table></div>
+      <div className="ra-table"><table><thead><tr><th>研究物件</th><th>定位與證據</th><th>缺口與理由</th></tr></thead><tbody>{entities.items.map(item=><tr key={item.entity_id}><td><a href={'/next?'+new URLSearchParams({focus:item.entity_id,release_id:entities.release_id})} target="_blank" rel="noreferrer">{item.name}</a><small>{kinds[item.kind]||item.kind}</small></td><td>{item.summary}{item.kind==='company'&&<small>產品能力 {item.offerings}</small>}<small>查核 {item.reviewed||'未提供'}；主張 {item.claims}</small></td><td>{item.gaps.map((gap,index)=><p key={index}><strong>{gapLabels[gap.status||'unclassified']}</strong>　{gap.reason}</p>)}{!item.gaps.length&&'無列出缺口'}</td></tr>)}</tbody></table></div>
       {!entities.items.length&&<p className="ra-note">這個篩選目前沒有研究物件。</p>}
       {entities.has_more&&<button disabled={loading} onClick={()=>void more().catch(reason=>setError(reason.message))}>載入更多研究物件</button>}</>}
     {view==='scopes'&&scopes&&<>

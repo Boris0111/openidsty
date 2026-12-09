@@ -27,9 +27,11 @@ class RollbackHarness(unittest.TestCase):
         self.head, self.built, self.smoke = NEW, [], (True, SMOKE_OK)
         self.infos = {OLD: target_info(OLD), NEW: target_info(NEW, chain=[*CHAIN, '0018'])}
         self.child_code, self.child_records = 0, True
+        self.reader_profile = 'legacy'
         fakes = {'guard_problems': lambda **kw: self.log('guard', kw) or [],
                  'running_services': lambda project: self.running,
                  'alembic_version': lambda container: self.db_version,
+                 'required_reader_profile': lambda container: self.reader_profile,
                  'prefect_runs': self.prefect, 'commit_info': lambda commit: self.infos[commit],
                  'validate': lambda tag: self.log('validate', tag) or {},
                  'backup': lambda secondary, **kw: self.log('backup', kw) or {'backup': '/b/20261028T020000Z'},
@@ -126,6 +128,19 @@ class RefusalTests(RollbackHarness):
         lab.append_record(deploy_record(OLD, prefect='3.8.7'))
         lab.append_record(self.current)
         self.assert_refused(1, 'Prefect would change from 3.8.8 to 3.8.7')
+
+    def test_concept_head_refuses_old_reader_before_backup_or_replacement(self):
+        self.reader_profile = 'concept-v1'
+        with self.assertRaisesRegex(lab.Refused, 'requires reader profile concept-v1'):
+            lab.rollback(self.previous['seq'])
+        self.assertFalse(any(call[0] in ('backup', 'build', 'compose', 'child') for call in self.calls))
+
+    def test_concept_head_accepts_compatible_rollback(self):
+        self.reader_profile = 'concept-v1'
+        self.previous['reader_profiles'] = ['legacy', 'concept-v1']
+        with mock.patch.object(lab, 'read_ledger', return_value=[self.previous, self.current]):
+            lab.rollback(self.previous['seq'])
+        self.assertTrue(any(call[0] == 'backup' for call in self.calls))
 
     def test_prefect_refusal_points_to_the_boundary_backup(self):
         lab.LEDGER.unlink()

@@ -261,7 +261,7 @@ def test_missing_entity_message_is_unchanged(connection, published):
 
 
 def test_a_failing_batch_rolls_back_the_whole_projection(connection, published):
-    broken = {**published, 'relations': published['relations'] + [published['relations'][0]]}  # duplicate relation ID
+    broken = {**published, 'offerings': published['offerings'] + [published['offerings'][0]]}
     commit = synthetic_commit()
     release = uuid.uuid5(uuid.NAMESPACE_URL, commit + ':' + SCHEMA + ':' + digest(broken))
     before = projection_tables(connection, release)

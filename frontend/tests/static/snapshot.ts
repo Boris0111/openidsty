@@ -20,7 +20,6 @@ export function pages(): Record<string, string[]> {
     map: ['/', ...segments.map(segment => `/?layer=${segment.layer}&segment=${segment.id}`)],
     themes: ['/themes', ...themes.map(theme => `/themes/${theme.theme}`)],
     directories: ['/next', ...['segments', 'applications', 'roles', 'products', 'companies', 'themes', 'concepts'].map(view => '/next?view=' + view)],
-    compare: ['/next?view=compare', ...(companies.length > 1 ? ['/next?view=compare&company_ids=' + encodeURIComponent(companies.slice(0, 2).join(','))] : [])],
     ...Object.fromEntries(['application', 'company', 'product', 'role', 'concept', 'research', 'segment', 'theme'].map(kind => [kind, research(kind)])),
     tickers: Object.entries(resolve).filter(([, value]) => value.status === 200).map(([key]) => '/companies?' + new URLSearchParams({ticker: key})),
   };

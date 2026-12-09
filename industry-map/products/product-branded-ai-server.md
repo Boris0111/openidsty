@@ -19,7 +19,7 @@ substitution-limits:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未逐家核對代表公司在此產品的具體型號、客戶與收入；列名來自既有環節角色。
+  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
 ---
 
 ## 定義與用途
@@ -32,4 +32,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[伺服器品牌整合](/next?focus=role-server-brand)。依既有環節角色列入的代表公司：[美超微](/next?focus=company-smci)、[戴爾](/next?focus=company-dell)、[技嘉](/next?focus=company-2376-tw)。這是分類基準，各公司在此產品的具體型號、客戶與收入待逐家深研核對。
+屬於[伺服器品牌整合](/next?focus=role-server-brand)。依既有環節角色列入的代表公司：[美超微](/next?focus=company-smci)、[戴爾](/next?focus=company-dell)、[技嘉](/next?focus=company-2376-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。

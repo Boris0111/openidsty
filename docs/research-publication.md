@@ -6,6 +6,12 @@
 
 本輪為節省資源，scheduler 保持停止；管理頁提交的作業會保留等待，不會由 API 直接執行。完整來源節奏／單次更新依 task 5.5 接續，實際 Prefect runtime 消費與背景更新由 task 9.1 驗收，現在不要為了試按發布而提前開啟來源排程。
 
+## 公司概覽分批遷移
+
+從現行 head 建立草稿，可逐家公司儲存。草稿內仍有舊公司正文時，發布驗證會列出未合規的檔案。首次發布前依核對表比對現行全部公司與能力引用。匯入草稿時沿用該草稿基準的 `industry-map/README.md`，Schema 說明由應用程式碼所在的 repo 維護。
+
+啟用交易在鎖內再次核對基準、公司身分、環節角色及能力主張。完成後同步寫入 `first_concept_release_id` 和新 head，中斷可用原 job 重試。後續從新的 head 建立草稿，只需編輯有變動的公司，每次發布仍驗證整份研究。維護者可以從版本清單查詢歷史 profile、Git commit 和來源。切換後還原限於已發布概念版，公開快照從目前已發布的概念版匯出。
+
 ## 發布步驟與恢復
 
 1. Job 記錄草稿 UUID、修訂、基準及 payload hash，並取得 PostgreSQL session advisory lock。同一 job 的重複 worker 不重疊。

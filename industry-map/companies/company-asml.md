@@ -4,7 +4,7 @@ entity-id: company-asml
 kind: company
 name-zh: 艾司摩爾
 aliases: []
-summary: 艾司摩爾的既有供應角色索引；產品與商業關係尚待逐項研究。
+summary: 艾司摩爾在半導體設備環節的角色包括商用 EUV 微影設備獨家供應與 DUV 微影。
 legacy-keys:
 - ASML
 listings:
@@ -15,7 +15,6 @@ listings:
   valid-from: null
   valid-to: null
 source-identifiers: []
-research-depth: basic
 reviewed: null
 roles:
 - segment-id: segment-equipment
@@ -25,13 +24,9 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚未完成公司產品、客戶、競爭與風險的獨立深研。
+  reason: 尚待核對「商用 EUV 微影設備獨家供應與 DUV 微影」對應的產品類別及官方產品文件。
 ---
 
 ## 供應角色
 
-- 商用 EUV 微影設備獨家供應與 DUV 微影
-
-## 研究界線
-
-尚未完成公司產品、客戶、競爭與風險的獨立深研。
+- 半導體設備：商用 EUV 微影設備獨家供應與 DUV 微影。
