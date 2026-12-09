@@ -36,6 +36,10 @@ def test_export_matches_database_and_repeats_byte_for_byte(v2, tmp_path):
     resolve = read(first, 'v2/resolve.json')['keys']
     assert resolve['TEST']['status'] == 200 and resolve['TEST']['body']['data']['id'] == company
     assert resolve['AMBIGUOUS']['status'] == 409 and resolve['1234.TW']['body']['data']['id'] == company
+    role = data['role']
+    api_role = client.get(f'/api/v2/roles/{role}', params={'release_id': data['release']}).json()
+    assert read(first, f'v2/roles/{role}.json') == api_role
+    assert api_role['data']['representative_companies']['items'][0]['id'] == company
     assert not (first / 'v2/compare').exists()
     search = read(first, 'v2/search.json')
     assert ['台積電', '台積電', company] in search['aliases'] and data['keys'][2] not in {row['id'] for row in search['entities']}

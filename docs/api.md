@@ -14,16 +14,15 @@ Swagger 位於 http://localhost:8010/api/docs。API 僅提供 GET；初始化及
 | `/api/coverage`／`/api/coverage/report` | 24 項覆蓋及可下載 Markdown 近 90 日矩陣 |
 | `/api/segments/{id}/impact?depth=3` | 上下游／題材／共同下游手足路徑，皆為 inference |
 | `/api/companies?q=台積電` | ticker／名稱／aliases 搜尋 |
-| `/api/companies/{ticker}` | 合併角色、主體事件與獨立提及事件（2026-10-23 起不含財報） |
-| `/api/companies/{ticker}/graph?include_candidates=false` | 一跳 induced subgraph，保留鄰居間已知關係 |
+| `/api/companies/{ticker}` | 公司身分與供應角色 |
 | `/api/events?limit=30&offset=0&ticker=NVDA` | 分頁事件；kind、industry、segment、theme、date_from、date_to、include_routine、relevance 篩選 |
 | `/api/events/{id}` | 事件、來源原始資料與結構推導路徑 |
 | `/api/sources` | 最後嘗試／成功、錯誤、新增筆數及更新紀錄 |
 | `/api/health` | DB 可連線與 map_ready |
 
-未知識別碼回傳 404。公司財報與舊 `/api/compare` 已由 change `remove-company-financials` 移除；公司比較改用 `/api/v2/compare`（見 [動態讀取 API](research-dynamic-api.md)）。資料來源與 health 不 cache；其餘回應 max-age=30。ticker 使用 URL encoding，包含 `PRIVATE:` 公司。
+未知識別碼回傳 404。公司比較與舊公司關係圖入口皆回 404。公司概覽可用 ticker 開啟，角色頁提供有來源的產品能力。資料來源與 health 不 cache；其餘回應 max-age=30。ticker 使用 URL encoding，包含 `PRIVATE:` 公司。
 
-事件預設隱藏 routine，已知發布日由新到舊、未知日置後；公司 API 保留例行資料。日期篩選為台北日界線的真正發布日（迄日含當日），不以出表／活動／取得時間補入。`relevance=direct` 預設只取有直接內容關聯的事件，background 只取背景，all 可讀取包含未分類的全部來源內容；明確 ticker 查詢保留公司主體資訊。`include_routine=true` 另加入例行資訊，仍不替財報建立 direct 分類。新增事件 kind 為 industry_news／official_stats。ticker、published_at 可為 null；published_precision 為 day／minute／unknown，reported_at／activity_at／fetched_at 分開。
+事件預設隱藏 routine，已知發布日由新到舊、未知日置後；日期篩選為台北日界線的真正發布日（迄日含當日），不以出表／活動／取得時間補入。`relevance=direct` 預設只取有直接內容關聯的事件，background 只取背景，all 可讀取包含未分類的全部來源內容；明確 ticker 查詢保留公司主體資訊。`include_routine=true` 另加入例行資訊，仍不替財報建立 direct 分類。新增事件 kind 為 industry_news／official_stats。ticker、published_at 可為 null；published_precision 為 day／minute／unknown，reported_at／activity_at／fetched_at 分開。
 
 事件 payload 提供 segments／themes 關聯（id、relevance、evidence），rules_version、period、basis、feeds。impact seeds 只含 direct 環節，不由公司全部角色生成。影響路徑只說明產業結構相連，不能證明影響方向或受惠。`upstream`／`downstream` 雙向宣告只生成一次供應箭頭。
 

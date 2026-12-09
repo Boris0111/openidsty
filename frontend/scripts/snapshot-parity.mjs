@@ -1,4 +1,4 @@
-// Compare the public snapshot's computed reads (search, directories, comparison, resolve) and stored files with the
+// Compare the public snapshot's computed reads (search, directories, resolve) and stored files with the
 // private API for the same release. Any difference is listed and exits non-zero.
 // Usage: node scripts/snapshot-parity.mjs --snapshot <public-snapshot/<release_id>> [--api http://127.0.0.1:8010]
 import {readFileSync,existsSync} from 'node:fs';
