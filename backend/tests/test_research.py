@@ -1,4 +1,3 @@
-from copy import deepcopy
 from sqlalchemy import select
 import yaml
 import pytest
@@ -12,9 +11,16 @@ from pathlib import Path
 @pytest.mark.parametrize('field,value',[('relevance','marketcap'),('evidence','tier'),('direction','unknown'),('source_url',''),('review_status','approved')])
 def test_research_rejects_ambiguous_records(db,field,value):
     data=yaml.safe_load((DATA_DIR/'company-research.yaml').read_text(encoding='utf-8'))
-    data['relations'][0][field]=value
+    relation = {'id': 'synthetic-legacy-relation', 'source': '2330.TW', 'target': 'NVDA',
+                'kind': 'supply', 'direction': 'one_way', 'review_status': 'confirmed', 'relevance': 'high',
+                'relevance_reason': '測試關係的研究判斷。', 'evidence': 'official_statement',
+                'reason': '測試舊格式。', 'source_url': 'https://example.invalid/release', 'checked': '2026-10-08'}
+    data['relations'] = [relation]
+    companies = {c.ticker for c in db.scalars(select(Company))}
+    validate_research(data, companies)
+    relation[field] = value
     with pytest.raises(ValueError):
-        validate_research(data,{c.ticker for c in db.scalars(select(Company))})
+        validate_research(data, companies)
 
 def test_revenue_event_detail_inference_without_company_financials(client,db):
     register_sources(db)

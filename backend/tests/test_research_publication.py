@@ -24,7 +24,8 @@ def publishing(draft_context, monkeypatch):
     monkeypatch.setattr(publication, 'dispatch_job', offline)
     # Head replacement is confined to the explicit disposable DB.
     with engine.begin() as connection:
-        connection.execute(text('INSERT INTO research.release_head VALUES(true,:release,1,now()) ON CONFLICT(singleton) DO UPDATE SET release_id=excluded.release_id'), {'release': release})
+        connection.execute(text("""INSERT INTO research.release_head(singleton,release_id,generation,first_concept_release_id) VALUES(true,:release,1,:release)
+            ON CONFLICT(singleton) DO UPDATE SET release_id=excluded.release_id,first_concept_release_id=excluded.first_concept_release_id"""), {'release': release})
     draft = client.post('/api/admin/drafts', json={'base_release_id': release}, headers=headers).json()
     url = '/api/admin/drafts/' + draft['draft_id']
     path = 'industry-map/companies/company-auras.md'
@@ -47,7 +48,8 @@ def test_publication_checks_every_file_even_after_incremental_saves(draft_contex
         return False
     monkeypatch.setattr(publication, 'dispatch_job', offline)
     with engine.begin() as connection:
-        connection.execute(text('INSERT INTO research.release_head VALUES(true,:release,1,now()) ON CONFLICT(singleton) DO UPDATE SET release_id=excluded.release_id'), {'release': release})
+        connection.execute(text("""INSERT INTO research.release_head(singleton,release_id,generation,first_concept_release_id) VALUES(true,:release,1,:release)
+            ON CONFLICT(singleton) DO UPDATE SET release_id=excluded.release_id,first_concept_release_id=excluded.first_concept_release_id"""), {'release': release})
     draft = client.post('/api/admin/drafts', json={'base_release_id': release}, headers=headers).json()
     url, draft_id = '/api/admin/drafts/' + draft['draft_id'], draft['draft_id']
     exported = client.get(url + '/export').json()
