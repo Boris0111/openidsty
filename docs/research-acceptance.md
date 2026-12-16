@@ -501,3 +501,13 @@ PR #14 merge 為 `7ebb8f9` 後，依 [部署與回退](research-deployment.md) �
 - 這些是 API 內各階段的時間，不是瀏覽器看到的完整回應時間；正式環境沒有量端到端的 p95，端到端的數字以演練為準（真實資料 p95 833 ms）。
 - 部署會重啟 API，驗證快取隨之清空，所以第一次預覽前另做了一次完整驗證（log 中 `draft-validation computed` 出現 1 次，之後 3 次預覽沒有再驗證）；第一次預覽的回應時間因此包含驗證，之後同一修訂的預覽不再需要。
 - 如果之後要回到前一版，`rollback --to 3` 屬 `expand-only`，已在演練中確認（`rollback-rehearsal-20261103T045540Z.json`）。
+
+## 正式部署 refocus-industry-knowledge（2026-12-09 UTC）
+
+PR #18 合併為 `a97894bab2a070c91676a4b5281afd6941586bc4`。正式部署紀錄第 6 筆於 10:04:41 UTC 完成。部署前備份 `20261209T100033Z` 建立於 10:00:33 UTC。Alembic 由 `0017` 升至 `0018`，Prefect 版本延續 3.8.8。健康檢查、正式 head、Next.js、容器 revision、Alembic 與工作目錄六項 smoke 通過。合併後 GitHub Actions 檢查通過。
+
+部署完成後，舊研究 head `22cda728-91ed-59e3-8ad1-3256f96aa276` 以 `legacy` profile 繼續提供閱讀。正式首頁回 200，`/compare` 與 `/api/v2/compare` 回 404。首個概念版 `cb8c33ce-0522-5279-8f97-1d4ac4d2ef32` 於 10:19:09 UTC 發布，研究內容 commit 為 `f54099ee074a56f49895e6c8644ac00c1f24f763`。舊公司與產品固定連結帶舊 ETag 回 410 且附 `no-store`。可讀概念版上的舊比較 API 帶相同 ETag 回 404。390px 正式瀏覽確認可從舊連結開啟新版液冷冷板，再讀取晶片端取熱的代表公司與來源。公開快照以同一概念版匯出，含 99 家公司、71 個產品、67 個角色及 246 份可引用文件。與正式 API 的 6,428 筆比對差異為 0，429 項公開頁爬測通過，8 項合成快照專用測試依設定略過。靜態輸出另存於部署目錄的 `public-snapshot/cb8c33ce-0522-5279-8f97-1d4ac4d2ef32-site`。
+
+Cloudflare Pages 正式部署 `8870d559-0969-416e-adb4-60e9a835fc32`。公開首頁與新版 manifest 回 200，`/compare` 回 404，`view=compare` 顯示未知檢視。舊固定公司連結提供改看公開版本的入口，冷板角色仍可讀到雙鴻的產品與來源。公開瀏覽抽查私人 API 請求為 0。
+
+撤下三個舊部署 `b7f4d3d5`、`fdc59bb4` 與 `5e29d050` 後，逐一核對三個部署網址首頁及原本有長期快取的靜態資產，均回 404。預設網域及最近舊部署網址的舊版 manifest 均回 404。Cloudflare 清單只剩新版正式部署。
