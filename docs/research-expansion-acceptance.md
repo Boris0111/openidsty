@@ -86,9 +86,9 @@
 | 6.5 桌機 | Boris 的裝置、release、三方向逐條閱讀結果、回饋、修正與確認 | 2026-11-24 Boris 回報最終走讀完成，資料大致已補齊。桌機使用演練主機入口，瀏覽器及逐頁回饋未另提供。固定 release `d973c2d1-0a30-5221-ac20-adf00a0632bd`。 |
 | 6.5 手機 | Boris 的裝置、release、三方向逐條閱讀結果、回饋、修正與確認 | 2026-11-24 Boris 用 iPhone 走讀。原 Wi‑Fi 無法連線，改用 Windows 臨時行動熱點及固定 release `d973c2d1-0a30-5221-ac20-adf00a0632bd` 的唯讀入口。Boris 回報走讀完成，資料大致已補齊。 |
 | 6.6 演練快照 | 演練容器、同一 release、內容 commit、輸出路徑、build／parity／逐頁及資產引用檢查、私人資料核對 | `industryflow-research-drill-api-1` 使用 image `industryflow-research-api:7c3fd3630fb7`（內容 commit `7c3fd3630fb78b3acf38171f329339a9b54ed069`）執行 `python -m app.public_snapshot`，將確認的 release `d973c2d1-0a30-5221-ac20-adf00a0632bd` 匯出至容器 `/tmp/research-expansion-acceptance/d973c2d1-0a30-5221-ac20-adf00a0632bd`。快照留存於 `public-snapshot/d973c2d1-0a30-5221-ac20-adf00a0632bd`，建置輸出 `frontend/out` 複製留存為 `public-snapshot/d973c2d1-0a30-5221-ac20-adf00a0632bd-site`。API parity 6,723 筆、0 筆差異。全量 Playwright crawl 431 項通過，另 8 項合成 fixture 專用案例依設定跳過。三方向在桌機與手機 viewport 均可展開固定引用。1,155 個快照檔與站點副本逐位元相同，405 份文件引用與同版定位可解析，14 個資產的 SHA-256 正確。匯出與建置的私人資料掃描均通過，7 個排除入口實測 HTTP 404。Next.js 升級提示第一次中斷建置，使用鎖定版本重跑通過。 |
-| 正式部署 | merge 後部署目錄中的 commit、smoke 與部署紀錄 | 待 merge 後執行 |
-| 正式研究發布 | 正式最新 release 草稿整合、發布 job／release 與閱讀核對 | 待 merge 後執行 |
-| 公開發布 | 正式同版快照、公開產物、發布時間及 URL | 待 merge 後執行；未宣稱正式站或公開站已更新 |
+| 正式部署 | merge 後部署目錄中的 commit、smoke 與部署紀錄 | PR #17 合併為 `7942771f32178cb96e863af3b1b8091ad124f68c`。正式部署序號 5 成功，部署前備份 `20261126T001215Z`，六項 smoke 全數通過。 |
+| 正式研究發布 | 正式最新 release 草稿整合、發布 job／release 與閱讀核對 | 2026-11-26 11:23（UTC+8）啟用 generation 5，`22cda728-91ed-59e3-8ad1-3256f96aa276`。發布、Git 同步及閱讀核對通過。 |
+| 公開發布 | 正式同版快照、公開產物、發布時間及 URL | 2026-11-26 12:00（UTC+8）部署 Cloudflare Pages `b7f4d3d5-1204-45ef-86ca-9f0ceacacc95`。正式公開網址載入同一 generation 5，公開站驗收通過。 |
 
 ### 最終走讀入口（6.5）
 
@@ -130,6 +130,26 @@ Chromium 以 1440×1000 與 390×844 驗證三條鏈的比較、案例、產品�
 GitHub `main` 的 ref 為 `a0791de`。相較於該基準，歸檔前預定 PR 範圍共 102 個路徑，含 84 個研究路徑、兩份驗收與矩陣文件、兩份既有相容性測試、原研究的歸檔和同步規格，以及這次發布提案的四份檔案。實際路徑清單留存於 `.work/publication-expansion/prospective-pr-paths.txt`。兩個 checkout 原有未提交修改保留在各自的目錄。新發布提案的任務進度以研究 worktree 為準。
 
 全量地圖驗證通過（17 個環節、7 個題材、239 筆來源）。從實作分支 Git archive 編譯得到與 generation 6 完全相同的 content hash。發布提案的 OpenSpec strict validation 通過。`git diff --check` 核對預定的追蹤檔案，新提案四檔以 Git 的 no-index whitespace check 核對，均無空白錯誤。
+
+### 正式服務部署（2026-11-26）
+
+[PR #17](https://github.com/Boris0111/openidsty/pull/17) 於 08:06（UTC+8）以 merge commit `7942771f32178cb96e863af3b1b8091ad124f68c` 合併。merge tree 與已驗收 PR head `f81576b9b3cc3e66d2886220f885a21ee341506c` 相同，合併後的 [Offline verification](https://github.com/Boris0111/openidsty/actions/runs/45726265160) 通過。從 `C:\Users\User\industryflow-prod` 部署，序號 5 於 08:14:57 成功。部署前備份 `20261126T001215Z`，前一成功部署為序號 4。`health`、`release`、`next`、`containers`、`alembic`、`working_dir` 六項 smoke 全數通過。Alembic 為 `0017`，Prefect 為 `3.8.8`，健康端點可讀且新 worker 已上線。服務部署 smoke 確認研究仍從既有 generation 4 讀取。正式研究與公開快照的版本切換各自依部署後流程驗收。
+
+### 正式研究發布（2026-11-26）
+
+Boris 從正式 generation 4（`a5df290c-0b6d-5011-b842-ae73cd8a1f99`）匯出草稿 `cf21e4c1-92f0-49f8-b38b-6041b670a2fe`、整合 84 個研究路徑。Revision 2 的 239 筆來源、全量驗證與三頁預覽通過，content hash 為 `a18fc1abf3bb24e8bee24eb02b2d7e097d3f59224256878e3fb05faa8ce45e69`，與演練補驗一致。正式發布 job `dff6bf78-fb84-4f6a-8176-1d8f5fb41785` 一次執行即 `published`／`complete`，於 11:23:41（UTC+8）啟用 generation 5。同步 job `ac5d3747-5244-4642-bcda-f824fbbb0bca` 為 `published`／`complete`，`research/published` 與不可改寫的 release ref 同指研究 Git commit `3d10d9f26a6c1b73769156480adb656941882872`。正式 API manifest 指向 `22cda728-91ed-59e3-8ad1-3256f96aa276`。
+
+正式站桌機與手機 Chromium viewport 均通過三條閱讀鏈與同版引用展開。五個舊代號在 generations 4 與 5 解析至相同公司 ID，四個新增上市代號可解析。`/companies/2330.TW` 轉至 generation 5 的台積電頁，固定 generation 4 的台積電頁可讀。
+
+### 正式同版公開快照（2026-11-26）
+
+在正式部署目錄用 `research_lab.py public-snapshot` 自 generation 5 `22cda728-91ed-59e3-8ad1-3256f96aa276` 匯出，容器內外外洩掃描均通過。匯出與建置輸出核對 1,155 個快照檔逐位元相同，405 份文件引用均可解析到同版，14 個資產的 SHA-256 均符合。靜態站桌機與手機 viewport 通過三條閱讀鏈與同版引用展開，七個私有入口實測 HTTP 404。API parity 比對 6,723 筆，差異 0。generation 5 匯出目錄為正式部署 clone 內的 `public-snapshot/22cda728-91ed-59e3-8ad1-3256f96aa276/`。generation 4 的可回復站點副本也已保存至同一 clone。
+
+第一次靜態建置因 Next.js 16.4.3 安全升級提示退出，沿用 lockfile 重跑後通過。全量 Playwright crawl 431 項通過，另 8 項合成 fixture 專用案例依設定跳過。留存站點副本 `public-snapshot/22cda728-91ed-59e3-8ad1-3256f96aa276-site/` 共 1,238 檔，快照與 `_headers` 再次核對一致。驗收與部署相關 log 位於正式部署 clone 的 `.work/publication-pr17/`。
+
+2026-11-26 約 12:00（UTC+8），從正式部署 clone 以 Wrangler `4.152.0` 將同版靜態輸出部署至 Cloudflare Pages `industryflow` 的 production `main`。Deployment ID 為 `b7f4d3d5-1204-45ef-86ca-9f0ceacacc95`，部署提交為 `7942771f32178cb96e863af3b1b8091ad124f68c`。Chromium 開啟[公開站](https://industryflow.pages.dev/next)，實際取得 [generation 5 manifest](https://industryflow.pages.dev/snapshot/22cda728-91ed-59e3-8ad1-3256f96aa276/v2/manifest.json)。公司搜尋、台積電與奇鋐比較、題材、三條研究閱讀鏈及同版引用均通過。瀏覽器沒有發送 `/api` 請求，七個私有入口均回 HTTP 404。首頁的 `X-Content-Type-Options` 與 CSP 有效，靜態檔與快照 manifest 回傳 `immutable` 快取標頭。
+
+公開站的上一個部署 `fdc59bb4-0f3e-454d-9f17-1cdaa12c2756` 經專屬網址確認仍能取得 generation 4 manifest，可搭配正式部署 clone 留存的 generation 4 站點副本作為公開站回復目標。
 
 ## 影響路徑與相容性（6.1）
 

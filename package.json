@@ -1,0 +1,13 @@
+{
+  "name": "industryflow-tools",
+  "private": true,
+  "scripts": {
+    "openspec": "node ./node_modules/@fission-ai/openspec/bin/openspec.js"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "1.14.1"
+  }
+}

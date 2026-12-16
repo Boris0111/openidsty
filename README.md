@@ -4,6 +4,21 @@
 
 產業結構以 `industry-map/` Markdown 為唯一來源；FastAPI 將環節與題材全文匯入 PostgreSQL，另外保存媒體事件、官方背景統計與題材代理指標所需的公司營收（公司財報已移除）。Next.js／Cytoscape.js 提供介面；啟用 scheduler profile 後，Prefect 每小時更新免費公開來源，並在 Docker 重啟後自動恢復（見 [research-lab](docs/research-lab.md)）；版本化規則產生內容分類證據。Redis 與 Neo4j 尚未引入。
 
+## OpenSpec CLI（專案本地）
+
+根目錄的 `package.json` 與 `package-lock.json` 固定 OpenSpec 開發工具版本；`frontend/` 仍有自己的依賴。使用已安裝的 Node.js 24，在 repo 根目錄或新的 worktree 執行：
+
+```powershell
+npm.cmd ci
+npm.cmd run openspec -- --version
+npm.cmd run openspec -- list
+npm.cmd run openspec -- status --change <name>
+```
+
+`npm.cmd run openspec -- <參數>` 直接執行本專案 `node_modules/` 中的 CLI；未安裝時會明確失敗，不會改用全域版本或臨時下載。Linux／macOS 將 `npm.cmd` 換成 `npm`。`.npmrc` 將 npm cache 放在已忽略的 `.cache/npm`，避免安裝時依賴沙箱外的使用者 cache；`node_modules/` 也已忽略，不提交依賴產物。
+
+agent 與手動操作均使用上述入口，避免全域安裝目錄的沙箱可見性或 PATH 差異。新 checkout／worktree 先執行 `npm.cmd ci`；要升級時在根目錄執行 `npm.cmd install --save-dev --save-exact @fission-ai/openspec@<version>`，連同 lockfile 一起審閱。這個專案已完成 OpenSpec 初始化，安裝 CLI 後不必重新執行 `init`。
+
 ## 正式研究服務（2026-10-21 起）
 
 2026-10-21 起，`http://127.0.0.1:3010` 由新版研究服務（Compose project `industryflow-research`，`compose.research.yaml`）提供；API 為 8010，Prefect 為 4201，唯讀入口為 3015。

@@ -60,12 +60,14 @@ python tests/run_validator_tests.py           # 改了驗證器後必跑
 
 規格與變更都在 `openspec/`，這是跨工具的專案記憶。不要用對話記憶代替它。
 
+本專案使用根目錄鎖定版本的本地 CLI：執行 skill 中的 `openspec ...` 指令時，改用 `npm.cmd run openspec -- ...`（Linux／macOS 使用 `npm`）。新 checkout／worktree 先依 `README.md`「OpenSpec CLI（專案本地）」安裝與確認版本；不要把沙箱內找不到全域指令當成未安裝而重裝全域套件。
+
 **查目前狀態**（不要相信任何文件裡寫死的進度數字，包括這一份）：
 
-```bash
-openspec list                                 # 進行中的 change
-openspec status --change <name>               # 某個 change 的進度
-openspec list --specs                         # 已歸檔的主 specs
+```powershell
+npm.cmd run openspec -- list                    # 進行中的 change
+npm.cmd run openspec -- status --change <name>  # 某個 change 的進度
+npm.cmd run openspec -- list --specs            # 已歸檔的主 specs
 ```
 
 **工作流**：propose（產生 proposal / specs / design / tasks）→ apply（照 tasks 實作）→ archive（歸檔並更新主 specs）。
