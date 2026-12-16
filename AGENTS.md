@@ -84,8 +84,22 @@ npm.cmd run openspec -- list --specs            # 已歸檔的主 specs
 
 規劃與實作分離：propose 只產生規劃文件、不碰程式碼；要實作必須另外啟動 apply。
 
+**每個 change 在自己的 worktree 完成**：explore 只讀，在哪裡做都可以；propose 會寫檔，所以 propose 前先從最新的 `origin/main` 建 branch 與 worktree，並把 session 切換進去。
+
+```powershell
+git fetch --prune
+git worktree add -b <change-name> .work/worktrees/<change-name> origin/main
+```
+
+- propose 完先單獨 commit 規劃文件（`docs: propose <change-name>`），再結束 session 或開始 apply。
+- apply 的 session 從同一個 worktree 啟動（先 `cd .work/worktrees/<change-name>` 再開 agent）。開始前確認 `git branch --show-current` 是 change 名稱；在主 checkout 找不到 change 時，用 `git worktree list` 找到它的 worktree 再進去，不要重新 propose 或複製檔案。
+- apply、演練與 archive 都在這條 branch 上做，完成後 push 並開 PR。
+- merge 後在主 checkout `git pull`，`git status` 應該是乾淨的，再移除該 change 的 worktree 與 branch。主 checkout 只用來 pull 已 merge 的 main，不放未提交的檔案。
+
+原因：`openspec list` 掃描的是目前目錄的 `openspec/changes/`，不看 git。留在主 checkout 的未追蹤副本不會被 archive 或 merge 清掉，會一直顯示成進行中、任務全未勾選。已經在主 checkout 寫了檔案時，用 `git switch -c <change-name>` 開 branch 並 commit，切回 main 後用 `git worktree add .work/worktrees/<change-name> <change-name>` 接續，不要手動複製到 worktree。
+
 **先驗證、再 merge**：change 的 tasks 全部勾完（包括演練環境的實機驗證）並在 branch 上 archive 之後，PR 才交給維護者 merge；還有未驗證的 task 時不要建議 merge。
 
 - **merge 前**：需要實機的驗證從該 PR 的 worktree 在演練環境進行（`scripts/research_drill.py`，見 `docs/research-deployment.md`「合併前演練」）。不切換主 checkout，也不讓正式服務執行未 merge 的程式碼。
-- **merge 後**：維護者依 `docs/research-deployment.md` 從部署目錄部署，部署紀錄的 smoke 結果就是紀錄。只有正式環境才有的行為（例如重開機後排程恢復）在部署後核對，記在 `docs/research-acceptance.md`。
+- **merge 後**：維護者依 `docs/research-deployment.md` 從部署目錄部署，部署紀錄的 smoke 結果就是紀錄。只有正式環境才有的行為（例如重開機後排程恢復）在部署後核對，記在 `docs/research-acceptance.md`。這份紀錄從 `origin/main` 另建 worktree 撰寫，當天送進 main，不要留成未提交的修改。
 - 會改變正式服務的指令只在部署目錄執行；開發 checkout 與 worktree 沒有正式祕密，`research_lab.py` 會拒絕。重啟 Docker Desktop 前，先徵得維護者同意。
