@@ -53,3 +53,12 @@ def test_monthly_age_threshold_and_missing_value(db):
     add(db,date(2026,8,31),'100',indicator_id='delta-monthly-revenue',source_id='twse-revenue',entity='2308.TW',period_start=date(2026,8,1),basis='monthly',currency='TWD')
     assert indicators_payload(db,theme,reference=date(2026,10,30))['indicators'][0]['status']=='available'
     assert indicators_payload(db,theme,reference=date(2026,10,31))['indicators'][0]['status']=='stale'
+
+
+def test_manual_direct_source_explains_gap_without_old_error(db):
+    setup(db);source=db.get(Source,'tsmc-node-metrics')
+    assert source.status=='manual'
+    source.error='HTTP 403 from an earlier automatic attempt';db.commit()
+    item=next(i for i in indicators_payload(db,db.get(Theme,'advanced-node-2nm'))['indicators'] if i['kind']=='direct')
+    assert item['status']=='unavailable' and item['source']['error'] is None
+    assert '來源 tsmc-node-metrics：人工維護，不自動擷取' in item['gaps'] and not any('403' in g for g in item['gaps'])

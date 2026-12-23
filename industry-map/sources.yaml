@@ -221,11 +221,8 @@ tw:
     segments: [foundry]
     themes: [advanced-node-2nm]
     ingestion:
-      adapter: tsmc-metrics
-      max_pages: 8
-      max_reports: 8
-      history_days: 730
-    notes: 一般 GET 目前 403；季度索引與最多兩年／8 季官方新聞稿擷取，與 ir-tsmc 獨立保存狀態。離線原文樣本不代表正式流程已取得值。
+      adapter: manual
+    notes: 自動擷取自 2026-12-23 起改為人工維護：啟用以來從未成功，最近一次錯誤為 HTTP 403；網站開放後將 ingestion.adapter 改回 tsmc-metrics（max_pages 8、max_reports 8、history_days 730）。原設計為季度索引與最多兩年／8 季官方新聞稿擷取，與 ir-tsmc 獨立保存狀態。離線原文樣本不代表正式流程已取得值。
   - id: tsmc-quarterly-pr
     name: 台積電季度財報新聞稿研究依據
     url: https://pr.tsmc.com/japanese/news/3326
@@ -302,14 +299,14 @@ tw:
     access: free
     reachability: verified
     checked: '2026-10-07'
-    notes: HTTP 200，公開季度財報、簡報及法說會入口可讀；若入口導向尚未發布的季度，只能使用已發布資料。
+    notes: HTTP 200，公開季度財報、簡報及法說會入口可讀；若入口導向尚未發布的季度，只能使用已發布資料。自動擷取自 2026-12-23 起改為人工維護：啟用以來從未成功，最近一次錯誤為 HTTP 403；網站開放後將 ingestion.adapter 改回 tsmc。
     segments:
     - foundry
     - advanced-packaging
     id: ir-tsmc
     provider: ir-tsmc
     ingestion:
-      adapter: tsmc
+      adapter: manual
   - name: 台達電法說會簡報與錄影
     url: https://www.deltaww.com/en-US/investors/analyst-meeting
     type: earnings_call
@@ -752,7 +749,7 @@ us:
     access: free
     reachability: verified
     checked: '2026-10-07'
-    notes: HTTP 200，公開活動及簡報索引可讀；使用已發布的財報法說資料，不以活動預告當已發生事件。
+    notes: HTTP 200，公開活動及簡報索引可讀；使用已發布的財報法說資料，不以活動預告當已發生事件。自動擷取自 2026-12-23 起改為人工維護：啟用以來從未成功，最近一次錯誤為 HTTP 403；網站開放後將 ingestion.adapter 改回 nvidia。
     segments:
     - compute
     - networking
@@ -760,7 +757,7 @@ us:
     id: ir-nvidia
     provider: ir-nvidia
     ingestion:
-      adapter: nvidia
+      adapter: manual
   - name: 微軟公開財報與 webcast
     url: https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast
     type: earnings_call

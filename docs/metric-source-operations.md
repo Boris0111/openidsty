@@ -1,10 +1,9 @@
 # 直接指標來源操作
 
-來源設定以 `industry-map/sources.yaml` 為準。AAON 首次最多五個索引頁、八份季度結果、近兩年；索引排除 conference-call 預告。TSMC 最多八個季度頁及八份官方新聞稿。每小時只核對最新兩份；沿用 OfficialHttp 的限速、逾時／重試與 PostgreSQL 防重疊鎖。HTTP 成功而無明確產品欄位，仍是資料缺口。
+來源設定以 `industry-map/sources.yaml` 為準。AAON 首次最多五個索引頁、八份季度結果、近兩年；索引排除 conference-call 預告。TSMC 最多八個季度頁及八份官方新聞稿；因持續回 403 且從未成功，`tsmc-node-metrics` 自 2026-12-23 起改為人工維護，不自動請求。每小時只核對最新兩份；沿用 OfficialHttp 的限速、逾時／重試與 PostgreSQL 防重疊鎖。HTTP 成功而無明確產品欄位，仍是資料缺口。
 
 ```powershell
 docker compose run --rm --no-deps ingestion python -m app.ingest --source aaon-earnings-metrics
-docker compose run --rm --no-deps ingestion python -m app.ingest --source tsmc-node-metrics
 # 明確重新檢查來源可提供的一年歷史；不是保證完整一年
 docker compose run --rm --no-deps ingestion python -m app.ingest --source aaon-earnings-metrics --backfill-days 365
 ```

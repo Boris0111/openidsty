@@ -7,9 +7,9 @@
 | TWSE | OpenAPI 重大訊息、月營收、一般業綜合損益表；失敗時嘗試官方 CSV |
 | TPEx | OpenAPI `mopsfin_t187ap04_O`／`05_O`／`06_O_ci` |
 | SEC | 維護檔有 CIK 的公司，各自 submissions 與 companyfacts |
-| 台積電 IR | 季度索引與最近季度；未舉行活動標為預告，不標為已發布財報 |
+| 台積電 IR（2026-12-23 起人工維護） | 季度索引與最近季度；未舉行活動標為預告，不標為已發布財報 |
 | 台達電 IR | 具日期的法說簡報／逐字稿公開下載連結 |
-| NVIDIA IR | 官方法說活動 RSS；外殼、封鎖或空 feed 如實顯示失敗 |
+| NVIDIA IR（2026-12-23 起人工維護） | 官方法說活動 RSS；外殼、封鎖或空 feed 如實顯示失敗 |
 | 微軟 IR | 正文具發布日期的財報新聞稿，追蹤共用導覽列中的最新季度 |
 
 來源 ID、提供者、端點、擷取設定及宣告範圍統一在 `industry-map/sources.yaml`，欄位見地圖唯一 Schema。`backend/app/registry.py` 讀取並依 CIK 展開 SEC 公司來源；manual 為研究入口，排程不擷取。verified 僅表示人工查核網頁可讀，runtime 的 status、last_attempt、last_success、error 與 fetch_meta 分開保存。
@@ -43,7 +43,7 @@ IR 收錄的是法說日期與官方文件連結／正文節錄，不宣稱 PDF 
 | 狀態／診斷 | 操作與結果判斷 |
 |---|---|
 | configuration_required／configuration | `.env` 填專案名稱與維護者實際 email 的 SEC_USER_AGENT；未提供就保留待設定，不使用 Git email 或假聯絡人 |
-| failed／http，403 | 記錄封鎖，稍後單來源重試；官方替代入口獨立宣告、獨立查核，不把原來源改成成功 |
+| failed／http，403 | 記錄封鎖，稍後單來源重試；官方替代入口獨立宣告、獨立查核，不把原來源改成成功。從未成功且持續 403 的來源，將 `ingestion.adapter` 改為 `manual` 並在 notes 記下日期、原因與原 adapter |
 | failed／timeout 或 network | 核對 DNS／連線與實際端點，重試仍失敗保留原數據及最後成功時間 |
 | failed／parse | 回到 URL 檢查必要欄位、期間、登入或 JavaScript 外殼；HTTP 200 本身不是資料取得成功 |
 | partial | 核對 error、fetch_meta warnings 與取得範圍，不能宣稱完整回補 |
@@ -54,9 +54,9 @@ IR 收錄的是法說日期與官方文件連結／正文節錄，不宣稱 PDF 
 # SEC 聯絡設定由維護者自行填入已忽略的 .env，不要提交或印出內容
 docker compose up -d --no-deps --force-recreate worker
 docker compose run --rm --no-deps ingestion python -m app.ingest --source sec-facts-nvda
-docker compose run --rm --no-deps ingestion python -m app.ingest --source ir-tsmc
+docker compose run --rm --no-deps ingestion python -m app.ingest --source ir-delta
 $sources = Invoke-RestMethod http://localhost:8010/api/sources
-$sources.sources | Where-Object id -eq 'ir-tsmc' | Select-Object id,status,last_attempt,last_success,new_count,error,data
+$sources.sources | Where-Object id -eq 'ir-delta' | Select-Object id,status,last_attempt,last_success,new_count,error,data
 ```
 
 確認 last_attempt 是本次、status／error 是真實結果，成功時再核對 last_success 及實際事件／營收內容；`new_count=0` 可以是重跑，但不能單獨證明成功。若回 skipped_overlap，原更新仍持有防重疊鎖，等該輪 finished_at 有值後再重試；不要清除 Prefect 歷史或停其他專案。網站保持唯讀，不開放公開觸發擷取。

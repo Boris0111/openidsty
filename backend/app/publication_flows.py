@@ -1,4 +1,4 @@
-"""Publication and minute outbox reconciliation share the existing process worker."""
+"""Publication and periodic outbox reconciliation share the existing process worker."""
 from prefect import flow
 from .research_publication import run_job, reconcile
 

@@ -2,7 +2,7 @@
 
 研究發布不在 HTTP 請求內操作 Git。Owner 提交確切草稿修訂、基準 release、理由及 `Idempotency-Key`，API 先完整驗證，再把 job 寫進 PostgreSQL，提交交易後才嘗試送到 Prefect。回應為 `202`；Prefect 暫時不可用時，DB job 仍保留。相同識別與相同內容回原 job，不同內容回 `409`。
 
-`research-publication/publish` deployment 與每 60 秒的 `research-publication-reconciliation/minute` 共用既有 process worker。啟用研究環境的 scheduler profile 才會運行；只啟動 web／API／DB 不會自動抓取來源或發布。CLI 不在 API 內開啟 ephemeral Prefect server。
+`research-publication/publish` deployment 與每 15 分鐘的 `research-publication-reconciliation/minute` 共用既有 process worker。啟用研究環境的 scheduler profile 才會運行；只啟動 web／API／DB 不會自動抓取來源或發布。CLI 不在 API 內開啟 ephemeral Prefect server。
 
 本輪為節省資源，scheduler 保持停止；管理頁提交的作業會保留等待，不會由 API 直接執行。完整來源節奏／單次更新依 task 5.5 接續，實際 Prefect runtime 消費與背景更新由 task 9.1 驗收，現在不要為了試按發布而提前開啟來源排程。
 
@@ -22,7 +22,7 @@
 
 Git、檔案與 DB 不構成分散式原子交易；切換前準備完成，切換交易失敗就維持舊 head，已保存候選由 refs 保留。啟用成功但回應中斷時，job 已在同一交易標記 published，重試會回原結果。內容編譯 hash 與基準相同時，不新增 release 或 head generation，不把純格式或重跑視為新的研究更新。
 
-派送有 2 分鐘 lease，worker 在 checkpoint 更新為 5 分鐘 lease；中斷後 reconciliation 將到期作業補送。失敗階段與是否可重試只在 admin 顯示；暫時失敗最多自動嘗試 3 次，owner 可明確重試。過期基準、內容驗證失敗須人工處理，不自動覆寫。
+派送有 2 分鐘 lease，worker 在 checkpoint 更新為 5 分鐘 lease；中斷後 reconciliation 將到期作業補送。失敗階段與是否可重試只在 admin 顯示；暫時失敗最多自動嘗試 3 次，每次等下一輪補派（最多 15 分鐘），owner 可明確重試而不必等待。過期基準、內容驗證失敗須人工處理，不自動覆寫。
 
 ## CLI 與 API
 
