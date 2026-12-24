@@ -17,10 +17,32 @@ bottlenecks:
 - 產線配置
 substitution-limits:
 - 不能以曝光機出貨直接推估
+atlas:
+  name-en: Coater/developer (track)
+  plain: 曝光機的搭檔。曝光前先把感光液均勻塗滿晶圓，曝光後再用藥水把圖案洗出來，像傳統底片沖洗的暗房。
+  why: 塗層只要厚薄不均，或沾到一顆灰塵，圖案就會出錯。它和曝光機接在一起連續運作，速度跟不上就會拖慢整條生產線，所以曝光設備擴充時通常也要一起添購，更換廠牌則要重新調整製程。
+  watch:
+  - 晶圓廠擴產與曝光機裝機進度
+  - EUV 用新型光阻對設備的要求
+  - 乾式光阻等替代流程的採用
+  - 出口管制對出貨地區的影響
+listed-companies:
+- company: company-8035-t
+  role: 塗佈顯影設備
+  source:
+    source-id: tel-product-lineup
+    url: https://www.tel.com/product/
+    checked: '2026-12-24'
+- company: company-7735-t
+  role: 塗佈顯影設備
+  source:
+    source-id: screen-spe-products
+    url: https://www.screen.co.jp/spe/en/products
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -33,4 +55,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[塗佈與顯影](/next?focus=role-lithography-track)。依既有環節角色列入的代表公司：[東京威力科創](/next?focus=company-8035-t)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[塗佈與顯影](/next?focus=role-lithography-track)。公司與各自的角色見本頁的「代表公司」。

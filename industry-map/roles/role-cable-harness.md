@@ -26,7 +26,7 @@ gaps:
 
 製造高速線材、線束與連接組件。主要產品類別：[高速線材與線束](/next?focus=product-cable-assembly)。
 
-依既有環節角色列入的代表公司：[貿聯](/next?focus=company-3665-tw)、[信邦](/next?focus=company-3023-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

@@ -26,7 +26,7 @@ gaps:
 
 組裝光元件、DSP 與電路成為可插拔光模組。主要產品類別：[光收發模組](/next?focus=product-optical-transceiver)。
 
-依既有環節角色列入的代表公司：[華星光](/next?focus=company-4979-two)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

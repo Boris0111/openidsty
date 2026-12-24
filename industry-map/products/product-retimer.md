@@ -16,6 +16,34 @@ bottlenecks:
 substitution-limits:
 - "低損耗 PCB 或較短走線有機會省掉 retimer。相同接頭的 Ethernet AEC 仍須符合各自協定。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: PCIe/CXL retimer
+  plain: 高速訊號的中繼站。訊號在電路板上走一段路就會變弱、變模糊，重定時晶片把它讀清楚，再重新送出一份乾淨的。
+  why: 伺服器裡處理器、加速器和儲存裝置之間靠 PCIe 相連，速度每升一代，訊號能走的距離就縮短。板子放不下更短的走線時，就要加中繼晶片。若改用更好的板材或線材，需求又會減少，因此用量會跟著機箱設計改變。
+  watch:
+  - 新一代 PCIe 平台的導入時間
+  - 每台伺服器使用的顆數
+  - 改用線材或交換晶片的替代效果
+  - 相容性測試的通過情形
+listed-companies:
+- company: company-alab
+  role: PCIe／CXL 重定時晶片
+  source:
+    source-id: pci-sig-retimer-integrators-2026
+    url: https://pcisig.com/developers/integrators-list?field_il_comp_product_type_value=All&keys=&order=created&sort=desc
+    checked: '2026-11-24'
+- company: company-crdo
+  role: PCIe 重定時晶片
+  source:
+    source-id: pci-sig-retimer-integrators-2026
+    url: https://pcisig.com/developers/integrators-list?field_il_comp_product_type_value=All&keys=&order=created&sort=desc
+    checked: '2026-11-24'
+- company: company-mrvl
+  role: PCIe 重定時晶片
+  source:
+    source-id: marvell-alaska-p-mv-chp10160
+    url: https://www.marvell.com/content/dam/marvell/en/public-collateral/pcie-retimers/marvell-alaska-p-gen6-16l-pcie-retimer-product-brief.pdf
+    checked: '2026-11-24'
 claims:
 - id: retimer-physical-link
   statement: "PCIe retimer 可放在 root complex 與 endpoint 之間，用 CDR 恢復時脈與資料並重新發送，將通道分段；redriver 對輸入加補償但沒有此 CDR 功能。"

@@ -26,7 +26,7 @@ gaps:
 
 授權指令集架構與處理器核心設計。主要產品類別：[處理器 IP](/next?focus=product-processor-ip)。
 
-依既有環節角色列入的代表公司：[安謀](/next?focus=company-arm)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

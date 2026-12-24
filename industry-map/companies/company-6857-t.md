@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-6857-t
 kind: company
 name-zh: 愛德萬測試
-aliases: []
+aliases:
+- Advantest
+- 愛德萬
 summary: 愛德萬測試在測試與探針環節的角色包括測試機台。
 legacy-keys:
 - 6857.T
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「測試機台」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

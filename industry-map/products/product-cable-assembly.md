@@ -17,6 +17,34 @@ bottlenecks:
 - 組裝良率
 substitution-limits:
 - 不能由 CPO 概念推定所有銅纜被替代
+atlas:
+  name-en: High-speed cable and harness
+  plain: 伺服器裡的血管和神經。電源線把電送到各個零件，高速線把板子和板子之間的資料接起來，讓訊號不必全部走電路板。
+  why: 速度愈高，訊號在電路板上走得愈遠就愈弱，改走線材可以少損失一些。機櫃裡的線愈多，佈線、組裝和維修也愈麻煩，所以新平台有時會改用背板或無線纜設計，線材用量會跟著架構改變。
+  watch:
+  - 新平台採用線材還是電路板走線
+  - 高速線材的客戶認證進度
+  - 電源線改走更高電壓後的規格變化
+  - 組裝自動化程度與良率
+listed-companies:
+- company: company-3665-tw
+  role: 資料中心內部線材與線束
+  source:
+    source-id: bizlink-datacenter-internal-cables
+    url: https://www.bizlinktech.com/products/data-center-internal-cables
+    checked: '2026-12-08'
+- company: company-3023-tw
+  role: 線材與連接組件
+  source:
+    source-id: sinbon-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3023&year=115&mtype=F&
+    checked: '2026-10-18'
+- company: company-aph
+  role: 高速線材組件
+  source:
+    source-id: aph-10k-2025
+    url: https://www.sec.gov/Archives/edgar/data/820313/000110465926013549/aph-20251231x10k.htm
+    checked: '2026-10-18'
 claims: []
 gaps:
 - status: not-researched
@@ -33,4 +61,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[高速線材與線束](/next?focus=role-cable-harness)。依既有環節角色列入的代表公司：[貿聯](/next?focus=company-3665-tw)、[信邦](/next?focus=company-3023-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[高速線材與線束](/next?focus=role-cable-harness)。公司與各自的角色見本頁的「代表公司」。

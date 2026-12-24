@@ -26,7 +26,7 @@ gaps:
 
 製造低損耗的銅箔基板（CCL）。主要產品類別：[高速銅箔基板](/next?focus=product-high-speed-ccl)。
 
-依既有環節角色列入的代表公司：[台光電](/next?focus=company-2383-tw)、[台燿](/next?focus=company-6274-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

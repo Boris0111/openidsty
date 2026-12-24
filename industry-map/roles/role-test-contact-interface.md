@@ -26,7 +26,7 @@ gaps:
 
 製造探針卡與測試座等接觸介面。主要產品類別：[探針卡](/next?focus=product-probe-card)、[測試座](/next?focus=product-test-socket)。
 
-依既有環節角色列入的代表公司：[旺矽](/next?focus=company-6223-two)、[穎崴](/next?focus=company-6515-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

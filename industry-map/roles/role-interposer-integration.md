@@ -26,7 +26,7 @@ gaps:
 
 在矽中介層或重布線層上整合多顆晶片與 HBM。主要產品類別：[2.5D 中介層封裝](/next?focus=product-2p5d-interposer-package)。
 
-依既有環節角色列入的代表公司：[台積電](/next?focus=company-tsmc)、[日月光投控](/next?focus=company-3711-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

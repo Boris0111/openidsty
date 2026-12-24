@@ -26,7 +26,7 @@ gaps:
 
 製造 DRAM 晶片與伺服器記憶體模組。主要產品類別：[伺服器 DRAM 模組](/next?focus=product-server-dram-module)。
 
-依既有環節角色列入的代表公司：[SK 海力士](/next?focus=company-000660-ks)、[三星電子](/next?focus=company-005930-ks)、[美光](/next?focus=company-mu)、[南亞科](/next?focus=company-2408-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

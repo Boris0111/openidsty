@@ -17,6 +17,40 @@ bottlenecks:
 substitution-limits:
 - "在同一電壓及防護級距內比較，接線位置改變時重新審查。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Data center switchgear
+  plain: 機房的大型總開關箱。它把電力分送到各個區域，某一路短路或過載時會快速切斷，避免災情擴大。
+  why: 資料中心進電後，要先經過開關設備才能往下分配。這類設備多半依案場訂製，還要通過電力公司與消防相關檢驗。設備或檢驗沒到位時，機房蓋好也不能送電。
+  watch:
+  - 開關設備的交期
+  - 在地生產與認證的要求
+  - 電力公司核准送電的進度
+  - 模組化配電方案的採用
+listed-companies:
+- company: company-1504-tw
+  role: 配電盤與開關設備
+  source:
+    source-id: teco-datacenter-solutions
+    url: https://www.teco.com.tw/en-us/solution/data-center/
+    checked: '2026-11-24'
+- company: company-vertiv
+  role: 低壓開關設備
+  source:
+    source-id: vertiv-powerboard-lv-switchgear
+    url: https://www.vertiv.com/en-asia/products-catalog/critical-power/switchgear/vertiv-ei-low-voltage-switchgear-iec/
+    checked: '2026-11-24'
+- company: company-schneider
+  role: 中壓開關設備
+  source:
+    source-id: schneider-mcset-24kv-ratings
+    url: https://productinfo.se.com/mcset_24kv_installation_guide/bqt6904400_mcset_installation-guide/English/BQT6904400_MCSeT4_Installation_Guide_DD00597955.xml/%24/TPC_MCSeT4IG_MCSeTCubicleRatingsCPT_DD00739416
+    checked: '2026-11-24'
+- company: company-1519-tw
+  role: 配電盤與開關設備
+  source:
+    source-id: fortune-electric-products
+    url: https://www.fortune.com.tw/
+    checked: '2026-12-24'
 claims:
 - id: powerboard-switchgear-delivery
   statement: "Vertiv PowerBoard 低壓開關設備可配置 800–6,300 A，含分隔及依案場配置的保護。"

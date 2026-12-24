@@ -26,7 +26,7 @@ gaps:
 
 設計光收發模組內的數位訊號處理晶片。主要產品類別：[光通訊 DSP](/next?focus=product-optical-dsp)。
 
-依既有環節角色列入的代表公司：[邁威爾](/next?focus=company-mrvl)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

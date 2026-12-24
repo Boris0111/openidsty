@@ -22,7 +22,7 @@
 
 ## 驗收路徑
 
-- `/next?focus=concept-liquid-cooling-loop`：保留原兩回路圖，閱讀冷板／CDU 的比較條件及互補限制；延伸研究可開公司與產品。
+- `/next?focus=concept-liquid-cooling-loop`：保留原兩回路圖，閱讀冷板／CDU 的比較條件及互補限制；延伸研究可開公司頁與產品的圖鑑詞條。
 - `/next?focus=product-cold-plate`：除了交付與來源，現在能閱讀「定義與用途」「採用條件與限制」「供應角色與公司」的完整內文。
 - `/next?focus=company-auras` 或 `company-vertiv`：查看環節角色及來源，展開「查閱這份引用」，保留同版、適用期間及引用位置。此兩頁仍是已接受的首條走讀，未宣稱已完成全套深研。
 - 完整公司段落、圖解失效與固定引用失效由明示合成的離線瀏覽器情境驗證；不將其寫入 application DB。

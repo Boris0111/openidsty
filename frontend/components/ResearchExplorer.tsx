@@ -6,24 +6,39 @@ import {useResearch,ResearchDetail,ResearchGraph} from '@/lib/research-api';
 import {ResearchNetwork} from './ResearchNetwork';
 import {ResearchDetailContent} from './ResearchDetailContent';
 import {ResearchDirectory,directoryView,directoryNames,DirectoryView} from './ResearchDirectory';
-import {mapReturn,directoryReturn} from '@/lib/research-navigation';
+import {mapReturn,directoryReturn,researchUrl} from '@/lib/research-navigation';
 import {ResearchEvents} from './ResearchEvents';
 import {EventTabs} from './EventTabs';
 import {useResearchManifest} from '@/lib/research-manifest';
 import {refreshResearch,resetDynamicResearch} from '@/lib/research-cache';
 import {ResearchReadStatus} from './ResearchReadStatus';
 import {ResearchWatchButton,ResearchWatchlist} from './ResearchWatch';
-import {ResearchChainIndex,ResearchChainStrip,ResearchChainView,ResearchCompanyChains} from './ResearchChain';
+import {ResearchAtlas} from './ResearchAtlas';
+import {ResearchChainStrip,ResearchChainView,ResearchCompanyChains} from './ResearchChain';
 import {PUBLIC_SNAPSHOT,snapshotDate} from '@/lib/public-snapshot';
 
-const collections:Record<string,string>={company:'companies',product:'products',segment:'segments',theme:'themes',role:'roles',concept:'concepts',application:'applications',research:'research'};
+const collections:Record<string,string>={company:'companies',segment:'segments',theme:'themes',role:'roles',concept:'concepts',application:'applications',research:'research'};
 // The public snapshot has no observations feed and no watchlist update checks.
 const serviceNames:Record<string,string>=PUBLIC_SNAPSHOT?{}:{observations:'傳聞觀察',watchlist:'此裝置收藏'};
 
-export function ResearchExplorer() {
+/** Addresses shared while products had their own page open the same product's entry, in the same release. */
+function ProductRedirect({id}:{id:string}){
+  const router=useRouter(),params=useSearchParams();
+  useEffect(()=>{
+    router.replace(researchUrl(id,{release_id:params.get('release_id'),from:mapReturn(params.get('from'))}),{scroll:false});
+  },[id,params,router]);
+  return <div className="research-service"><div className="rs-content"><p role="status">正在開啟圖鑑詞條…</p></div></div>;
+}
+
+export function ResearchExplorer(){
+  const params=useSearchParams(),focus=params.get('focus')||'';
+  return !params.has('view')&&focus.startsWith('product-')?<ProductRedirect id={focus}/>:<ResearchReading/>;
+}
+
+function ResearchReading() {
   const router=useRouter(),params=useSearchParams();
   const queryRelease=params.get('release_id'),focus=params.get('focus')||'',view=directoryView(params.get('view'));
-  // Without a focus the reader starts from the supply-chain index.
+  // Without a focus the reader starts from the supply-chain overview.
   const chainsView=params.get('view')==='chains'||(!params.has('view')&&!focus);
   const from=mapReturn(params.get('from'));
   const serviceView=Object.hasOwn(serviceNames,params.get('view')||'')?params.get('view'):null;
@@ -46,9 +61,10 @@ export function ResearchExplorer() {
   const graph=useResearch<ResearchGraph>(release&&!view&&!serviceView&&!chainsView&&collection?`/api/v2/graphs?root=${encodeURIComponent(focus)}&depth=1&release_id=${release}`:null);
   const panel=useRef<HTMLElement>(null),previous=useRef<string|null>(null);
   const [copied,setCopied]=useState('');
+  // Pinning the release only rewrites the address. A router navigation here can scroll the static build back to the top.
   useEffect(()=>{
-    if(!queryRelease&&manifest.data){const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);router.replace('/next?'+next+window.location.hash,{scroll:false})}
-  },[queryRelease,manifest.data,params,router]);
+    if(!queryRelease&&manifest.data){const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);window.history.replaceState(null,'','/next?'+next+window.location.hash)}
+  },[queryRelease,manifest.data,params]);
   useEffect(()=>{
     const selection=view?'view:'+view:focus||'chains';
     if(previous.current&&previous.current!==selection&&!view){panel.current?.focus({preventScroll:true});if(window.matchMedia('(max-width:800px)').matches)panel.current?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
@@ -56,12 +72,12 @@ export function ResearchExplorer() {
   },[focus,view]);
   function viewHref(value:DirectoryView,filters:Record<string,string>={}){const query=new URLSearchParams({view:value,...(release?{release_id:release}:{}),...(from?{from}:{})});for(const [key,value] of Object.entries(filters))if(value)query.set(key,value);return '/next?'+query}
   const index=view?viewHref(view,Object.fromEntries(['market','role','category','cursor'].flatMap(key=>params.get(key)?[[key,params.get(key)!]]:[]))):directoryReturn(params.get('index'),release,from);
-  function href(id:string){return '/next?'+new URLSearchParams({focus:id,...(release?{release_id:release}:{}),...(from?{from}:{}),...(index?{index}:{})})}
+  function href(id:string){return researchUrl(id,{release_id:release,from,index})}
   function selectEdge(edge:string|null){const query=new URLSearchParams(params);if(edge)query.set('edge',edge);else query.delete('edge');router.push('/next?'+query,{scroll:false})}
   function navigate(id:string){router.push(href(id),{scroll:false});if(window.matchMedia('(max-width:800px)').matches)panel.current?.scrollIntoView({block:'start',behavior:'auto'})}
   const item=detail.data?.data;
-  const companies=graph.data?.data.nodes.filter(node=>node.kind==='company'&&node.id!==focus&&graph.data?.data.edges.some(edge=>edge.kind==='capability'&&edge.source===node.id&&edge.target===focus))||[];
-  const products=graph.data?.data.nodes.filter(node=>node.kind==='product'&&node.id!==focus)||[];
+  // A company's products are listed with its supply chains, which also cover industry listings the graph never draws.
+  const products=item?.kind!=='company'&&graph.data?.data.nodes.filter(node=>node.kind==='product'&&node.id!==focus)||[];
   function adopt(){
     if(!manifest.data)return;
     const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);
@@ -81,12 +97,12 @@ export function ResearchExplorer() {
   const updated=Boolean(queryRelease&&manifest.data&&manifest.data.release_id!==queryRelease);
   const error=retired?undefined:(!release?manifest.error:undefined)||detail.error||(params.has('view')&&!view&&!serviceView&&!chainsView?(PUBLIC_SNAPSHOT?'公開版未收錄這個檢視，請從供應鏈或公司重新選擇。':'找不到這個研究目錄，請從供應鏈或公司重新選擇。'):!collection&&!view&&!serviceView&&!chainsView?'找不到這筆研究入口，請從搜尋或公司索引重新選擇。':undefined);
   const title=chainsView?'供應鏈':serviceView?serviceNames[serviceView]:view?directoryNames[view]:item?.kind==='application'?item.content.question||item.name:item?.name||'產業研究';
-  const lead=chainsView?'從應用問題切入，依步驟找到產品，再看哪些公司有產品證據。':view?'從研究對象找到供應角色、條件與來源。':serviceView==='watchlist'?'查看你收藏的研究、數值與事件是否有實質更新。':item?.kind==='application'?item.summary:'閱讀角色、產品與可追溯的判斷依據。';
+  const lead=chainsView?'依上下游順序讀完整條供應鏈：每一層有哪些產品、為什麼重要，以及代表公司。':view?'從研究對象找到供應角色、條件與來源。':serviceView==='watchlist'?'查看你收藏的研究、數值與事件是否有實質更新。':item?.kind==='application'?item.summary:'閱讀角色、產品與可追溯的判斷依據。';
   return <div className="research-service">
     <div className="rs-content">{!view&&!serviceView&&item&&<nav className="rs-breadcrumb" aria-label="研究位置"><ol>{crumbs.map(crumb=><li key={crumb.url}><Link href={crumb.url}>{crumb.label}</Link></li>)}<li aria-current="page">{item.name}</li></ol>{index&&<Link href={index}>回原目錄</Link>}</nav>}<div className="rs-intro"><div><h1>{title}</h1><p>{lead}</p></div><div className="rs-page-actions"><div>{serviceView!=='watchlist'&&<button onClick={()=>{navigator.clipboard?.writeText(window.location.href).then(()=>setCopied('連結已複製')).catch(()=>setCopied('可複製網址列分享'))}}>分享這份研究</button>}{!PUBLIC_SNAPSHOT&&<button onClick={refreshResearch} aria-busy={manifest.loading||manifest.refreshing}>檢查更新</button>}{item&&release&&!view&&!serviceView&&!chainsView&&!detail.loading&&<ResearchWatchButton key={item.id} kind={item.kind} id={item.id} name={item.name} release={release}/>}</div><span role="status">{copied}</span></div></div>
     {retired&&<aside className="rs-update" aria-label="研究版本已退場">
       <span>{PUBLIC_SNAPSHOT?`此公開版只收錄 ${snapshotDate()} 發布的研究版本。`:'這份固定版本已退場。'}</span>
-      {(!focus||replacement.data)&&<Link href={'/next?'+new URLSearchParams({...(view?{view}:focus?{focus}:{view:'chains'}),release_id:current!})}>
+      {(!focus||replacement.data)&&<Link href={'/next?'+new URLSearchParams({...(view?{view}:focus?{focus}:{view:'chains',...(params.get('entry')?{entry:params.get('entry')!}:{})}),release_id:current!})}>
         {PUBLIC_SNAPSHOT?'改看公開版本':'開啟新版研究'}
       </Link>}
       {focus&&replacement.error&&<Link href={'/next?'+new URLSearchParams({view:collection&&Object.hasOwn(directoryNames,collection)?collection:'chains',release_id:current!})}>前往新版目錄</Link>}
@@ -96,7 +112,7 @@ export function ResearchExplorer() {
     {[detail,graph].some(result=>result.refreshError)&&<ResearchReadStatus state={{refreshError:'unavailable',refresh:refreshResearch}}/>}
     {error&&<div className="rs-error" role="alert"><p>{error}</p><button onClick={()=>window.location.reload()}>重新讀取</button><Link href="/">回產業地圖</Link></div>}
     {!retired&&!release&&!error&&<p role="status">正在讀取研究…</p>}
-    {chainsView&&release&&<ResearchChainIndex release={release} href={href}/>}
+    {chainsView&&release&&<ResearchAtlas release={release} href={href}/>}
     {view&&release&&<ResearchDirectory key={view} view={view} release={release} href={href} indexHref={viewHref}/>}
     {serviceView==='observations'&&<EventTabs current="rumors"/>}{serviceView==='observations'&&release&&<ResearchEvents key="global-observations" release={release} rumors href={href}/>}
     {serviceView==='watchlist'&&<ResearchWatchlist href={href}/>}
@@ -105,7 +121,7 @@ export function ResearchExplorer() {
     {!params.has('view')&&release&&collection&&<div className="rs-workspace rs-single">
       <article className="rs-detail" ref={panel} tabIndex={-1} aria-label="選中研究內容" aria-busy={detail.loading}>
         {item?.kind==='company'&&item.chains&&<ResearchCompanyChains chains={item.chains} href={href}/>}
-        {detail.loading?<p role="status">正在讀取這份研究…</p>:item&&<ResearchDetailContent key={release+':'+item.id} item={item} href={href} companies={companies} products={products} release={release}/>}
+        {detail.loading?<p role="status">正在讀取這份研究…</p>:item&&<ResearchDetailContent key={release+':'+item.id} item={item} href={href} products={products} release={release}/>}
       </article>
       <div className="rs-network-area">{graph.data?<ResearchNetwork graph={graph.data.data} onSelect={navigate} selectedEdge={params.get('edge')} onEdge={selectEdge}/>:graph.error?<p role="alert">{graph.error}</p>:<p role="status">正在讀取關係…</p>}</div>
     </div>}

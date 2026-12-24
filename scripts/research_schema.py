@@ -26,7 +26,7 @@ class ResearchValidator:
         self.segments = segments
         self.legacy = {'segment-' + k: v for k, v in segments.items()}
         self.legacy.update({'theme-' + k: v for k, v in themes.items()})
-        self.entities, self.assets = {}, {}
+        self.entities, self.assets, self.sources = {}, {}, {}
 
     def fail(self, path, message):
         self.errors.add(path, 'research-v1: ' + message)
@@ -95,6 +95,14 @@ class ResearchValidator:
             self.fail(path, 'invalid manifest: ' + str(exc))
             return {key: [] for key in keys}
 
+    def page_url(self, value, path, label):
+        try:
+            url = urlsplit(value or '')
+            if url.scheme != 'https' or not url.hostname or url.username or url.password:
+                raise ValueError()
+        except (ValueError, TypeError, AttributeError):
+            self.fail(path, label + ' url must be credential-free HTTPS')
+
     def ref(self, value, path, label, kind=None):
         if not isinstance(value, str) or value not in {**self.legacy, **self.entities}:
             self.fail(path, label + ' unresolved entity')
@@ -153,12 +161,7 @@ class ResearchValidator:
             else:
                 if get(sources, item.get('source-id')) is None:
                     self.fail(path, 'evidence source-id unresolved')
-                try:
-                    url = urlsplit(item.get('url', ''))
-                    if url.scheme != 'https' or not url.hostname or url.username or url.password:
-                        raise ValueError()
-                except (ValueError, TypeError):
-                    self.fail(path, 'evidence url must be credential-free HTTPS')
+                self.page_url(item.get('url'), path, 'evidence')
                 for field in ('locator', 'read-scope'):
                     self.text(item.get(field), path, field)
                 if 'version-id' in item:
@@ -239,6 +242,7 @@ class ResearchValidator:
                         sources.update({s['id']: s for s in values if isinstance(s, dict) and isinstance(s.get('id'), str)})
         except (OSError, ValueError, AttributeError, yaml.YAMLError):
             pass  # Legacy validation handles invalid sources.
+        self.sources = sources
         for doc in self.manifest('technical-documents.yaml', ['documents'], 'technical-documents-v1')['documents']:
             if isinstance(doc, dict) and isinstance(doc.get('id'), str):
                 documents[doc['id']] = doc
@@ -491,6 +495,60 @@ class ResearchValidator:
                         self.fail(path, 'flow step product ' + product + ' repeated')
                     named.add(product)
 
+    def atlas(self):
+        """Optional reading fields: an application's layer, a product's entry text and industry-listed companies."""
+        orders = {}
+        for key, obj in {**self.legacy, **self.entities}.items():
+            path, kind = obj['_path'], obj.get('kind')
+            for fields, owner in ((('atlas-order', 'atlas-name'), 'application'), (('atlas', 'listed-companies'), 'product')):
+                for field in fields:
+                    if field in obj and kind != owner:
+                        self.fail(path, field + ' is only for ' + owner + 's')
+            if kind == 'application' and {'atlas-order', 'atlas-name'} & obj.keys():
+                order = obj.get('atlas-order')
+                self.text(obj.get('atlas-name'), path, 'atlas-name')
+                if type(order) is not int or order < 1:
+                    self.fail(path, 'atlas-order must be a positive integer')
+                elif order in orders:
+                    self.fail(path, 'atlas-order ' + str(order) + ' is shared by ' + orders[order] + ' and ' + key)
+                else:
+                    orders[order] = key
+            if kind == 'product' and 'atlas' in obj:
+                self.atlas_entry(obj['atlas'], path)
+            if kind == 'product' and 'listed-companies' in obj:
+                self.listed_companies(obj['listed-companies'], path)
+
+    def atlas_entry(self, entry, path):
+        keys = {'name-en', 'plain', 'why', 'watch'}
+        if not isinstance(entry, dict) or not set(entry) <= keys:
+            self.fail(path, 'atlas must map only ' + ', '.join(sorted(keys)))
+            return
+        for field in ('name-en', 'plain', 'why'):
+            self.text(entry.get(field), path, 'atlas ' + field)
+        self.array(entry.get('watch'), path, 'atlas watch', 2, True)
+
+    def listed_companies(self, items, path):
+        """Industry listings stay on the product file; they never become offerings, relations or impact paths."""
+        named = set()
+        for item in self.array(items, path, 'listed-companies', 1):
+            if not isinstance(item, dict) or set(item) != {'company', 'role', 'source'}:
+                self.fail(path, 'listed company must map only company, role and source')
+                continue
+            company, source = item['company'], item['source']
+            label = 'listed company ' + str(company)
+            if self.ref(company, path, label, 'company'):
+                if company in named:
+                    self.fail(path, label + ' repeated')
+                named.add(company)
+            self.text(item['role'], path, label + ' role')
+            if not isinstance(source, dict) or set(source) != {'source-id', 'url', 'checked'}:
+                self.fail(path, label + ' source must map only source-id, url and checked')
+                continue
+            if get(self.sources, source['source-id']) is None:
+                self.fail(path, label + ' source-id unresolved')
+            self.page_url(source['url'], path, label)
+            self.day(source['checked'], path, label + ' checked')
+
 
 def validate_research(map_dir, segments, themes, errors, parse_doc, load_yaml, skip_prose=False, *, historical=False):
     validator = ResearchValidator(map_dir, segments, themes, errors, parse_doc, load_yaml, skip_prose, historical)
@@ -500,4 +558,5 @@ def validate_research(map_dir, segments, themes, errors, parse_doc, load_yaml, s
     validator.content()
     relations = validator.relations()
     validator.flows(relations['taxonomy'])
+    validator.atlas()
     return {'entities': validator.entities, 'assets': validator.assets, **relations}

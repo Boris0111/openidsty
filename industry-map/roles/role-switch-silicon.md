@@ -26,7 +26,7 @@ gaps:
 
 設計資料中心交換器使用的交換晶片。主要產品類別：[交換器晶片](/next?focus=product-ethernet-switch-asic)。
 
-依既有環節角色列入的代表公司：[博通](/next?focus=company-avgo)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

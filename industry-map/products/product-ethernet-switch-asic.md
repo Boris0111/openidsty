@@ -16,6 +16,28 @@ bottlenecks:
 substitution-limits:
 - "同 Tb/s 晶片仍需核對排程、緩衝和延遲，甚至是否同時支援目標埠與分接。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Ethernet switch ASIC
+  plain: 交換器的大腦。它在極短時間內讀懂每份資料的目的地，決定從哪個連接埠送出，還要在塞車時安排先後順序。
+  why: 一顆晶片能處理的總流量，決定交換器能接多少台設備，也決定整個網路需要疊幾層。層數愈少，延遲和耗電愈低。新一代晶片的推出時間，也會牽動交換器、光模組和線材的換代。
+  watch:
+  - 新一代晶片從送樣到量產的時間
+  - 共同封裝光學版本的採用
+  - 專為 AI 叢集設計的壅塞控制功能
+  - 雲端公司自研交換晶片的進度
+listed-companies:
+- company: company-avgo
+  role: Tomahawk 系列交換晶片
+  source:
+    source-id: broadcom-tomahawk-6-volume-2026
+    url: https://investors.broadcom.com/news-releases/news-release-details/broadcom-now-shipping-worlds-first-1024-tbps-switch-production
+    checked: '2026-11-24'
+- company: company-mrvl
+  role: Teralynx 系列交換晶片
+  source:
+    source-id: marvell-teralynx-10-brief
+    url: https://www.marvell.com/content/dam/marvell/en/public-collateral/switching/marvell-teralynx-10-data-center-ethernet-switch-product-brief.pdf
+    checked: '2026-11-24'
 claims:
 - id: switch-asic-forwarding
   statement: "Teralynx 10 的資料路徑含入出埠政策、L2／L3 轉送、緩衝及 QoS，透過 Ethernet MAC、PCS／FEC 與 SerDes 接出。"

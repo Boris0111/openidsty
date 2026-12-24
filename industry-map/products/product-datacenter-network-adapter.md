@@ -18,6 +18,34 @@ bottlenecks:
 substitution-limits:
 - "單 800GbE、2×400GbE、800G InfiniBand 各對應不同網路與布線，需按實際協定及端點比較。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Data center network adapter (NIC)
+  plain: 伺服器連上網路的門口。它負責收發資料，也能直接把資料搬進記憶體，不必每次都麻煩處理器。
+  why: 訓練大型模型時，許多台伺服器要不停交換計算結果，只要一台慢，其他台就得等。網卡能不能分擔搬運和流量控制，會影響整個叢集的使用效率。它也常和加速器、交換器成套設計，客戶選了平台後就不太容易單獨換掉。
+  watch:
+  - 新一代網路速率的導入時間
+  - 乙太網路與專用網路的採用比例
+  - 網卡和加速器平台綁在一起銷售的程度
+  - 雲端公司自研網卡的進度
+listed-companies:
+- company: company-nvda
+  role: ConnectX 網路介面卡
+  source:
+    source-id: nvidia-connectx8-hardware-specs
+    url: https://networking-docs.nvidia.com/connectx8hw/specifications
+    checked: '2026-11-24'
+- company: company-avgo
+  role: 乙太網路介面卡與晶片
+  source:
+    source-id: broadcom-bcm57708-nic-brief
+    url: https://docs.broadcom.com/doc/57708-PB
+    checked: '2026-11-24'
+- company: company-mrvl
+  role: 乙太網路控制器與介面卡
+  source:
+    source-id: marvell-fastlinq-41000-brief
+    url: https://www.marvell.com/content/dam/marvell/en/public-collateral/ethernet-adaptersandcontrollers/marvell-ethernet-adapters-fastlinq-41000-series-product-brief.pdf
+    checked: '2026-11-24'
 claims:
 - id: nic-host-to-fabric
   statement: "NIC 一側以 PCIe 接主機，另一側以外部網路埠傳輸封包。BCM57708 與 ConnectX-8 C8180 支持硬體網路處理，PCIe 介面和外側 Ethernet／InfiniBand 選項需分別看型號。"

@@ -92,5 +92,8 @@ for(const entity of index.entities){
   record('graph',entity.id,remoteGraph,(await local(graph)).body);
 }
 
+const atlas=key('/api/v2/atlas',{release_id:release});
+record('atlas',release,(await remote(atlas)).body,(await local(atlas)).body);
+
 console.log(JSON.stringify({release,compared:counts,mismatches:mismatches.length},null,1));
 if(mismatches.length){console.error(mismatches.slice(0,30).join('\n'));process.exit(1)}

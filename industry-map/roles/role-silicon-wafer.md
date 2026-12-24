@@ -26,7 +26,7 @@ gaps:
 
 製造拋光矽晶圓與磊晶圓。主要產品類別：[矽晶圓](/next?focus=product-silicon-wafer)。
 
-依既有環節角色列入的代表公司：[SUMCO](/next?focus=company-3436-t)、[環球晶](/next?focus=company-6488-two)、[中美晶](/next?focus=company-5483-two)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

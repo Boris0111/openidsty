@@ -16,10 +16,38 @@ bottlenecks:
 - 良率
 substitution-limits:
 - 不由層數直接估收入
+atlas:
+  name-en: High-layer-count server PCB
+  plain: 伺服器的主要電路板，像好幾層道路疊起來的立體交通網。層數愈多，愈能在有限面積裡安排訊號和電力，又不互相干擾。
+  why: AI 伺服器要接的晶片和高速線路更多，板子變得更厚、更大、更難做。層數增加會拉長鑽孔、壓合和電鍍時間，良率也比較難維持，因此板廠擴產不等於合格產能立刻增加。
+  watch:
+  - 新平台電路板的層數與材料等級
+  - 高階板良率與有效產能
+  - 海外新廠的認證進度
+  - 鑽孔等瓶頸製程的設備交期
+listed-companies:
+- company: company-2368-tw
+  role: 伺服器與網通用電路板
+  source:
+    source-id: gce-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2368&year=115&mtype=F&
+    checked: '2026-12-24'
+- company: company-3044-tw
+  role: 伺服器用電路板
+  source:
+    source-id: tripod-pcb-applications
+    url: https://www.tripod-tech.com/
+    checked: '2026-12-24'
+- company: company-ttmi
+  role: 資料中心用電路板
+  source:
+    source-id: ttmi-10k-2025
+    url: https://www.sec.gov/Archives/edgar/data/1116942/000119312526051976/ttmi-20251229.htm
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -32,4 +60,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[伺服器電路板](/next?focus=role-server-pcb)。依既有環節角色列入的代表公司：[金像電](/next?focus=company-2368-tw)、[健鼎](/next?focus=company-3044-tw)、[TTM Technologies](/next?focus=company-ttmi)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[伺服器電路板](/next?focus=role-server-pcb)。公司與各自的角色見本頁的「代表公司」。

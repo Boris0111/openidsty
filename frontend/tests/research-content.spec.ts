@@ -12,8 +12,8 @@ for(const mobile of [false,true])test(`真實術語比較、公司角色與固�
   const release=new URL(page.url()).searchParams.get('release_id');
   await mkdir('../.work/research-content-review',{recursive:true});await page.locator('.rs-intro h1').click();
   await page.screenshot({path:`../.work/research-content-review/${mobile?'mobile':'desktop'}-concept.png`,fullPage:true});
-  await comparison.getByRole('link',{name:'液冷冷板',exact:true}).click();await expect(page.locator('.rs-prose')).toContainText('熱如何離開晶片');
-  await page.locator('.rs-company-links a').filter({hasText:'雙鴻'}).click();await expect(page.locator('.rs-company-roles')).toContainText('散熱');await expect(page.locator('.rs-prose')).toContainText('出貨量、具名客戶與各產品收入都沒有揭露');
+  await comparison.getByRole('link',{name:'液冷冷板',exact:true}).click();const plate=page.locator('#entry-product-cold-plate');await expect(plate).toHaveAttribute('open','');await expect(plate.locator('summary')).toBeInViewport();
+  await plate.locator('.company-button').filter({hasText:'雙鴻'}).click();await expect(page.locator('.rs-company-roles')).toContainText('散熱');await expect(page.locator('.rs-prose')).toContainText('由母公司接單並銷售製成品');
   const news=page.locator('.rs-citation').filter({has:page.locator('a[href="https://www.auras.com.tw/News/NewsContent/14-10/en"]')}).first();
   await news.locator('summary').click();await expect(news.locator('.rs-citation-reading')).toContainText('已讀公開新聞內文');await expect(news.locator('.rs-citation-reading')).not.toContainText(/HTTP 200|JavaScript/);
   expect(new URL(page.url()).searchParams.get('release_id')).toBe(release);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

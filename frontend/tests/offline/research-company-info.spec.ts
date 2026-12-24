@@ -16,7 +16,7 @@ async function fixtures(page:Page){
       const rumor=path==='observations',cursor=url.searchParams.get('cursor');
       data={as_of:'2026-10-18T01:00:00Z',items:cursor?[]:[{id:1,title:rumor?'合成未證實消息':'合成官方發布',excerpt:'明示合成資訊，非實際事件。',url:'https://example.invalid/event',source_name:'合成來源',source_nature:rumor?'rumor':'official',published_at:null,reported_at:null,published_precision:'unknown',date_unknown:true,period:null,entities:[{entity_id:'company-a',name:'合成甲公司',kind:'company',relevance:'mention'}],entities_truncated:false}],has_more:!cursor,next_cursor:'synthetic-event-next',classification_limit:'自動分類仍需核對'};
     }else if(path.startsWith('companies/'))data={...summary(path.split('/')[1]),markdown:'## 商業模式\n\n保留合成研究內容',content:{listings:[{ticker:'SAMPLE',market:'US'}]},claims:[],related:[],assets:[],truncated:false};
-    else data={id:'product-sample',kind:'product',name:'合成產品',summary:'合成產品',markdown:'',content:{},claims:[],related:[],assets:[],truncated:false};
+    else return route.fulfill({status:404,json:{message:'找不到這筆研究。'}});
     return route.fulfill({json:{release_id:release,schema_version:'research-v1',data}}).catch(()=>{});
   });return requests;
 }
@@ -67,14 +67,15 @@ test('退場版本連到同一主題並清除舊網址狀態',async({page})=>{
     if(url.pathname.endsWith('/company-missing'))return route.fulfill({status:404,json:{code:'entity-not-found'}});
     return route.fallback();
   });
-  for(const focus of ['company-a','product-sample']){
-    await page.goto('/next?focus='+focus+'&release_id='+retired+'&cursor=old&edge=old#legacy-anchor');
-    await expect(page.getByRole('complementary',{name:'研究版本已退場'})).toBeVisible();
-    const link=page.getByRole('link',{name:'開啟新版研究'});
-    await expect(link).toHaveAttribute('href','/next?focus='+focus+'&release_id='+release);
-    await link.click();
-    await expect(page.locator('.rs-detail h2')).toBeVisible();
-  }
+  await page.goto('/next?focus=company-a&release_id='+retired+'&cursor=old&edge=old#legacy-anchor');
+  await expect(page.getByRole('complementary',{name:'研究版本已退場'})).toBeVisible();
+  const link=page.getByRole('link',{name:'開啟新版研究'});
+  await expect(link).toHaveAttribute('href','/next?focus=company-a&release_id='+release);
+  await link.click();
+  await expect(page.locator('.rs-detail h2')).toBeVisible();
+  // A product shared from a retired release leads to the same entry of the new one.
+  await page.goto('/next?focus=product-sample&release_id='+retired);
+  await expect(page.getByRole('link',{name:'開啟新版研究'})).toHaveAttribute('href','/next?view=chains&entry=product-sample&release_id='+release);
   await page.goto('/next?focus=company-missing&release_id='+retired);
   await expect(page.getByRole('link',{name:'前往新版目錄'})).toHaveAttribute('href','/next?view=companies&release_id='+release);
 });

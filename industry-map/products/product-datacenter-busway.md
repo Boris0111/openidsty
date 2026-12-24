@@ -18,6 +18,28 @@ bottlenecks:
 substitution-limits:
 - "間距、配接、絕緣、故障電流及環境溫升對齊後方可比較。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Data center busway
+  plain: 像電車軌道一樣的供電管道。粗銅排裝在金屬外殼裡，沿著機房走道鋪設，哪裡要用電，就在哪裡接一個分接盒，不必每個機櫃都拉一條長電纜。
+  why: AI 機櫃用電大，傳統電纜又粗又多，會擋住空間和氣流。母線槽讓機房更容易增加或搬動機櫃，但它的額定電流必須先依未來用量規劃好，之後機櫃耗電超過設計值，整段就要更換。
+  watch:
+  - 新機房每排機櫃的用電規劃
+  - 改採高壓直流供電後的規格變化
+  - 分接盒的監控與安全認證
+  - 銅價與交期
+listed-companies:
+- company: company-1504-tw
+  role: 低壓母線槽
+  source:
+    source-id: tecobar-lb-busway
+    url: https://www.tecobar.com.tw/en/product-396369/LV-Cast-Resin-Insulated-Busway-Copper-Busway-LB-Series.html
+    checked: '2026-11-24'
+- company: company-vertiv
+  role: 母線槽與分接盒
+  source:
+    source-id: vertiv-powerbar-impb-datasheet
+    url: https://www.vertiv.com/492f82/globalassets/shared/vertiv-powerbar-impb-data-sheet-sl-70397.pdf
+    checked: '2026-11-24'
 claims:
 - id: tecobar-busway-delivery
   statement: "東元子公司 TECOBAR 的 LB 低壓鑄樹脂銅母線用於 1 kV 以下，部分料號額定最高 6,300 A。"

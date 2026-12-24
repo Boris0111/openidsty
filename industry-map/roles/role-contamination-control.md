@@ -26,7 +26,7 @@ gaps:
 
 提供液體、氣體與空氣的過濾與純化材料及元件。主要產品類別：[過濾與純化材料](/next?focus=product-filtration-purification)。
 
-依既有環節角色列入的代表公司：[恩特格里斯](/next?focus=company-entg)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

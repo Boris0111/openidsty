@@ -20,6 +20,34 @@ bottlenecks:
 substitution-limits:
 - LPO 需合規的主機 SerDes 與端到端光電驗證。
 - CPO 須按交換系統設計與維修方式評估，AEC 則須落在銅通道與兩端相容的範圍。
+atlas:
+  name-en: Optical transceiver module
+  plain: 插在交換器或網卡上的小盒子，負責把電訊號變成光、把光變回電，讓資料可以走光纖傳到較遠的地方。
+  why: 機櫃和機櫃之間距離一拉長，銅線就不夠用，得靠光模組。叢集愈大，需要的模組愈多，速率也換得很快。模組廠要同時買到雷射、DSP 並通過客戶認證，任何一項缺料都會影響出貨。
+  watch:
+  - 新一代速率模組的認證與出貨時程
+  - 雷射與 DSP 的供給狀況
+  - 矽光子方案的採用比例
+  - 共同封裝光學取代可插拔模組的進度
+listed-companies:
+- company: company-4979-two
+  role: 光收發模組
+  source:
+    source-id: luxnet-annual-report-2025-ir
+    url: https://www.luxnetcorp.com.tw/storage/architecture/page~103/page~123/114_4.pdf
+    checked: '2026-11-24'
+- company: company-crdo
+  role: 光收發模組
+  source:
+    source-id: credo-800g-2xdr4-osfp-rhs
+    url: https://credosemi.com/products/zeroflap-optical-transceivers/800g-2xdr4-zeroflap-transceiver-osfp-rhs/
+    checked: '2026-11-24'
+- company: company-csco
+  role: 光收發模組
+  source:
+    source-id: cisco-qsfp-dd800-datasheet
+    url: https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/qsfp-dd800-transceiver-modules-ds.html
+    checked: '2026-11-24'
 claims:
 - id: electrical-optical-boundary
   statement: 光收發模組在主機電介面與光纖間完成雙向轉換。採用模組內 DSP 的設計可在模組內重定時，FEC 的位置仍依介面而定，例如 Cisco 的 VR8 和 DR8-2 例子由主機執行。

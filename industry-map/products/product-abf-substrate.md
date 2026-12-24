@@ -17,6 +17,46 @@ bottlenecks:
 substitution-limits:
 - "coreless 或玻璃核心需重新驗證整體堆疊、接口及良率。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: ABF substrate
+  plain: 晶片和電路板之間的轉接板。晶片底下的接點又小又密，電路板的接點又大又疏，載板用好幾層細線路把兩邊接起來。
+  why: AI 晶片面積大、接點多，載板也要跟著變大、層數變多，生產時間拉長，良率下降。新廠從蓋好到通過客戶認證要花很久，需求回升時供給跟不上，需求下滑時又容易過剩，所以這一行的景氣起伏很明顯。
+  watch:
+  - 大尺寸、高層數載板的良率
+  - 玻璃布與增層膜的供給
+  - 新產能通過客戶認證的時間
+  - 玻璃基板等替代方案的進度
+listed-companies:
+- company: company-4062-t
+  role: 覆晶封裝載板
+  source:
+    source-id: ibiden-flip-chip-pkg-sap
+    url: https://www.ibiden.com/product/electronics/merchandise/fliptippkg/
+    checked: '2026-11-24'
+- company: company-private-shinko
+  role: 覆晶封裝載板
+  source:
+    source-id: shinko-dll-dll3-substrate
+    url: https://www.shinko.co.jp/english/product/package/substrate/dll.php
+    checked: '2026-11-24'
+- company: company-3037-tw
+  role: 封裝載板
+  source:
+    source-id: unimicron-fy2025-mops-report
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3037&year=115&mtype=F&
+    checked: '2026-11-24'
+- company: company-8046-tw
+  role: ABF 載板
+  source:
+    source-id: nan-ya-pcb-company-8046
+    url: https://www.nanyapcb.com.tw/nypcb/english/AboutNanYaPCB/CompanyProfile/Company
+    checked: '2026-11-24'
+- company: company-3189-tw
+  role: 覆晶載板
+  source:
+    source-id: kinsus-fcbga-substrates-product
+    url: https://www.kinsus.com.tw/en/product/products/products_overview
+    checked: '2026-11-24'
 claims:
 - id: organic-substrate-build-up
   statement: "覆晶載板以增層介電材料和銅線形成多層布線，微孔串聯相鄰層。Shinko DLL 系列分列 SAP、CO₂／UV laser 和 stacked vias，DLL3 為 coreless 方案。"

@@ -26,7 +26,7 @@ gaps:
 
 以自有品牌設計、銷售並提供服務的伺服器業者。主要產品類別：[品牌 AI 伺服器](/next?focus=product-branded-ai-server)。
 
-依既有環節角色列入的代表公司：[美超微](/next?focus=company-smci)、[戴爾](/next?focus=company-dell)、[技嘉](/next?focus=company-2376-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

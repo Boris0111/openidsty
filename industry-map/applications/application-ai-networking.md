@@ -7,6 +7,8 @@ aliases:
 - AI networking
 summary: 連接加速器、伺服器與機房的電訊號與光通訊路徑。
 question: AI 叢集的資料，怎麼在機櫃內、機櫃間與機房之間傳？
+atlas-order: 6
+atlas-name: 網路互連
 reviewed: '2026-11-24'
 definition: 連接加速器、伺服器與機房的電訊號與光通訊路徑。
 purpose: 先分 scale-up、scale-out 與跨機房，再拆交換晶片、DSP、連接晶片、光元件、模組與系統。
@@ -46,4 +48,4 @@ gaps:
 
 先確定通訊域，再用[光／電互連比較與 800GbE 需求案例](/next?focus=research-ai-networking-optical-electrical)依端口與實際佈線，逐步讀到產品、公司與來源。
 
-分類依「是否扮演可彼此替換的供應角色」切分；代表公司依既有環節角色列出，不代表已核對產品能力、客戶或收入。
+分類依「是否扮演可彼此替換的供應角色」切分；代表公司依公開產業資料列出，不代表已核對客戶或收入。

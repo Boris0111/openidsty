@@ -27,24 +27,33 @@ test('收藏以畫面版本建立基準，研究與事件分開、公司數值�
 
 test('無法建立基準時標待確認，不會自動全部已讀',async({page})=>{
   const state=await server(page);state.fail=true;
-  await page.goto('/next?focus=product-sample&release_id='+shown);
+  await page.goto('/next?focus=company-sample&release_id='+shown);
   await page.getByRole('button',{name:'加入收藏'}).click();await expect(page.getByText(/已讀基準/)).toBeVisible();
   expect((await stored(page)).targets[0].seen).toEqual({research:null,values:null,events:null});
-  state.fail=false;state.events.push({id:3,entity:'product-sample',dated:true});
+  state.fail=false;state.events.push({id:3,entity:'company-sample',dated:true});
   await page.goto('/next?view=watchlist&release_id='+shown);
-  const product=card(page,'合成冷板');
-  await expect(product.getByText('待確認：尚未建立已讀基準')).toHaveCount(2);await expect(product).not.toContainText('數值');
-  await product.getByRole('button',{name:'以目前顯示建立已讀基準'}).click();
-  await expect(product).toContainText('研究無變更');await expect(product).toContainText('沒有新事件');
+  const company=card(page,'合成公司');
+  await expect(company.getByText('待確認：尚未建立已讀基準')).toHaveCount(2);await expect(company).not.toContainText('數值');
+  await company.getByRole('button',{name:'以目前顯示建立已讀基準'}).click();
+  await expect(company).toContainText('研究無變更');await expect(company).toContainText('沒有新事件');
 });
 
-test('只有四類可收藏、上限 100、失效項目可移除',async({page})=>{
+test('既有的產品收藏保留並開啟圖鑑詞條',async({page})=>{
+  await server(page);
+  await page.addInitScript(k=>localStorage.setItem(k,JSON.stringify({schema_version:2,targets:[{kind:'product',id:'product-sample',name:'合成冷板',seen:{research:'p1',values:null,events:0}}]})),key);
+  await page.goto('/next?view=watchlist&release_id='+shown);
+  const product=card(page,'合成冷板');await expect(product).toContainText('研究無變更');
+  await expect(product.getByRole('link',{name:'合成冷板'})).toHaveAttribute('href','/next?entry=product-sample&release_id='+shown+'#entry-product-sample');
+  await product.getByRole('button',{name:'移除收藏'}).click();await expect(product).toHaveCount(0);
+});
+
+test('術語不可收藏、上限 100、失效項目可移除',async({page})=>{
   await server(page);
   await page.goto('/next?focus=concept-sample&release_id='+shown);await expect(page.getByRole('heading',{name:'合成術語',level:1})).toBeVisible();
   await expect(page.getByRole('button',{name:'加入收藏'})).toHaveCount(0);
   const full=Array.from({length:100},(_,index)=>({kind:'company',id:`company-full-${index}`,name:`合成 ${index}`,seen:{research:null,values:null,events:null}}));
   await page.evaluate(([k,targets])=>localStorage.setItem(k as string,JSON.stringify({schema_version:2,targets})),[key,full] as const);
-  await page.goto('/next?focus=product-sample&release_id='+shown);await page.getByRole('button',{name:'加入收藏'}).click();
+  await page.goto('/next?focus=company-sample&release_id='+shown);await page.getByRole('button',{name:'加入收藏'}).click();
   await expect(page.getByText('最多收藏 100 項',{exact:false})).toBeVisible();expect((await stored(page)).targets).toHaveLength(100);
   await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({schema_version:2,targets:[{kind:'company',id:'company-retired',name:'已封存公司',seen:{research:'x',values:'y',events:1}}]})),key);
   await page.goto('/next?view=watchlist&release_id='+shown);

@@ -253,7 +253,8 @@ def test_supply_chain_reads_steps_products_evidence_and_positions(v2):
     chain=application['chain']
     assert application['content']['question']=='熱怎麼送出去？' and application['chains']==[]
     assert [step['label'] for step in chain['steps']]==['取熱','排熱'] and chain['steps'][1]['products']==[]
-    assert chain['steps'][0]['products']==[{'id':keys['product'],'name':'合成產品','summary':'測試','companies':[{'id':keys['company'],'name':'合成公司'}]}]
+    assert chain['steps'][0]['products']==[{'id':keys['product'],'name':'合成產品','name_en':None,'summary':'測試','plain':None,
+        'definition':None,'why':None,'watch':[],'companies':[{'id':keys['company'],'name':'合成公司','role':'合成角色'}]}]
     assert [item['id'] for item in chain['other_products']]==[keys['other']] and chain['other_products'][0]['companies']==[]
     product=client.get('/api/v2/products/'+keys['product'],params=pinned).json()['data']
     assert product['chain'] is None and [step['here'] for step in product['chains'][0]['steps']]==[True,False]
@@ -261,6 +262,179 @@ def test_supply_chain_reads_steps_products_evidence_and_positions(v2):
     assert [step['here'] for step in role['chains'][0]['steps']]==[True,False]
     company=client.get('/api/v2/companies/'+keys['company'],params=pinned).json()['data']
     assert [(chain['id'],chain['products']) for chain in company['chains']]==[(keys['application'],[{'id':keys['product'],'name':'合成產品'}])]
+
+
+PRIVATE_LISTING=('listed-companies','source-id','synthetic-list','https://example.org/listed','2001-02-03','checked')
+
+
+def atlas_release(data,extra_products=0,fields=True):
+    """Three layers over two industries. Product a is listed and evidenced, b only listed, c only evidenced, d has neither."""
+    connection=data['session'].connection()
+    connection.execute(text('RESET ROLE'))
+    release,token=uuid.uuid4(),uuid.uuid4().hex
+    insert(connection,'research_releases',{'release_id':release,'git_commit':uuid.uuid4().hex+'00000000','schema_version':'research-v1',
+        'reader_profile':'concept-v1','content_hash':uuid.uuid4().hex*2,'status':'ready','reason':'atlas test'})
+    keys={name:kind+'-'+name+'-'+token for name,kind in [('second','application'),('first','application'),('chips','application'),
+        ('role','role'),('other','role'),('bare','role'),('a','product'),('b','product'),('c','product'),('d','product'),
+        ('zeta','company'),('alpha','company'),('mid','company'),('plain','company')]}
+    def listed(*items):
+        return {'listed-companies':[{'company':keys[name],'role':role,'source':{'source-id':'synthetic-list','url':'https://example.org/listed',
+            'checked':'2001-02-03'}} for name,role in items]} if fields else {}
+    layer=lambda order,name:{'atlas-order':order,'atlas-name':name} if fields else {}
+    entry={'atlas':{'name-en':'Synthetic A','plain':'合成白話','why':'合成重要性','watch':['觀察一','觀察二']}} if fields else {}
+    rows=[('segment-thermal','segment','散熱',{'layer':'ai-server','segment':'thermal'}),('segment-foundry','segment','晶圓代工',{'layer':'semiconductor','segment':'foundry'}),
+        (keys['first'],'application','合成液冷應用',{**layer(1,'合成液冷'),'question':'熱怎麼送出去？','flow-steps':[{'label':'取熱','note':'晶片端','products':[keys['b'],keys['a']]},{'label':'排熱'}]}),
+        (keys['second'],'application','合成供電應用',layer(2,'合成供電')),(keys['chips'],'application','合成製造應用',layer(3,'合成製造')),
+        (keys['role'],'role','合成供應角色',{}),(keys['other'],'role','另一角色',{}),(keys['bare'],'role','只有列名的角色',{}),
+        (keys['a'],'product','產品甲',{**entry,'definition':'合成定義',**listed(('zeta','列名角色'),('alpha','甲的列名'))}),
+        (keys['b'],'product','產品乙',listed(('zeta','乙的列名'))),(keys['c'],'product','產品丙',{}),(keys['d'],'product','產品丁',{}),
+        (keys['zeta'],'company','最後公司',{'aliases':['Zeta'],'listings':[{'ticker':'9999.TW','market':'TW','exchange':'XTAI'}]}),
+        (keys['alpha'],'company','甲公司',{'roles':[{'segment-id':'segment-thermal','description':'既有環節角色','tier':1}]}),
+        (keys['mid'],'company','中間公司',{'roles':[{'segment-id':'segment-foundry','description':'不相關環節的角色','tier':1},{'segment-id':'segment-thermal','description':'散熱既有角色','tier':1}]}),
+        (keys['plain'],'company','無角色公司',{})]
+    rows+=[('product-extra-'+str(i)+'-'+token,'product','大量產品',listed(('zeta','列名角色'))) for i in range(extra_products)]
+    for key,kind,name,content in rows:
+        insert(connection,'entities',{'entity_id':key,'kind':kind},True)
+        insert(connection,'entity_snapshots',{'release_id':release,'entity_id':key,'kind':kind,'name':name,'summary':'合成摘要','markdown':'測試',
+            'data':content,'semantic_hash':'f'*64})
+    links=[('segment-thermal',keys['first']),('segment-thermal',keys['second']),('segment-foundry',keys['second']),('segment-foundry',keys['chips']),
+        (keys['first'],keys['role']),(keys['first'],keys['bare']),(keys['second'],keys['other']),(keys['role'],keys['a']),(keys['role'],keys['d']),
+        (keys['bare'],keys['b']),(keys['other'],keys['c'])]+[(keys['other'],row[0]) for row in rows if row[0].startswith('product-extra-')]
+    for index,(parent,child) in enumerate(links):
+        insert(connection,'taxonomy_links',{'release_id':release,'link_id':'atlas-'+str(index),'parent_id':parent,'child_id':child})
+    cited=document(connection,release,'document-atlas-'+token,'one','合成能力文件','https://example.org/capability','informative',{'locator':'section'})
+    for company in ('alpha','mid','plain'):
+        insert(connection,'research_claims',{'release_id':release,'entity_id':keys[company],'claim_id':'capability','statement':'合成能力主張',
+            'confidence':'well-supported','conditions':['測試'],'reviewed':'2026-10-16'})
+        insert(connection,'claim_evidence',{'release_id':release,'entity_id':keys[company],'claim_id':'capability','ordinal':0,
+            'revision_id':cited,'locator':'section','stance':'supporting','applicable_period':'測試','data':{}})
+    for company,product,role in [('plain','a','role'),('mid','a','role'),('alpha','a','role'),('mid','c','other')]:
+        offering='offering-'+company+'-'+product+'-'+token
+        insert(connection,'company_offerings',{'release_id':release,'offering_id':offering,'company_id':keys[company],'product_id':keys[product],
+            'role_id':keys[role],'conditions':['合成能力條件']})
+        insert(connection,'offering_claims',{'release_id':release,'offering_id':offering,'entity_id':keys[company],'claim_id':'capability'})
+    connection.execute(text("UPDATE research.research_releases SET status='published',published_at=now() WHERE release_id=:id"),{'id':release})
+    connection.execute(text('SET LOCAL ROLE research_reader'))
+    return {'release_id':str(release)},keys
+
+
+def read(client,path,params):
+    response=client.get('/api/v2/'+path,params=params)
+    assert response.status_code==200,response.text
+    # Listing sources are maintenance data in every reader response, not only the new route.
+    assert not [value for value in PRIVATE_LISTING if value in response.text]
+    return response.json()['data']
+
+
+def test_representative_companies_follow_one_rule_on_every_page(v2):
+    client,data=v2
+    pinned,keys=atlas_release(data)
+    # Listings in authored order, then evidence-only companies by ID; a company in both appears once with its listed role.
+    expected=[{'id':keys['zeta'],'name':'最後公司','role':'列名角色'},{'id':keys['alpha'],'name':'甲公司','role':'甲的列名'},
+              {'id':keys['mid'],'name':'中間公司','role':'散熱既有角色'},{'id':keys['plain'],'name':'無角色公司','role':'合成供應角色'}]
+    assert read(client,'products/'+keys['a'],pinned)['representative_companies']=={'items':expected,'truncated':False}
+    assert read(client,'products/'+keys['d'],pinned)['representative_companies']=={'items':[],'truncated':False}
+    chain=read(client,'applications/'+keys['first'],pinned)['chain']
+    assert [item['id'] for item in chain['steps'][0]['products']]==[keys['b'],keys['a']] and chain['steps'][0]['products'][1]['companies']==expected
+    layers=read(client,'atlas',pinned)['layers']
+    assert layers[0]['groups'][0]['products']==chain['steps'][0]['products']
+    role=read(client,'roles/'+keys['role'],pinned)['representative_companies']['items']
+    assert [(item['id'],[(product['id'],product['role'],len(product['claim_refs'])) for product in item['products']]) for item in role]==[
+        (keys['zeta'],[(keys['a'],'列名角色',0)]),(keys['alpha'],[(keys['a'],'甲的列名',1)]),(keys['mid'],[(keys['a'],'散熱既有角色',1)]),(keys['plain'],[(keys['a'],'合成供應角色',1)])]
+    bare=read(client,'roles/'+keys['bare'],pinned)['representative_companies']['items']
+    assert bare==[{'id':keys['zeta'],'name':'最後公司','products':[{'id':keys['b'],'name':'產品乙','role':'乙的列名','claim_refs':[]}]}]
+
+
+def test_listed_company_pages_and_directory_filters(v2):
+    client,data=v2
+    pinned,keys=atlas_release(data)
+    zeta=read(client,'companies/'+keys['zeta'],pinned)['chains']
+    assert [(chain['id'],[product['id'] for product in chain['products']],[step['here'] for step in chain['steps']]) for chain in zeta]==[
+        (keys['first'],[keys['a'],keys['b']],[True,False])]
+    mid=read(client,'companies/'+keys['mid'],pinned)['chains']
+    assert [(chain['id'],[product['id'] for product in chain['products']]) for chain in mid]==[(keys['first'],[keys['a']]),(keys['second'],[keys['c']])]
+    members=lambda role:{item['id'] for item in read(client,'companies',{**pinned,'role':keys[role]})['items']}
+    assert members('role')=={keys[name] for name in ('zeta','alpha','mid','plain')}
+    assert members('bare')=={keys['zeta']} and members('other')=={keys['mid']}
+    # The application filter follows the same rule through every product below the supply chain.
+    covered=lambda chain:{item['id'] for item in read(client,'companies',{**pinned,'category':keys[chain]})['items']}
+    assert covered('first')=={keys[name] for name in ('zeta','alpha','mid','plain')} and covered('second')=={keys['mid']}
+
+
+def test_listings_never_enter_the_relation_graph(v2):
+    client,data=v2
+    pinned,keys=atlas_release(data)
+    assert not read(client,'graphs',{**pinned,'root':keys['zeta']})['edges']
+    edges=read(client,'graphs',{**pinned,'root':keys['a']})['edges']
+    assert sorted(edge['source'] for edge in edges if edge['kind']=='capability')==sorted(keys[name] for name in ('alpha','mid','plain'))
+    assert keys['zeta'] not in str(edges)
+
+
+def test_atlas_orders_layers_and_keeps_products_outside_steps(v2):
+    client,data=v2
+    pinned,keys=atlas_release(data)
+    result=read(client,'atlas',pinned)
+    assert [(layer['id'],layer['order'],layer['name'],layer['title'],layer['industry']) for layer in result['layers']]==[
+        (keys['first'],1,'合成液冷','合成液冷應用','ai-server'),
+        # One AI-server segment is enough, even when another parent is a semiconductor segment.
+        (keys['second'],2,'合成供電','合成供電應用','ai-server'),(keys['chips'],3,'合成製造','合成製造應用','semiconductor')]
+    first,second,chips=result['layers']
+    assert first['question']=='熱怎麼送出去？' and first['steps']==['取熱','排熱']
+    assert [(group['label'],[product['id'] for product in group['products']]) for group in first['groups']]==[
+        ('取熱',[keys['b'],keys['a']]),(None,[keys['d']])]
+    assert [group['label'] for group in second['groups']]==[None] and chips['groups']==[]
+    entry=first['groups'][0]['products'][1]
+    assert {key:entry[key] for key in ('name_en','plain','definition','why','watch')}=={'name_en':'Synthetic A',
+        'plain':'合成白話','definition':'合成定義','why':'合成重要性','watch':['觀察一','觀察二']}
+    companies={item['id']:item for item in result['companies']}
+    assert set(companies)=={keys[name] for name in ('zeta','alpha','mid','plain')}
+    assert companies[keys['zeta']]=={'id':keys['zeta'],'name':'最後公司','aliases':['Zeta'],'listings':[{'market':'TW','ticker':'9999.TW'}]}
+
+
+def test_atlas_reads_releases_without_layer_fields(v2):
+    client,data=v2
+    pinned,keys=atlas_release(data,fields=False)
+    layers=read(client,'atlas',pinned)['layers']
+    ordered=sorted([(keys['first'],'合成液冷應用'),(keys['second'],'合成供電應用'),(keys['chips'],'合成製造應用')])
+    assert [(layer['id'],layer['name']) for layer in layers]==ordered and all(layer['order'] is None for layer in layers)
+    product=next(product for layer in layers for group in layer['groups'] for product in group['products'] if product['id']==keys['a'])
+    assert product['plain'] is None and product['watch']==[] and [company['id'] for company in product['companies']]==sorted(keys[name] for name in ('alpha','mid','plain'))
+
+
+def test_atlas_is_pinned_cached_and_retired_with_its_release(v2):
+    client,data=v2
+    pinned,keys=atlas_release(data)
+    response=client.get('/api/v2/atlas',params=pinned)
+    assert response.json()['release_id']==pinned['release_id'] and response.headers['Cache-Control'].startswith('public,max-age=86400')
+    assert client.get('/api/v2/atlas',params=pinned,headers={'If-None-Match':response.headers['ETag']}).status_code==304
+    # Without a pin the current head answers, and only that request stays uncached.
+    head=client.get('/api/v2/atlas')
+    assert head.json()['release_id']==data['release'] and head.headers['Cache-Control']=='no-store'
+    assert client.get('/api/v2/atlas',params={'release_id':data['ready']}).status_code==404
+    connection=data['session'].connection()
+    connection.execute(text('RESET ROLE'))
+    connection.execute(text('UPDATE research.release_head SET release_id=:id,first_concept_release_id=:id'),{'id':pinned['release_id']})
+    connection.execute(text('SET LOCAL ROLE research_reader'))
+    retired=client.get('/api/v2/atlas',params={'release_id':data['release']})
+    assert (retired.status_code,retired.json()['code'])==(410,'release-retired')
+
+
+def test_atlas_query_count_does_not_grow_with_products(v2):
+    from sqlalchemy import event
+    client,data=v2
+    counts=[]
+    for extra in (0,60):
+        pinned,_=atlas_release(data,extra_products=extra)
+        engine,statements=data['session'].get_bind().engine,[]
+        record=lambda conn,cursor,statement,*rest:statements.append(statement)
+        event.listen(engine,'before_cursor_execute',record)
+        try:
+            layers=read(client,'atlas',pinned)['layers']
+        finally:
+            event.remove(engine,'before_cursor_execute',record)
+        assert sum(len(group['products']) for layer in layers for group in layer['groups'])==4+extra
+        counts.append(len(statements))
+    assert 0<counts[0]==counts[1]<=10
 
 
 def test_database_failure_is_retryable_and_does_not_leak_details(v2):

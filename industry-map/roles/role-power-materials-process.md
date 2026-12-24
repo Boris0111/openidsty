@@ -26,7 +26,7 @@ gaps:
 
 提供碳化矽基板、功率磊晶片與寬能隙代工。主要產品類別：[功率磊晶與特殊製程](/next?focus=product-power-epitaxy-foundry)。
 
-依既有環節角色列入的代表公司：[Wolfspeed](/next?focus=company-wolf)、[嘉晶](/next?focus=company-3016-tw)、[漢磊](/next?focus=company-3707-two)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

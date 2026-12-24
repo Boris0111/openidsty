@@ -268,6 +268,97 @@ class ResearchSchemaTests(unittest.TestCase):
         self.write({**self.company, 'question': '這家公司做什麼？'})
         self.check('question is only for applications')
 
+    ATLAS = {'name-en': 'Cold plate', 'plain': '測試白話。', 'why': '測試重要性。', 'watch': ['測試觀察一', '測試觀察二']}
+    LAYER = {'atlas-order': 1, 'atlas-name': '液冷'}
+
+    def atlas_fixture(self, application=None, product=None, second=None):
+        """The flow fixture plus reading fields on application-a, application-b and product-in."""
+        self.claim()  # registers the example source
+        self.flow_fixture([{'label': '取熱', 'products': ['product-in']}, {'label': '排熱'}], **(application or {}))
+        for key, folder, extra in [('application-b', 'applications', second), ('product-in', 'products', product)]:
+            if extra:
+                path = self.root / folder / (key + '.md')
+                front, body = path.read_text(encoding='utf-8').split('---\n', 2)[1:]
+                self.write({**yaml.safe_load(front), **extra}, body)
+
+    def failures(self):
+        errors = legacy.Errors()
+        value = validate_research(self.root, self.segments, {}, errors, legacy.parse_doc, legacy.load_yaml)
+        return value, [(Path(where).name, message) for where, message in errors.items]
+
+    def test_atlas_layers_and_entries_are_accepted_and_optional(self):
+        self.atlas_fixture()
+        self.check()  # Published content without reading fields still validates.
+        self.atlas_fixture(self.LAYER, {'atlas': self.ATLAS}, {'atlas-order': 2, 'atlas-name': '氣冷'})
+        result = self.check()
+        self.assertEqual(result['entities']['application-a']['atlas-order'], 1)
+        self.assertEqual(result['entities']['product-in']['atlas'], self.ATLAS)
+
+    def test_atlas_order_conflict_names_both_applications(self):
+        self.atlas_fixture(self.LAYER, second={'atlas-order': 1, 'atlas-name': '氣冷'})
+        _, failures = self.failures()
+        self.assertEqual(failures, [('application-b.md', 'research-v1: atlas-order 1 is shared by application-a and application-b')])
+
+    def test_atlas_layer_needs_a_positive_order_and_a_name(self):
+        for layer, expected in [({'atlas-order': 1}, 'atlas-name must be nonempty'), ({'atlas-name': '液冷'}, 'atlas-order must be a positive integer'),
+                                *[({**self.LAYER, 'atlas-order': value}, 'atlas-order must be a positive integer') for value in (0, -1, '1', 1.0, True)]]:
+            with self.subTest(layer=layer):
+                self.atlas_fixture(layer)
+                self.check(expected)
+
+    def test_atlas_fields_belong_to_one_kind(self):
+        self.atlas_fixture(product=self.LAYER)
+        self.check('atlas-order is only for applications')
+        self.atlas_fixture({'atlas': self.ATLAS, 'listed-companies': []})
+        self.check('atlas is only for products')
+        self.check('listed-companies is only for products')
+        self.atlas_fixture()
+        self.segments['thermal'].update(self.LAYER)
+        self.check('atlas-name is only for applications')
+
+    def test_atlas_entry_requires_every_part(self):
+        missing = [({key: value for key, value in self.ATLAS.items() if key != field}, 'atlas ' + field) for field in self.ATLAS]
+        for entry, expected in [*missing, ({**self.ATLAS, 'level': 'core'}, 'atlas must map only'),
+                                ({**self.ATLAS, 'watch': ['只有一項']}, 'atlas watch needs at least 2'),
+                                ({**self.ATLAS, 'watch': ['一', ' ']}, 'atlas watch must be nonempty'),
+                                ({**self.ATLAS, 'share': '多餘欄位'}, 'atlas must map only'), ('文字', 'atlas must map only')]:
+            with self.subTest(expected=expected):
+                self.atlas_fixture(product={'atlas': entry})
+                _, failures = self.failures()
+                self.assertEqual({name for name, _ in failures}, {'product-in.md'})
+                self.assertIn(expected, failures[0][1])
+
+    LISTED = {'company': 'company-example', 'role': '測試角色',
+              'source': {'source-id': 'example-official', 'url': 'https://example.org/list', 'checked': '2026-12-24'}}
+
+    def test_listed_companies_stay_out_of_offerings_and_relations(self):
+        self.atlas_fixture(product={'listed-companies': [self.LISTED]})
+        result = self.check()
+        self.assertEqual(result['entities']['product-in']['listed-companies'], [self.LISTED])
+        self.assertEqual((result['offerings'], result['relations']), ([], []))
+
+    def test_listed_company_errors_name_the_product_file(self):
+        source = self.LISTED['source']
+        cases = [([], 'listed-companies needs at least 1'),
+                 ([self.LISTED, self.LISTED], 'listed company company-example repeated'),
+                 ([{**self.LISTED, 'company': 'company-missing'}], 'listed company company-missing unresolved entity'),
+                 ([{**self.LISTED, 'company': 'role-a'}], 'listed company role-a wrong entity kind'),
+                 ([{**self.LISTED, 'role': ' '}], 'listed company company-example role must be nonempty'),
+                 ([{key: self.LISTED[key] for key in ('company', 'role')}], 'must map only company, role and source'),
+                 ([{**self.LISTED, 'share': '多餘'}], 'must map only company, role and source'),
+                 ([{**self.LISTED, 'source': {**source, 'source-id': 'unregistered'}}], 'company-example source-id unresolved'),
+                 ([{**self.LISTED, 'source': {'url': source['url'], 'checked': source['checked']}}], 'source must map only source-id, url and checked')]
+        cases += [([{**self.LISTED, 'source': {**source, 'url': url}}], 'company-example url must be credential-free HTTPS')
+                  for url in ('http://example.org/list', 'https://user:secret@example.org', '', None, 5)]
+        cases += [([{**self.LISTED, 'source': {**source, 'checked': day}}], 'company-example checked must be a quoted YYYY-MM-DD')
+                  for day in ('2026-12', '2026-02-30', None)]
+        for listed, expected in cases:
+            with self.subTest(expected=expected, listed=listed):
+                self.atlas_fixture(product={'listed-companies': listed})
+                _, failures = self.failures()
+                self.assertEqual([name for name, _ in failures], ['product-in.md'])
+                self.assertIn(expected, failures[0][1])
+
 
 if __name__ == '__main__':
     unittest.main()

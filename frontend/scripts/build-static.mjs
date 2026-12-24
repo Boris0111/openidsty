@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {environmentSecrets,leakFindings} from './snapshot-leaks.mjs';
+import {missingReferences} from './snapshot-references.mjs';
 
 const frontend=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const argument=name=>process.argv.includes(name)?process.argv[process.argv.indexOf(name)+1]:undefined;
@@ -18,9 +19,6 @@ function run(command,args,options){
   const result=spawnSync(command,args,{stdio:'inherit',shell:process.platform==='win32',...options});
   if(result.status!==0)fail(`${[command,...args].join(' ')} failed (exit ${result.status})`);
 }
-function jsonFiles(root){
-  return readdirSync(root,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?jsonFiles(path.join(root,entry.name)):entry.name.endsWith('.json')?[path.join(root,entry.name)]:[]);
-}
 
 if(!existsSync(path.join(snapshot,'manifest.json')))fail('Pass --snapshot <folder with manifest.json>, e.g. public-snapshot/<release_id>.');
 const manifest=JSON.parse(readFileSync(path.join(snapshot,'manifest.json'),'utf8'));
@@ -28,17 +26,8 @@ const release=manifest.release_id;
 if(manifest.reader_profile!=='concept-v1')fail('Public builds require a concept-v1 research snapshot.');
 if(path.basename(snapshot)!==release)fail(`Snapshot folder must be named after its release ${release}.`);
 
-// Every reference the reader can follow must exist inside the snapshot, or the public site would show gaps.
-const missing=[];
-const has=relative=>existsSync(path.join(snapshot,relative));
-for(const file of jsonFiles(snapshot)){
-  const text=readFileSync(file,'utf8'),where=path.relative(snapshot,file).split(path.sep).join('/');
-  for(const [,asset] of text.matchAll(/"\/snapshot\/[0-9a-f-]{36}\/(assets\/[0-9a-f]{64}\.[a-z]+)"/g))if(!has(asset))missing.push(`${where}: ${asset}`);
-  if(where.startsWith('v2/')&&!where.startsWith('v2/documents/'))
-    for(const [,document,revision] of text.matchAll(/"document_id":"([^"]+)","revision_id":"([^"]+)"/g))if(!has(`v2/documents/${document}/${revision}.json`))missing.push(`${where}: document ${document}/${revision}`);
-  if(where.startsWith('legacy/'))for(const [,document] of text.matchAll(/"document-id":"([^"]+)"/g))if(!has(`legacy/technical-documents/${document}.json`))missing.push(`${where}: technical document ${document}`);
-}
-if(missing.length)fail('Snapshot references missing files:\n'+[...new Set(missing)].slice(0,50).join('\n'));
+const missing=missingReferences(snapshot);
+if(missing.length)fail('Snapshot references missing files:\n'+missing.slice(0,50).join('\n'));
 
 // A fresh copy every time, except Next's build cache, which only speeds up rebuilds.
 mkdirSync(build,{recursive:true});

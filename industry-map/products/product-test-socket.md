@@ -16,10 +16,26 @@ bottlenecks:
 - 大型封裝的熱與接觸壓力
 substitution-limits:
 - 不同封裝尺寸需重新設計
+atlas:
+  name-en: Test socket
+  plain: 晶片考試時坐的椅子。封裝好的晶片放進去，底下的接點就和測試機接通，考完再取出來換下一顆。
+  why: AI 晶片面積大、接點多、測試時又會發熱，測試座要同時做到接觸穩定、導電良好並幫忙散熱。它會隨使用次數磨損，需要定期更換；每一款封裝尺寸也要重新開發，因此需求同時來自新產品和持續出貨。
+  watch:
+  - 大尺寸封裝測試座的開發進度
+  - 高速訊號與大電流的測試要求
+  - 測試座的使用壽命與更換頻率
+  - 探針等關鍵零件的自製比例
+listed-companies:
+- company: company-6515-tw
+  role: 封裝測試座
+  source:
+    source-id: winway-package-test-socket
+    url: https://www.winwayglobal.com/en/products/package
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -32,4 +48,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[探針卡與測試座](/next?focus=role-test-contact-interface)。依既有環節角色列入的代表公司：[旺矽](/next?focus=company-6223-two)、[穎崴](/next?focus=company-6515-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[探針卡與測試座](/next?focus=role-test-contact-interface)。公司與各自的角色見本頁的「代表公司」。

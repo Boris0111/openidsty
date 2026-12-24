@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-5483-two
 kind: company
 name-zh: 中美晶
-aliases: []
+aliases:
+- 中美矽晶
+- Sino-American Silicon Products
 summary: 中美晶在半導體材料環節的角色包括矽晶圓與材料。
 legacy-keys:
 - 5483.TWO

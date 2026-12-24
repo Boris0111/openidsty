@@ -26,7 +26,7 @@ gaps:
 
 依客戶規格組裝、測試並交付伺服器與整櫃。主要產品類別：[AI 伺服器與整櫃](/next?focus=product-ai-rack-system)。
 
-依既有環節角色列入的代表公司：[鴻海](/next?focus=company-hon-hai)、[廣達](/next?focus=company-2382-tw)、[緯創](/next?focus=company-3231-tw)、[緯穎](/next?focus=company-6669-tw)、[英業達](/next?focus=company-2356-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

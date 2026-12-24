@@ -26,7 +26,7 @@ gaps:
 
 提供規格實作、實體設計、IP 整合與量產交付的設計服務或合作。主要產品類別：[客製 AI ASIC](/next?focus=product-custom-ai-asic)。
 
-依既有環節角色列入的代表公司：[博通](/next?focus=company-avgo)、[邁威爾](/next?focus=company-mrvl)、[世芯](/next?focus=company-3661-tw)、[創意](/next?focus=company-3443-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

@@ -26,7 +26,7 @@ gaps:
 
 提供設計、模擬、驗證與實體實作工具。主要產品類別：[EDA 軟體](/next?focus=product-eda-software)。
 
-依既有環節角色列入的代表公司：[益華](/next?focus=company-cdns)、[新思](/next?focus=company-snps)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

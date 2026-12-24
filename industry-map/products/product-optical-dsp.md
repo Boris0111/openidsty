@@ -19,6 +19,34 @@ bottlenecks:
 substitution-limits:
 - 同速率 retimer 與不同 lane 速率的 gearbox 須各自匹配主機與線側介面。
 - 100G-DR-LPO 的 DSP SerDes 與 RS-FEC 在主機端，須符合該規格電通道與光路條件。
+atlas:
+  name-en: Optical DSP
+  plain: 光模組裡的翻譯兼校正員。電訊號進來時已經有點模糊，它先修整清楚再交給雷射；收到光訊號後，也由它還原成正確的資料。
+  why: 速度愈高，訊號失真愈嚴重，沒有 DSP 很難可靠傳輸。它同時也是光模組中耗電較大的零件，所以業界一直嘗試減少或拿掉它，例如把部分校正工作交給交換器晶片。這些方案的進展會影響 DSP 的用量。
+  watch:
+  - 新一代速率 DSP 的導入時程
+  - 省電型或無 DSP 模組的採用
+  - 每個模組的耗電要求
+  - 共同封裝光學對獨立 DSP 的替代程度
+listed-companies:
+- company: company-mrvl
+  role: 光模組 PAM4 DSP
+  source:
+    source-id: marvell-spica-gen2-brief
+    url: https://www.marvell.com/content/dam/marvell/en/public-collateral/dsp/marvell-spica-gen2-product-brief.pdf
+    checked: '2026-11-24'
+- company: company-avgo
+  role: 光模組 DSP
+  source:
+    source-id: broadcom-bcm85822-optical-dsp-brief
+    url: https://docs.broadcom.com/doc/85822-DIE-PB
+    checked: '2026-11-24'
+- company: company-crdo
+  role: 光模組 DSP
+  source:
+    source-id: credo-dove-800-product
+    url: https://credosemi.com/products/optical-dsp/dove-800/
+    checked: '2026-11-24'
 claims:
 - id: optical-dsp-signal-path
   statement: 資料中心用光模組 DSP 可對 PAM4 電訊號做等化或重定時。模組發送端仍須藉由雷射或調變器輸出光訊號，接收端由檢光器與接收前端提供電訊號。

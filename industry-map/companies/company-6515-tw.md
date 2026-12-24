@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-6515-tw
 kind: company
 name-zh: 穎崴
-aliases: []
+aliases:
+- 穎崴科技
+- WinWay Technology
 summary: 穎崴在測試與探針環節的角色包括測試座。
 legacy-keys:
 - 6515.TW
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「測試座」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

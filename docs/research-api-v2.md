@@ -6,9 +6,10 @@ Legacy `/api/*` 與新版 `/api/v2/*` 並存。新版使用獨立 reader pool、
 |---|---|
 | `/api/v2/manifest` | active release、schema、published_at、generation、reader_profile；no-store |
 | `/api/v2/catalog` | 應用／環節／角色／題材／產品／術語／研究分類，可分頁；分類邊最多 400，超限明示 links_truncated |
+| `/api/v2/atlas` | 供應鏈分層總覽：一次回傳全部層級、分組、產品詞條與代表公司，供入口的圖鑑與公司地圖使用。欄位見下方「分層總覽」。固定 release 時長快取 |
 | `/api/v2/chains` | 每個應用視為一條供應鏈，回傳 id、名稱、摘要、`question`、步驟標籤、所屬環節與圖解資產（最多 200 筆）；可用 `segment=segment-…` 篩選，格式不符回 422。固定 release 時與目錄一樣長快取 |
 | `/api/v2/{companies,products,themes,concepts,research,applications,roles,segments}` | 目錄；limit 預設 50、最大 100，回 items／next_cursor／has_more；不依賴搜尋才找到物件 |
-| 上列清單加 `/{entity_id}` | 中文名、全文、研究條件、主張與來源、相關分類；沒有來源維護設定、raw payload 或技術待核對佇列 |
+| 上列清單加 `/{entity_id}` | 中文名、全文、研究條件、主張與來源、相關分類；沒有來源維護設定、raw payload 或技術待核對佇列。`products` 只供資料讀取與編輯預覽，讀者網站沒有產品頁：`/next?focus=product-…` 會轉到總覽的該詞條 `/next?entry=product-…` |
 | `/api/v2/resolve?kind=company&key=3324.TW` | 穩定 ID／舊 ticker／PRIVATE／舊環節與題材 ID；未知 404，多候選 409，禁止按名稱相近自動合併 |
 | `/api/v2/documents/{id}/revisions/{revision_id}` | 只讀被已發布研究引用的固定版本；回原 URL、文件性質、定位與必要摘錄，來源失效也保留已發布內容 |
 
@@ -16,26 +17,50 @@ Legacy `/api/*` 與新版 `/api/v2/*` 並存。新版使用獨立 reader pool、
 
 首次啟用 `concept-v1` 後，所有 `legacy` 固定版本都回 HTTP 410、`release-retired` 與 `Cache-Control: no-store`。此判斷先於 ETag 驗證，涵蓋搜尋、圖、文件引用、資產、事件與收藏更新。未知或尚未發布的版本回 404。仍可讀的固定概念版可在內容相同時回 304。取得新版入口請讀 manifest。
 
-清單可以 `market=TW`、`role=role-...` 或 `category=...` 篩選。公司市場依 listing，未上市公司不捏造市場；role 同時支援新 offering 與既有 segment 基本索引，category 經分類子樹查詢，公司也納入 offering 的 role／product 位於該子樹的項目。能力對應不代表具名交易。Cursor 綁定 release／collection／篩選；條件改變回 409，格式錯誤或 limit 超額回 422。SQL 使用索引、LIMIT 與參數綁定，不將完整名單載到 Python 後再篩選。
+清單可以 `market=TW`、`role=role-...` 或 `category=...` 篩選。公司市場依 listing，未上市公司不捏造市場；role 同時支援 offering、該角色產品的產業列名與既有 segment 基本索引，category 經分類子樹查詢，公司也納入 offering 的 role／product 位於該子樹，或被子樹內產品列為產業列名的項目。能力對應不代表具名交易。Cursor 綁定 release／collection／篩選；條件改變回 409，格式錯誤或 limit 超額回 422。SQL 使用索引、LIMIT 與參數綁定，不將完整名單載到 Python 後再篩選。
 
-角色詳情的 `representative_companies` 以同版 `offerings` 彙整代表公司。每家公司列出產品與可在同版詳情查閱的 `claim_refs`。最多 100 家，超過時 `truncated` 為 true，可用角色條件查公司目錄。
+## 代表公司
+
+供應鏈頁、總覽、角色頁、公司頁與公司目錄的角色篩選都使用同一條合併規則（`research_v2.product_companies`）：
+
+- 合併同版產品的產業列名（`listed-companies`）與供應能力（`offerings`），同一產品內依公司 ID 去重。
+- 先依列名的撰寫順序，再接只有能力證據的公司，依 ID 排序。
+- `role` 優先用列名的角色；沒有時用該公司在產品所屬環節的既有角色描述，再沒有則用供應角色名稱。
+
+讀者回應不含列名的來源、網址與查核日期，也不標示公司來自哪一類。關係圖、能力關聯與影響推導只讀 `offerings`，列名不會產生連線。
+
+產品與角色詳情的 `representative_companies` 為 `{items,truncated}`：
+
+- **產品**：每筆為 `{id,name,role}`。
+- **角色**：每筆為 `{id,name,products}`，產品為 `{id,name,role,claim_refs}`。`claim_refs` 可在同版詳情查閱；只有列名時為空陣列。最多 100 家，超過時 `truncated` 為 true，可用角色條件查公司目錄。
+
+## 分層總覽
+
+`GET /api/v2/atlas?release_id=<UUID>` 的 `data`：
+
+- **`layers`**：每個應用一層，依 `order` 排序。欄位為 `id`、`order`、`name`（層名）、`title`（應用名稱）、`question`、`summary`、`industry`（`ai-server`／`semiconductor`／null）、`steps`（步驟標籤）與 `groups`。任一所屬環節為 AI 伺服器時，`industry` 就是 `ai-server`。
+- **`layers[].groups`**：有產品的流程步驟，依序為 `{label,note,products}`。未列入步驟的產品放在最後一組，`label` 為 null。
+- **詞條**：`{id,name,name_en,level,summary,plain,definition,why,watch,companies}`，`companies` 為 `{id,name,role}`。供應鏈頁的 `chain` 使用同一形狀。
+- **`companies`**：本回應出現的公司，欄位為 `{id,name,aliases,listings}`，供瀏覽器端搜尋與市場篩選。
+
+沒有層級欄位的版本仍可讀取：應用依 ID 排序，`order` 為 null，`name` 使用應用名稱；沒有撰寫的詞條欄位為 null 或空陣列。查詢數固定，不隨產品數增加。
 
 詳情另含 `legacy_return: {url,label} | null`：由同一 release 的分類祖先找到既有 segment，提供中文返回標籤及本站地圖 layer／segment URL；無對應即 null，不按名稱猜測。此欄位不開放 raw mappings 或維護資料。完整閱讀操作見 [讀者導覽](research-navigation.md)。
 
-供應鏈閱讀另有三個欄位，全部取自同一 release 的分類與能力資料（task 10.2、10.3）：
+供應鏈閱讀另有三個欄位，全部取自同一 release：
 
 - **`trail`**：麵包屑。依分類往上，取最近的環節（附地圖 URL）與供應鏈。公司可能跨多條鏈，固定為空陣列。
 - **`chain`**：只出現在應用。內容依序為：
   - `question`；
-  - 依 `flow-steps` 排列的步驟，每步附產品，以及有能力證據的公司；
+  - 依 `flow-steps` 排列的步驟，每步附產品詞條與代表公司；
   - 未列入步驟的 `other_products`；
   - 應用之下概念的圖解（沒有就是 null）。
 - **`chains`**：出現在產品、角色、術語與公司，列出往上可到的供應鏈，每步以 `here` 標出所在位置：
   - 產品看自身；
   - 角色看旗下產品；
-  - 公司另列它在該鏈提供的產品。
+  - 公司另列它在該鏈代表的產品，包含產業列名。
 
-步驟與產品卡只描述閱讀順序與產品能力，不代表公司之間有交易。
+步驟、產品詞條與代表公司只描述閱讀順序與產品範圍，不代表公司之間有交易。
 
 固定文件的 revision_id 使用不可變 hash；舊 manifest 的 version key 在同一 published release 內只有一個對應時亦可解析，回應帶正式 revision_id。`latest` 不解析；不能用新版本替代失效的舊引用。未被引用的 manifest 版本與未發布文件不提供讀者存取。
 

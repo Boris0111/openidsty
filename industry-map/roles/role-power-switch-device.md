@@ -26,7 +26,7 @@ gaps:
 
 製造 Si、SiC、GaN 功率開關元件。主要產品類別：[功率電晶體](/next?focus=product-power-transistor)。
 
-依既有環節角色列入的代表公司：[英飛凌](/next?focus=company-ifx-de)、[安森美](/next?focus=company-on)、[Wolfspeed](/next?focus=company-wolf)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 
