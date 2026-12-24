@@ -2,7 +2,7 @@
 import {normalize} from './snapshot-routes';
 
 export type EntryCompany={id:string;name:string;role:string|null};
-export type AtlasEntry={id:string;name:string;name_en:string|null;level:string|null;summary:string;plain:string|null;definition:string|null;why:string|null;watch:string[];companies:EntryCompany[]};
+export type AtlasEntry={id:string;name:string;name_en:string|null;summary:string;plain:string|null;definition:string|null;why:string|null;watch:string[];companies:EntryCompany[]};
 export type AtlasGroup={label:string|null;note:string|null;products:AtlasEntry[]};
 /** `order` and authored entry parts are null in releases published before the overview existed. */
 export type AtlasLayer={id:string;order:number|null;name:string;title:string;question:string|null;summary:string;industry:string|null;steps:string[];groups:AtlasGroup[]};

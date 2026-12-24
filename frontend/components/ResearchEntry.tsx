@@ -4,8 +4,6 @@ import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 import type {AtlasEntry} from '@/lib/research-atlas';
 
-const levels:Record<string,string>={intro:'入門',core:'核心',advanced:'進階'};
-
 /** Page-level reading of every representative-company list; no company is marked with a degree of evidence. */
 export function RepresentativeNote(){
   return <p className="rs-scope-note">代表公司整理自公開產業資料，表示公司在這個產品領域的角色，不代表公司之間有具名供貨關係。</p>;
@@ -34,7 +32,6 @@ export function ResearchEntry({entry,open,onToggle,href}:{entry:AtlasEntry;open:
   return <details className="rs-entry" id={'entry-'+entry.id} open={open} onToggle={event=>{if(event.currentTarget.open&&!open)onToggle()}}>
     <summary ref={row} onClick={event=>{event.preventDefault();kept.current=row.current!.getBoundingClientRect().top;onToggle()}}>
       <span className="rs-entry-name"><strong>{entry.name}</strong>{entry.name_en&&<span lang="en">{entry.name_en}</span>}</span>
-      {entry.level&&levels[entry.level]&&<span className="rs-entry-level" data-level={entry.level}>{levels[entry.level]}</span>}
       <span className="rs-entry-summary">{entry.summary}</span>
     </summary>
     <div className="rs-entry-body">

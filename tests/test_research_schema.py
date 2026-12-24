@@ -268,7 +268,7 @@ class ResearchSchemaTests(unittest.TestCase):
         self.write({**self.company, 'question': '這家公司做什麼？'})
         self.check('question is only for applications')
 
-    ATLAS = {'name-en': 'Cold plate', 'level': 'core', 'plain': '測試白話。', 'why': '測試重要性。', 'watch': ['測試觀察一', '測試觀察二']}
+    ATLAS = {'name-en': 'Cold plate', 'plain': '測試白話。', 'why': '測試重要性。', 'watch': ['測試觀察一', '測試觀察二']}
     LAYER = {'atlas-order': 1, 'atlas-name': '液冷'}
 
     def atlas_fixture(self, application=None, product=None, second=None):
@@ -318,7 +318,7 @@ class ResearchSchemaTests(unittest.TestCase):
 
     def test_atlas_entry_requires_every_part(self):
         missing = [({key: value for key, value in self.ATLAS.items() if key != field}, 'atlas ' + field) for field in self.ATLAS]
-        for entry, expected in [*missing, ({**self.ATLAS, 'level': 'expert'}, 'atlas level must be intro/core/advanced'),
+        for entry, expected in [*missing, ({**self.ATLAS, 'level': 'core'}, 'atlas must map only'),
                                 ({**self.ATLAS, 'watch': ['只有一項']}, 'atlas watch needs at least 2'),
                                 ({**self.ATLAS, 'watch': ['一', ' ']}, 'atlas watch must be nonempty'),
                                 ({**self.ATLAS, 'share': '多餘欄位'}, 'atlas must map only'), ('文字', 'atlas must map only')]:

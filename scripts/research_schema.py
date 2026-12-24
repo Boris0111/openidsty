@@ -11,7 +11,6 @@ KINDS = {'companies': 'company', 'applications': 'application', 'roles': 'role',
          'products': 'product', 'concepts': 'concept', 'research': 'research'}
 CONFIDENCES = ('well-supported', 'inference', 'needs-verification')
 GAP_STATUSES = ('not-researched', 'not-public', 'not-obtained', 'not-applicable')
-ATLAS_LEVELS = ('intro', 'core', 'advanced')
 ID = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 
 
@@ -520,14 +519,12 @@ class ResearchValidator:
                 self.listed_companies(obj['listed-companies'], path)
 
     def atlas_entry(self, entry, path):
-        keys = {'name-en', 'level', 'plain', 'why', 'watch'}
+        keys = {'name-en', 'plain', 'why', 'watch'}
         if not isinstance(entry, dict) or not set(entry) <= keys:
             self.fail(path, 'atlas must map only ' + ', '.join(sorted(keys)))
             return
         for field in ('name-en', 'plain', 'why'):
             self.text(entry.get(field), path, 'atlas ' + field)
-        if entry.get('level') not in ATLAS_LEVELS:
-            self.fail(path, 'atlas level must be ' + '/'.join(ATLAS_LEVELS))
         self.array(entry.get('watch'), path, 'atlas watch', 2, True)
 
     def listed_companies(self, items, path):

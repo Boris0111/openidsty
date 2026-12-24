@@ -66,7 +66,7 @@ def with_atlas_fields(payload):
     application, product = 'industry-map/applications/application-ai-memory.md', 'industry-map/products/product-hbm-stack.md'
     source = next(iter(safe_yaml(payload['files']['industry-map/sources.yaml'])['tw'].values()))[0]['id']
     authored = {application: {'atlas-order': 40, 'atlas-name': '合成層名'},
-                product: {'atlas': {'name-en': 'Synthetic', 'level': 'core', 'plain': '合成白話：含冒號與「引號」。', 'why': '合成重要性。',
+                product: {'atlas': {'name-en': 'Synthetic', 'plain': '合成白話：含冒號與「引號」。', 'why': '合成重要性。',
                                     'watch': ['合成觀察一', '合成觀察二']},
                           'listed-companies': [{'company': 'company-auras', 'role': '合成角色', 'source': {
                               'source-id': source, 'url': 'https://example.org/list', 'checked': '2026-12-24'}}]}}

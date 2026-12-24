@@ -19,7 +19,6 @@ substitution-limits:
 - 不能以 HBM 需求直接推估 DIMM 需求
 atlas:
   name-en: Server DRAM module (RDIMM)
-  level: intro
   plain: 插在伺服器主機板上的長條記憶體，像 CPU 的工作桌面：正在處理的資料先攤在這裡，關機就清空。和一般電腦的記憶體相比，它多了暫存晶片與錯誤修正，一台機器插滿很多條也能穩定運作。
   why: 加速器旁的 HBM 容量有限，資料前處理、檢索與系統運作仍要靠 CPU 和主記憶體。生產 HBM 的記憶體廠也做伺服器 DRAM，產能怎麼分配，會同時影響兩邊的供給與價格。
   watch:

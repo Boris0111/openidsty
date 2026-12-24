@@ -28,7 +28,7 @@ test('展開詞條依固定順序閱讀，重新整理、分享與返回都還�
   await row(page,'product-hbm').click();
   const entry=page.locator('#entry-product-hbm');
   await expect(entry).toHaveAttribute('open','');await expect(page).toHaveURL(/entry=product-hbm/);await expect(page).toHaveURL(/layer=application-layer-4/);
-  await expect(entry.locator('.rs-entry-level')).toHaveText('進階');await expect(entry.locator('.rs-entry-summary')).toHaveText('HBM 高頻寬記憶體的一句話重點');
+  await expect(entry.locator('.rs-entry-summary')).toHaveText('HBM 高頻寬記憶體的一句話重點');
   await expect(entry.locator('h5')).toHaveText(['白話解釋','定義','為什麼重要','觀察重點','代表公司']);
   await expect(entry.locator('.rs-entry-companies li')).toHaveText(['合成韓廠HBM 堆疊','台積電base die 代工']);
   await expect(entry.getByRole('link',{name:'閱讀產品頁：HBM 高頻寬記憶體'})).toHaveAttribute('href',/focus=product-hbm&/);
@@ -72,7 +72,7 @@ test('沒有層級資料的版本仍列出全部供應鏈，缺少的段落省�
   await atlasRoutes(page,oldAtlas());await page.goto('/next');
   await expect(page.locator('.rs-layer-heading h3')).toHaveText(['舊版液冷','舊版晶圓製造']);
   await row(page,'product-plate').click();const entry=page.locator('#entry-product-plate');
-  await expect(entry.locator('h5')).toHaveText(['定義']);await expect(entry.locator('.rs-entry-level')).toHaveCount(0);
+  await expect(entry.locator('h5')).toHaveText(['定義']);
   await expect(page.getByRole('alert').filter({hasText:/./})).toHaveCount(0);
   await mode(page,'公司地圖').click();await expect(page.getByText('這個研究版本尚未列出代表公司。')).toBeVisible();
 });

@@ -10,7 +10,7 @@ const detail=(id:string,kind:string,name:string,extra:Record<string,unknown>={})
   markdown:'## 研究內容\n\n合成研究樣本',content:{},claims:[],related:[],assets:[],truncated:false,legacy_return:null,trail:[],chain:null,chains:[],...extra});
 
 const chainProducts={steps:[{label:'取熱',note:'晶片端',products:[entry('product-sample','合成產品',{companies:[{id:'company-sample',name:'合成公司',role:'合成角色'}]})]},{label:'排熱',note:null,products:[]}],
-  other_products:[entry('product-other','其他合成產品',{name_en:null,level:null,plain:null,why:null,watch:[]})]};
+  other_products:[entry('product-other','其他合成產品',{name_en:null,plain:null,why:null,watch:[]})]};
 
 async function fixtures(page:Page){
   await page.route('**/api/v2/**',async route=>{

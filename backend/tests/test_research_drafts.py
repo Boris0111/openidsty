@@ -95,7 +95,7 @@ def test_draft_form_keeps_atlas_and_listed_company_fields(draft_context):
     url = '/api/admin/drafts/' + client.post('/api/admin/drafts', json={'base_release_id': release}, headers=headers).json()['draft_id']
     path = 'industry-map/products/product-hbm-stack.md'
     source = re.search(r'^\s*- id: (\S+)', client.get(url + '/export').json()['files']['industry-map/sources.yaml'], re.M)[1]
-    extra = {'atlas': {'name-en': 'Synthetic', 'level': 'advanced', 'plain': '合成白話。', 'why': '合成重要性。', 'watch': ['合成一', '合成二']},
+    extra = {'atlas': {'name-en': 'Synthetic', 'plain': '合成白話。', 'why': '合成重要性。', 'watch': ['合成一', '合成二']},
              'listed-companies': [{'company': 'company-auras', 'role': '合成角色',
                                    'source': {'source-id': source, 'url': 'https://example.org/list', 'checked': '2026-12-24'}}]}
     parts = client.get(url + '/document', params={'path': path}).json()

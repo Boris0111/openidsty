@@ -17,7 +17,7 @@ Legacy `/api/*` 與新版 `/api/v2/*` 並存。新版使用獨立 reader pool、
 
 首次啟用 `concept-v1` 後，所有 `legacy` 固定版本都回 HTTP 410、`release-retired` 與 `Cache-Control: no-store`。此判斷先於 ETag 驗證，涵蓋搜尋、圖、文件引用、資產、事件與收藏更新。未知或尚未發布的版本回 404。仍可讀的固定概念版可在內容相同時回 304。取得新版入口請讀 manifest。
 
-清單可以 `market=TW`、`role=role-...` 或 `category=...` 篩選。公司市場依 listing，未上市公司不捏造市場；role 同時支援 offering、該角色產品的產業列名與既有 segment 基本索引，category 經分類子樹查詢，公司也納入 offering 的 role／product 位於該子樹的項目。能力對應不代表具名交易。Cursor 綁定 release／collection／篩選；條件改變回 409，格式錯誤或 limit 超額回 422。SQL 使用索引、LIMIT 與參數綁定，不將完整名單載到 Python 後再篩選。
+清單可以 `market=TW`、`role=role-...` 或 `category=...` 篩選。公司市場依 listing，未上市公司不捏造市場；role 同時支援 offering、該角色產品的產業列名與既有 segment 基本索引，category 經分類子樹查詢，公司也納入 offering 的 role／product 位於該子樹，或被子樹內產品列為產業列名的項目。能力對應不代表具名交易。Cursor 綁定 release／collection／篩選；條件改變回 409，格式錯誤或 limit 超額回 422。SQL 使用索引、LIMIT 與參數綁定，不將完整名單載到 Python 後再篩選。
 
 ## 代表公司
 

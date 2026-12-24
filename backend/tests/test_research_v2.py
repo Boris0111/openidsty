@@ -253,7 +253,7 @@ def test_supply_chain_reads_steps_products_evidence_and_positions(v2):
     chain=application['chain']
     assert application['content']['question']=='熱怎麼送出去？' and application['chains']==[]
     assert [step['label'] for step in chain['steps']]==['取熱','排熱'] and chain['steps'][1]['products']==[]
-    assert chain['steps'][0]['products']==[{'id':keys['product'],'name':'合成產品','name_en':None,'level':None,'summary':'測試','plain':None,
+    assert chain['steps'][0]['products']==[{'id':keys['product'],'name':'合成產品','name_en':None,'summary':'測試','plain':None,
         'definition':None,'why':None,'watch':[],'companies':[{'id':keys['company'],'name':'合成公司','role':'合成角色'}]}]
     assert [item['id'] for item in chain['other_products']]==[keys['other']] and chain['other_products'][0]['companies']==[]
     product=client.get('/api/v2/products/'+keys['product'],params=pinned).json()['data']
@@ -281,7 +281,7 @@ def atlas_release(data,extra_products=0,fields=True):
         return {'listed-companies':[{'company':keys[name],'role':role,'source':{'source-id':'synthetic-list','url':'https://example.org/listed',
             'checked':'2001-02-03'}} for name,role in items]} if fields else {}
     layer=lambda order,name:{'atlas-order':order,'atlas-name':name} if fields else {}
-    entry={'atlas':{'name-en':'Synthetic A','level':'core','plain':'合成白話','why':'合成重要性','watch':['觀察一','觀察二']}} if fields else {}
+    entry={'atlas':{'name-en':'Synthetic A','plain':'合成白話','why':'合成重要性','watch':['觀察一','觀察二']}} if fields else {}
     rows=[('segment-thermal','segment','散熱',{'layer':'ai-server','segment':'thermal'}),('segment-foundry','segment','晶圓代工',{'layer':'semiconductor','segment':'foundry'}),
         (keys['first'],'application','合成液冷應用',{**layer(1,'合成液冷'),'question':'熱怎麼送出去？','flow-steps':[{'label':'取熱','note':'晶片端','products':[keys['b'],keys['a']]},{'label':'排熱'}]}),
         (keys['second'],'application','合成供電應用',layer(2,'合成供電')),(keys['chips'],'application','合成製造應用',layer(3,'合成製造')),
@@ -345,7 +345,7 @@ def test_representative_companies_follow_one_rule_on_every_page(v2):
     assert bare==[{'id':keys['zeta'],'name':'最後公司','products':[{'id':keys['b'],'name':'產品乙','role':'乙的列名','claim_refs':[]}]}]
 
 
-def test_listed_company_pages_and_directory_role_filter(v2):
+def test_listed_company_pages_and_directory_filters(v2):
     client,data=v2
     pinned,keys=atlas_release(data)
     zeta=read(client,'companies/'+keys['zeta'],pinned)['chains']
@@ -356,6 +356,9 @@ def test_listed_company_pages_and_directory_role_filter(v2):
     members=lambda role:{item['id'] for item in read(client,'companies',{**pinned,'role':keys[role]})['items']}
     assert members('role')=={keys[name] for name in ('zeta','alpha','mid','plain')}
     assert members('bare')=={keys['zeta']} and members('other')=={keys['mid']}
+    # The application filter follows the same rule through every product below the supply chain.
+    covered=lambda chain:{item['id'] for item in read(client,'companies',{**pinned,'category':keys[chain]})['items']}
+    assert covered('first')=={keys[name] for name in ('zeta','alpha','mid','plain')} and covered('second')=={keys['mid']}
 
 
 def test_listings_never_enter_the_relation_graph(v2):
@@ -381,7 +384,7 @@ def test_atlas_orders_layers_and_keeps_products_outside_steps(v2):
         ('取熱',[keys['b'],keys['a']]),(None,[keys['d']])]
     assert [group['label'] for group in second['groups']]==[None] and chips['groups']==[]
     entry=first['groups'][0]['products'][1]
-    assert {key:entry[key] for key in ('name_en','level','plain','definition','why','watch')}=={'name_en':'Synthetic A','level':'core',
+    assert {key:entry[key] for key in ('name_en','plain','definition','why','watch')}=={'name_en':'Synthetic A',
         'plain':'合成白話','definition':'合成定義','why':'合成重要性','watch':['觀察一','觀察二']}
     companies={item['id']:item for item in result['companies']}
     assert set(companies)=={keys[name] for name in ('zeta','alpha','mid','plain')}

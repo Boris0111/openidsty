@@ -99,7 +99,10 @@ def page(session, release, collection, kinds, limit, cursor, market=None, role=N
                 AND p.data->'listed-companies' @> jsonb_build_array(jsonb_build_object('company',s.entity_id))))
           AND (CAST(:category AS text) IS NULL OR s.entity_id IN (SELECT entity_id FROM descendants)
             OR EXISTS (SELECT 1 FROM research.company_offerings o WHERE o.release_id=:r AND o.company_id=s.entity_id
-              AND (o.product_id IN (SELECT entity_id FROM descendants) OR o.role_id IN (SELECT entity_id FROM descendants))))
+              AND (o.product_id IN (SELECT entity_id FROM descendants) OR o.role_id IN (SELECT entity_id FROM descendants)))
+            OR EXISTS (SELECT 1 FROM research.entity_snapshots p WHERE p.release_id=:r AND p.kind='product'
+              AND p.entity_id IN (SELECT entity_id FROM descendants)
+              AND p.data->'listed-companies' @> jsonb_build_array(jsonb_build_object('company',s.entity_id))))
         ORDER BY s.entity_id LIMIT :limit
     '''), parameters).mappings().all()
     more = len(rows) > limit
@@ -334,7 +337,7 @@ def product_entries(session, release, product_ids):
     for row in rows:
         atlas = row['atlas'] or {}
         entries[row['entity_id']] = {'id': row['entity_id'], 'name': row['name'], 'name_en': atlas.get('name-en'),
-            'level': atlas.get('level'), 'summary': row['summary'], 'plain': atlas.get('plain'), 'definition': row['definition'],
+            'summary': row['summary'], 'plain': atlas.get('plain'), 'definition': row['definition'],
             'why': atlas.get('why'), 'watch': atlas.get('watch') or [],
             'companies': [public_company(company) for company in companies.get(row['entity_id'], [])]}
     return entries

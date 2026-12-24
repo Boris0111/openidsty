@@ -19,7 +19,6 @@ substitution-limits:
 - 不能以 AI 題材直接推定利基記憶體受惠
 atlas:
   name-en: Specialty memory (specialty DRAM, NOR flash)
-  level: advanced
   plain: 容量不大、但多數設備都會用到的記憶體。NOR Flash 斷電後仍記得內容，適合存開機程式；小容量 DRAM 則替網路、管理等周邊晶片暫存資料。一台伺服器裡，它們分散在主機板、網卡與管理模組上。
   why: 單價低，但缺了它設備就無法開機、無法出貨。這類產品多用成熟製程，大廠把產能轉向先進產品時，供給容易先變緊。需求還來自汽車、工業與消費電子，所以不能只用 AI 題材解釋它的價格。
   watch:

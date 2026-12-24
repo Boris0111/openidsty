@@ -21,7 +21,6 @@ substitution-limits:
 - HBM 與伺服器 DRAM、NAND 不能直接互替
 atlas:
   name-en: High Bandwidth Memory (HBM)
-  level: core
   plain: 把好幾片 DRAM 像蓋樓一樣往上疊，再放到運算晶片旁邊。疊起來，同樣的面積能裝更多資料；靠得近、線路又多，資料可以同時大量進出，運算晶片就不必停下來等資料。
   why: 運算晶片算得再快，資料送不進來也只能空等，所以加速器的實際效能常受記憶體頻寬限制。HBM 的堆疊、鍵合與測試都不容易，還要和指定的加速器、封裝一起通過認證，供應者很難臨時更換。記憶體廠把產線轉做 HBM，也會牽動一般 DRAM 的供給。
   watch:
