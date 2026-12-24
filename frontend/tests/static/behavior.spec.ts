@@ -33,6 +33,20 @@ test('the overview and the company map read one snapshot file and filter in the 
   await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
 });
 
+test('a shared entry link stays on the entry after the release is pinned in the address', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 420});
+  const summary = page.locator('#entry-product-cold-plate > summary');
+  // Next's own navigation scroll fired only on some loads of the static build, so one load proves nothing.
+  for (let load = 0; load < 6; load++) {
+    await page.goto('about:blank');
+    await page.goto('/next?entry=product-cold-plate');
+    await expect(page).toHaveURL(/release_id=/);
+    await expect(summary).toBeInViewport();
+    await page.waitForTimeout(700);
+    await expect(summary).toBeInViewport();
+  }
+});
+
 test('company comparison page and view are retired', async ({page}) => {
   expect((await page.goto('/compare'))?.status()).toBe(404);
   await page.goto('/next?view=compare&company_ids=company-tsmc,company-avc');

@@ -46,6 +46,16 @@ test('展開詞條依固定順序閱讀，重新整理、分享與返回都還�
   await row(page,'product-hbm').click();await expect(entry).not.toHaveAttribute('open','');await expect(page).not.toHaveURL(/entry=/);
 });
 
+test('開啟分享連結後停在該詞條，寫入研究版本不會捲回頂端',async({page})=>{
+  await atlasRoutes(page);
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:900});await page.goto('about:blank');await page.goto('/next?layer=application-layer-4&entry=product-hbm');
+    await expect(page).toHaveURL(/release_id=/);await expect(row(page,'product-hbm')).toBeInViewport();
+    // A scroll back to the top would be animated, so give it time to show.
+    await page.waitForTimeout(700);await expect(row(page,'product-hbm')).toBeInViewport();await expect(nav(page).locator('[aria-current]')).toHaveText('4記憶體');
+  }
+});
+
 test('層級導覽跳到所選層並隨捲動更新，最後一層也能標示',async({page})=>{
   await atlasRoutes(page);await page.goto('/next');
   await expect(nav(page).locator('[aria-current]')).toHaveText('1算力需求');

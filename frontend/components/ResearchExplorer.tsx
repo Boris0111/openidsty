@@ -47,9 +47,10 @@ export function ResearchExplorer() {
   const graph=useResearch<ResearchGraph>(release&&!view&&!serviceView&&!chainsView&&collection?`/api/v2/graphs?root=${encodeURIComponent(focus)}&depth=1&release_id=${release}`:null);
   const panel=useRef<HTMLElement>(null),previous=useRef<string|null>(null);
   const [copied,setCopied]=useState('');
+  // Pinning the release only rewrites the address. A router navigation here can scroll the static build back to the top.
   useEffect(()=>{
-    if(!queryRelease&&manifest.data){const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);router.replace('/next?'+next+window.location.hash,{scroll:false})}
-  },[queryRelease,manifest.data,params,router]);
+    if(!queryRelease&&manifest.data){const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);window.history.replaceState(null,'','/next?'+next+window.location.hash)}
+  },[queryRelease,manifest.data,params]);
   useEffect(()=>{
     const selection=view?'view:'+view:focus||'chains';
     if(previous.current&&previous.current!==selection&&!view){panel.current?.focus({preventScroll:true});if(window.matchMedia('(max-width:800px)').matches)panel.current?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
