@@ -6,6 +6,8 @@ name-zh: AI 機櫃液冷
 aliases: [AI rack cooling]
 summary: 從晶片取熱、回路控制到設施換熱，理解產品角色與可核對的公司能力。
 question: AI 機櫃的熱，怎麼送出去？
+atlas-order: 8
+atlas-name: 液冷
 reviewed: '2026-10-20'
 definition: 本供應鏈以冷板、機櫃歧管與液對液 CDU 組成的直接晶片液冷為研究情境。
 purpose: 由系統功能找到產品、公司與原始來源。

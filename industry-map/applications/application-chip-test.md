@@ -7,6 +7,8 @@ aliases:
 - semiconductor test
 summary: 在晶圓、封裝前後與系統層篩出不良品。
 question: 晶片出貨前要經過哪幾道測試？
+atlas-order: 12
+atlas-name: 晶片測試
 reviewed: '2026-10-18'
 definition: 在晶圓、封裝前後與系統層篩出不良品。
 purpose: 分開測試服務、測試機台與探針／測試座三種收入單位。

@@ -7,6 +7,8 @@ aliases:
 - server and rack integration
 summary: 把板、連接、機構與次系統組成可交付的伺服器或整櫃。
 question: 一台 AI 伺服器與整櫃，從板材到出貨經過哪些環節？
+atlas-order: 2
+atlas-name: 整櫃與組裝
 reviewed: '2026-10-18'
 definition: 把板、連接、機構與次系統組成可交付的伺服器或整櫃。
 purpose: 分開整櫃代工、品牌整合、電路板與連接／機構子角色。

@@ -7,6 +7,8 @@ aliases:
 - advanced packaging
 summary: 把運算晶片、HBM 與載板整合成可上板的封裝。
 question: 晶片、記憶體與電路板，怎麼一層層接起來？
+atlas-order: 5
+atlas-name: 封裝與載板
 reviewed: '2026-11-24'
 definition: 把運算晶片、HBM 與載板整合成可上板的封裝。
 purpose: 分開中介層整合、委外封裝與封裝載板三層，辨認各自的供應者。

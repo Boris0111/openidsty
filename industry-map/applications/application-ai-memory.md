@@ -7,6 +7,8 @@ aliases:
 - AI memory
 summary: 供應加速器旁的高頻寬記憶體，以及伺服器主記憶體與儲存控制。
 question: AI 加速器的記憶體頻寬從哪裡來？
+atlas-order: 4
+atlas-name: 記憶體
 reviewed: '2026-10-18'
 definition: 供應加速器旁的高頻寬記憶體，以及伺服器主記憶體與儲存控制。
 purpose: 區分 HBM、伺服器 DRAM、利基型記憶體與 NAND 控制，避免把同環節公司視為同一供應者。

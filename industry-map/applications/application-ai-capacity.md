@@ -7,6 +7,8 @@ aliases:
 - AI capacity
 summary: 取得、建置並營運可用的 IT 算力與設施容量。
 question: AI 算力最後由誰建置、怎麼提供給使用者？
+atlas-order: 1
+atlas-name: 算力需求
 reviewed: '2026-10-18'
 definition: 取得、建置並營運可用的 IT 算力與設施容量。
 purpose: 分開自用超大規模業者與 AI 雲端租用業者，辨認需求回饋的來源。

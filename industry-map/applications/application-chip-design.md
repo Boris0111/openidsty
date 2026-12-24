@@ -7,6 +7,8 @@ aliases:
 - EDA and IP
 summary: 提供設計與驗證工具，以及可授權的處理器、記憶體與介面 IP。
 question: 一顆 AI 晶片在投片前，要用到哪些工具與矽智財？
+atlas-order: 10
+atlas-name: 晶片設計
 reviewed: '2026-10-18'
 definition: 提供設計與驗證工具，以及可授權的處理器、記憶體與介面 IP。
 purpose: 分開工具、處理器授權、記憶體／安全 IP 與介面 IP。

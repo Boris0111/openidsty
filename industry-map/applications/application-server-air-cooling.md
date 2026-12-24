@@ -7,6 +7,8 @@ aliases:
 - server air cooling
 summary: 以均熱板、散熱模組與風扇處理仍由空氣帶走的熱。
 question: 氣冷伺服器的熱，怎麼排出去？
+atlas-order: 9
+atlas-name: 氣冷
 reviewed: '2026-10-18'
 definition: 以均熱板、散熱模組與風扇處理仍由空氣帶走的熱。
 purpose: 與直接晶片液冷分開研究，避免把氣冷元件當成液冷供應證據。

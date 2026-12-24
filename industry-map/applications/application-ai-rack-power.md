@@ -7,6 +7,8 @@ aliases:
 - AI rack power
 summary: 把設施電力轉換成晶片可用的電壓，並由功率元件執行轉換。
 question: 電力怎麼從設施一路降到晶片？
+atlas-order: 7
+atlas-name: 供電
 reviewed: '2026-11-24'
 definition: 把設施電力轉換成晶片可用的電壓，並由功率元件執行轉換。
 purpose: 分開機櫃電源、板端電源轉換與功率／控制元件。

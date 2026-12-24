@@ -7,6 +7,8 @@ aliases:
 - wafer fabrication
 summary: 依設計製造晶圓，並由設備與材料支撐製程。
 question: 晶圓從材料到完成晶片，要經過哪些設備與材料？
+atlas-order: 11
+atlas-name: 晶圓製造
 reviewed: '2026-10-18'
 definition: 依設計製造晶圓，並由設備與材料支撐製程。
 purpose: 把代工、設備與材料分成可替換的供應角色，避免用同屬「製造」就互相比較。

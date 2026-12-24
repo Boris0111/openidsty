@@ -7,6 +7,8 @@ aliases:
 - AI accelerator
 summary: 提供訓練與推論所需算力的晶片與平台。
 question: AI 運算晶片有哪幾種來源？
+atlas-order: 3
+atlas-name: 運算晶片
 reviewed: '2026-10-18'
 definition: 提供訓練與推論所需算力的晶片與平台。
 purpose: 從加速器的供應方式（商用、客製設計、雲端自研）找到可比較的供應角色。
