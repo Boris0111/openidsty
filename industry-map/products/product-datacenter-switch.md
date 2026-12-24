@@ -16,6 +16,28 @@ bottlenecks:
 substitution-limits:
 - "不同 OSFP／QSFP-DD 或 NOS／光電架構的同容量系統，須重新驗證配線、管理及設備維修。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Data center switch
+  plain: 資料中心裡的交通樞紐。每台伺服器把資料送進來，交換器看清楚目的地，再從正確的出口送出去。
+  why: AI 叢集愈大，需要的交換器層數和台數就愈多。交換器同時牽涉晶片、軟體、供電和散熱：大型雲端公司常買硬體再裝自己的軟體，企業客戶則多買品牌整套方案，兩種模式的供應商和利潤來源都不同。
+  watch:
+  - 新一代速率交換器的出貨時程
+  - 白牌與品牌交換器的比重變化
+  - 交換器晶片的供給
+  - 共同封裝光學交換器的採用進度
+listed-companies:
+- company: company-2345-tw
+  role: 資料中心交換器硬體
+  source:
+    source-id: accton-as9817-64o-datasheet
+    url: https://www.accton.com/wp-content/uploads/2023/09/2023-036-AS9817-64O_Accton-R01-20230905-1.pdf
+    checked: '2026-11-24'
+- company: company-anet
+  role: 資料中心交換器與作業系統
+  source:
+    source-id: arista-7060x6-datasheet
+    url: https://www.arista.com/assets/data/pdf/Datasheets/7060X6-Datasheet.pdf
+    checked: '2026-11-24'
 claims:
 - id: switch-system-accton-64o
   statement: "智邦 AS9817-64O 使用 Broadcom BCM78900（Tomahawk 5）並將 51.2 Tb/s 晶片整合到 2RU 機箱、64×800GbE OSFP800、ONIE、冗餘電源與風扇。"

@@ -18,6 +18,34 @@ bottlenecks:
 substitution-limits:
 - "同是 MPO 也需核對芯數排列、導引針與端面。平行光與 WDM 要配相應模組。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Fiber cable assembly
+  plain: 已經接好接頭的光纖線，拿到機房插上就能用。一條線裡常有很多根光纖，適合連接大量光模組。
+  why: AI 叢集的連線數量很多，現場一根根熔接太慢，也容易出錯，預先做好的組件可以縮短施工時間。接頭端面只要沾到灰塵，訊號就會變差，因此製造精度、清潔和極性對應都要一次做對。
+  watch:
+  - 機房佈線密度與纖芯數的提升
+  - 高密度小型接頭的採用
+  - 共同封裝光學帶來的機內佈線需求
+  - 光纖原料的供給與價格
+listed-companies:
+- company: company-glw
+  role: 預端接光纖組件
+  source:
+    source-id: corning-edge8-ge7e796glzddu030m
+    url: https://ecatalog.corning.com/optical-communications/EMEA/en/Fiber-Optic-Cable-Assemblies/Indoor-Cable-Assemblies/Multifiber-Indoor-Cable-Assemblies/EDGE8%C2%AE-MTP%C2%AE-Trunk/p/GE7E796GLZDDU030M
+    checked: '2026-11-24'
+- company: company-aph
+  role: MPO 光纖組件
+  source:
+    source-id: aph-mpo-cable-assemblies
+    url: https://www.amphenol-fop.com/indoor-cable-assemblies/mpo-cable-assemblies
+    checked: '2026-11-24'
+- company: company-3665-tw
+  role: MPO 光纖組件
+  source:
+    source-id: bizlink-mpo-assemblies
+    url: https://www.bizlinktech.com/product-categories/mpo-connectors
+    checked: '2026-11-24'
 claims:
 - id: fiber-passive-interconnect
   statement: "MPO 主幹或跳線以多纖芯接頭配接平行光埠，MTP 至 LC 組件可把主幹的纖芯分到 LC 跳線。Cisco QDD-8X100G-FR 用平行單模與 MPO-12 APC，QDD-2X400G-FR4 用兩組雙工 LC，並在模組內做 WDM。"

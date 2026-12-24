@@ -12,6 +12,28 @@ adoption-conditions: ["同膜厚和熱條件驗證壓合、去膠渣、銅附著
 bottlenecks: ["粗糙度、厚度、CTE、Df、Tg 與鍍銅黏著的交互限制。"]
 substitution-limits: ["替換膜料需以同規格重做完整載板資格。"]
 reviewed: '2026-11-24'
+atlas:
+  name-en: Build-up dielectric film (ABF)
+  plain: 載板一層層線路之間的絕緣膜，像千層蛋糕裡隔開每一層的奶油。先貼膜、開孔，再鍍上銅線，重複多次就成了載板。
+  why: 膜的平整度、膨脹程度和訊號損耗，會決定線路能做多細、載板會不會翹。載板廠和晶片公司認證過某款膜之後，更換材料等於重新驗證，供應來源又少，一旦缺料很難立刻找到替代品。
+  watch:
+  - 材料廠擴產與載板廠需求的落差
+  - 低損耗、低膨脹新牌號的認證進度
+  - 第二供應商通過驗證的進度
+  - 載板變大、層數變多帶動的用量
+listed-companies:
+- company: company-2802-t
+  role: ABF 增層膜
+  source:
+    source-id: aft-abf-grade-catalog
+    url: https://www.aft-website.com/en/products/insulating_film-abf/
+    checked: '2026-11-24'
+- company: company-4204-t
+  role: 增層介電膜
+  source:
+    source-id: sekisui-nx-build-up-film
+    url: https://www.sekisui.co.jp/search/detail-3585.html
+    checked: '2026-11-24'
 claims:
 - id: aft-abf-grade-delivery
   statement: "味之素集團由 Ajinomoto Fine-Techno 供應 ABF 增層膜，型錄區分 GX-T31 低 CTE／粗度、GZ-41 高 Tg 與 GL-102 低 Df 等。"

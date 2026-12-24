@@ -86,3 +86,58 @@
 | SSD 控制晶片 | 群聯（8299.TWO） | 控制晶片與企業級 SSD | [`phison-x200p-whitepaper`](https://www.phisonenterprise.com/wp-content/uploads/2025/12/PASCARI-X200P-Whitepaper.pdf) | 2026-12-24 | 以 pdftotext 擷取後查閱控制晶片段落；寫明資料中心 SSD 採自行設計的 X2 控制晶片。效能數字為廠商自述，未採用。 |
 | SSD 控制晶片 | 慧榮（SIMO） | 企業級 SSD 控制晶片 | [`siliconmotion-enterprise-controllers`](https://www.siliconmotion.com/products/enterprise/detail) | 2026-12-24 | 已讀產品線說明；公司中英文名稱與 NasdaqGS 代號另由官網公司簡介核對。 |
 | SSD 控制晶片 | 邁威爾（MRVL） | 資料中心與企業級 SSD 控制晶片 | [`mrvl-10k-fy2026`](https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/mrvl-20260131.htm) | 2026-12-24 | SEC EDGAR 原文，申報日 2026-03-11、會計年度結束於 2026-01-31（52/53 週制）；已讀 Item 1、1A 與 MD&A 相關段落。 |
+
+### 5. 封裝與載板（6 個產品）
+
+| 產品 | 公司 | 列名角色 | 來源 | 查閱日 | 來源支持的內容與限制 |
+|---|---|---|---|---|---|
+| 2.5D 中介層封裝 | 台積電（2330.TW） | CoWoS 晶圓級封裝平台 | [`tsmc-3dfabric-cowos`](https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm) | 2026-11-24 | 晶圓級整合的三種架構與 3.5× 與 3.3× 級距。 |
+| 2.5D 中介層封裝 | 日月光投控（3711.TW） | 矽中介層 2.5D 封裝 | [`ase-silicon-interposer-2p5d`](https://ase.aseglobal.com/3d-ic-packaging/) | 2026-11-24 | 矽中介層、TSV、HBM 及歷史量產自述。 |
+| 2.5D 中介層封裝 | 艾克爾（AMKR） | TSV 後段與中介層封裝 | [`amkor-tsv-backend`](https://amkor.com/technology/25d-3d-tsv/) | 2026-11-24 | 晶圓薄化、TSV reveal 及 backside metallization；TSV 形成另行。 |
+| ABF 封裝載板 | Ibiden（4062.T） | 覆晶封裝載板 | [`ibiden-flip-chip-pkg-sap`](https://www.ibiden.com/product/electronics/merchandise/fliptippkg/) | 2026-11-24 | SAP、微孔與 CPU／GPU 應用。 |
+| ABF 封裝載板 | Shinko | 覆晶封裝載板 | [`shinko-dll-dll3-substrate`](https://www.shinko.co.jp/english/product/package/substrate/dll.php) | 2026-11-24 | CO₂／UV 微孔、SAP、堆疊 vias 及 coreless 交付。 |
+| ABF 封裝載板 | 欣興（3037.TW） | 封裝載板 | [`unimicron-fy2025-mops-report`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3037&year=115&mtype=F&) | 2026-11-24 | 封面、股東報告與營運概況；載板與 PCB 並列。 |
+| ABF 封裝載板 | 南電（8046.TW） | ABF 載板 | [`nan-ya-pcb-company-8046`](https://www.nanyapcb.com.tw/nypcb/english/AboutNanYaPCB/CompanyProfile/Company) | 2026-11-24 | 主要業務、ABF／PP／PCB 與公司身分。 |
+| ABF 封裝載板 | 景碩（3189.TW） | 覆晶載板 | [`kinsus-fcbga-substrates-product`](https://www.kinsus.com.tw/en/product/products/products_overview) | 2026-11-24 | 覆晶載板與其他家族，產品用途區分。 |
+| 覆晶與委外封裝服務 | 日月光投控（3711.TW） | 覆晶封裝服務 | [`ase-kaohsiung-flip-chip`](https://asekh.aseglobal.com/products-services/flip-chip.html) | 2026-11-24 | 覆晶的多種組裝交付及技術表。 |
+| 覆晶與委外封裝服務 | 艾克爾（AMKR） | FCBGA 封裝服務 | [`amkor-fcbga-product-spec`](https://amkor.com/packaging/laminate/fcbga/) | 2026-11-24 | 封裝尺寸、凸塊、基板、節點資格與開發分列。 |
+| 覆晶與委外封裝服務 | 力成（6239.TW） | 覆晶封裝服務 | [`pti-flip-chip-package-catalog`](https://www.pti.com.tw/en/service/packaging/flip-chips) | 2026-11-24 | FCBGA、FCCSP、多晶粒、BT／ETS 與封裝交付。 |
+| 載板增層介電膜 | 味之素（2802.T） | ABF 增層膜 | [`aft-abf-grade-catalog`](https://www.aft-website.com/en/products/insulating_film-abf/) | 2026-11-24 | GX、GZ、GL 牌號及 PET／樹脂／保護膜結構。 |
+| 載板增層介電膜 | 積水化學（4204.T） | 增層介電膜 | [`sekisui-nx-build-up-film`](https://www.sekisui.co.jp/search/detail-3585.html) | 2026-11-24 | 系列、SAP 相容性及具名客戶自述。 |
+| 載板雷射微孔設備 | MKS（MKSI） | ABF 雷射鑽孔設備（ESI） | [`mks-esi-geode-a`](https://www.esi.com/f/geode-a-abf-via-drilling-system) | 2026-11-24 | ABF 30–85 μm 與系統對位、面板尺寸。 |
+| 載板雷射微孔設備 | 三菱電機（6503.T） | 封裝載板雷射加工機 | [`mitsubishi-jpca-package-laser`](https://www.mitsubishielectric.co.jp/fa/events-seminars/exhibitions/2024/jpca2024/index.html) | 2026-11-24 | ML605GTF5-UVP 與 CO₂ 型號的展示及用途。 |
+| 載板雷射微孔設備 | 東捷（8064.TWO） | ABF 雷射微孔設備 | [`contrel-smart-machinery-abf-microvia`](https://industry.meettaiwan.com/smartmachinery/zh-tw/product/detail/ABF-Laser-Microvia-Drilling) | 2026-11-24 | 展台列 10–50 μm、定位及速度條件。 |
+| 載板線路曝光設備 | Onto Innovation（ONTO） | 面板級步進曝光機 | [`onto-jetstep-x500`](https://ontoinnovation.com/products/jetstep-x500/) | 2026-11-24 | 面板厚度與變形補償、高階 IC 載板定位。 |
+| 載板線路曝光設備 | SCREEN（7735.T） | 封裝載板直寫曝光機 | [`screen-ledia-qs-package`](https://www.screen.co.jp/pe/en/info/PE240603E) | 2026-11-24 | 先進封裝載板版、解析、轉讓及上市節點。 |
+
+### 6. 網路互連（11 個產品）
+
+| 產品 | 公司 | 列名角色 | 來源 | 查閱日 | 來源支持的內容與限制 |
+|---|---|---|---|---|---|
+| 主動電纜 | Credo（CRDO） | 主動電纜整條線組 | [`credo-800g-span-osfp-brief`](https://credosemi.com/wp-content/uploads/2024/10/Credo-HiWire-SPAN-AEC-800G-CAC8XXXX1A1B-C1-Product-Brief.pdf) | 2026-11-24 | REV 100924，已讀 800G OSFP 對 OSFP-RHS、溫度、長度、BER 及料號表。 |
+| 資料中心主機網路介面卡 | 輝達（NVDA） | ConnectX 網路介面卡 | [`nvidia-connectx8-hardware-specs`](https://networking-docs.nvidia.com/connectx8hw/specifications) | 2026-11-24 | 已讀 C8180 規格，主機介面、散熱、單 OSFP cage 及協定分開核對。 |
+| 資料中心主機網路介面卡 | 博通（AVGO） | 乙太網路介面卡與晶片 | [`broadcom-bcm57708-nic-brief`](https://docs.broadcom.com/doc/57708-PB) | 2026-11-24 | 57708-PB103，2026-03-13。已讀網路埠、主機介面、RoCE 與料號。 |
+| 資料中心主機網路介面卡 | 邁威爾（MRVL） | 乙太網路控制器與介面卡 | [`marvell-fastlinq-41000-brief`](https://www.marvell.com/content/dam/marvell/en/public-collateral/ethernet-adaptersandcontrollers/marvell-ethernet-adapters-fastlinq-41000-series-product-brief.pdf) | 2026-11-24 | Rev J，2021-11，已讀表 3 的雙埠 25／10GbE 料號，限歷史產品。 |
+| 資料中心交換器 | 智邦（2345.TW） | 資料中心交換器硬體 | [`accton-as9817-64o-datasheet`](https://www.accton.com/wp-content/uploads/2023/09/2023-036-AS9817-64O_Accton-R01-20230905-1.pdf) | 2026-11-24 | E092023-AP-R01，已讀埠、晶片、ONIE、風道、PSU 與風扇規格。 |
+| 資料中心交換器 | Arista（ANET） | 資料中心交換器與作業系統 | [`arista-7060x6-datasheet`](https://www.arista.com/assets/data/pdf/Datasheets/7060X6-Datasheet.pdf) | 2026-11-24 | 04-0053-08，已讀 Model Overview、EOS 與典型／最大功耗腳註。 |
+| 交換器晶片 | 博通（AVGO） | Tomahawk 系列交換晶片 | [`broadcom-tomahawk-6-volume-2026`](https://investors.broadcom.com/news-releases/news-release-details/broadcom-now-shipping-worlds-first-1024-tbps-switch-production) | 2026-11-24 | 2026-03-12，已讀家族量產出貨與 SerDes。 |
+| 交換器晶片 | 邁威爾（MRVL） | Teralynx 系列交換晶片 | [`marvell-teralynx-10-brief`](https://www.marvell.com/content/dam/marvell/en/public-collateral/switching/marvell-teralynx-10-data-center-ethernet-switch-product-brief.pdf) | 2026-11-24 | 已讀 overview、block diagram、Key Features 及埠組態。 |
+| 資料中心光纖連接組件 | 康寧（GLW） | 預端接光纖組件 | [`corning-edge8-ge7e796glzddu030m`](https://ecatalog.corning.com/optical-communications/EMEA/en/Fiber-Optic-Cable-Assemblies/Indoor-Cable-Assemblies/Multifiber-Indoor-Cable-Assemblies/EDGE8%C2%AE-MTP%C2%AE-Trunk/p/GE7E796GLZDDU030M) | 2026-11-24 | 已讀整線纖芯、極性、彎曲半徑、安裝環境與各接頭損耗口徑。 |
+| 資料中心光纖連接組件 | 安費諾（APH） | MPO 光纖組件 | [`aph-mpo-cable-assemblies`](https://www.amphenol-fop.com/indoor-cable-assemblies/mpo-cable-assemblies) | 2026-11-24 | 已讀 Features 與 Specifications，纖芯、極性與單／多模損耗級別依組件。 |
+| 資料中心光纖連接組件 | 貿聯（3665.TW） | MPO 光纖組件 | [`bizlink-mpo-assemblies`](https://www.bizlinktech.com/product-categories/mpo-connectors) | 2026-11-24 | 已讀 All Products 所列 APC 光纜與 PPB 連接器，個別性能仍需料號規格。 |
+| 磷化銦雷射晶片 | Lumentum（LITE） | 高速調變雷射晶片 | [`lumentum-hl13b5cp00-eml`](https://www.lumentum.com/en/products/eml-100g-pam4-cwdm-laser) | 2026-11-24 | 已讀 Overview 的晶片整合、波長、速率與合格聲明。 |
+| 磷化銦雷射晶片 | Coherent（COHR） | 高速調變雷射晶片 | [`coherent-100g-200g-eml`](https://www.coherent.com/100-gbps-and-200-gbps-eml.html) | 2026-11-24 | 已讀 Description 與 Specifications 的 PAM4、CWDM、溫度與封裝選項。 |
+| 磷化銦雷射晶片 | 博通（AVGO） | 光通訊雷射元件 | [`avgo-10k-fy2025`](https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm) | 2026-10-18 | SEC EDGAR 原文，申報日 2025-12-18、會計年度結束於 2025-11-02（52/53 週制）；已讀 Item 1、1A 與 MD&A 相關段落。 |
+| 磷化銦雷射晶片 | 華星光（4979.TWO） | 雷射晶片與元件 | [`luxnet-annual-report-2025-ir`](https://www.luxnetcorp.com.tw/storage/architecture/page~103/page~123/114_4.pdf) | 2026-11-24 | 由官網公司年報索引的 114 年入口下載。已讀第 72、81、83、89 頁。 |
+| 光通訊 DSP | 邁威爾（MRVL） | 光模組 PAM4 DSP | [`marvell-spica-gen2-brief`](https://www.marvell.com/content/dam/marvell/en/public-collateral/dsp/marvell-spica-gen2-product-brief.pdf) | 2026-11-24 | 2022-12 版，查閱料號、功能與適用模組架構。 |
+| 光通訊 DSP | 博通（AVGO） | 光模組 DSP | [`broadcom-bcm85822-optical-dsp-brief`](https://docs.broadcom.com/doc/85822-DIE-PB) | 2026-11-24 | 85822-DIE-PB100，已讀 8:4 gearbox、整合 driver 與 FEC。 |
+| 光通訊 DSP | Credo（CRDO） | 光模組 DSP | [`credo-dove-800-product`](https://credosemi.com/products/optical-dsp/dove-800/) | 2026-11-24 | 產品頁無修訂日期，已讀 Dove 80X 說明與 Dove 800 規格表。driver 配置依型號。 |
+| III-V 族光通訊磊晶片 | 聯亞（3081.TWO） | 光通訊磊晶片 | [`landmark-datacenter-epiwafer`](https://www.lmoc.com.tw/index.php?id=110&index=2&lang=en&option=module&task=pageinfo) | 2026-11-24 | 已讀 DFB、VCSEL、CW、矽光子及 GaAs PD 磊晶的分類與部分加工選項。 |
+| III-V 族光通訊磊晶片 | IQE | 磷化銦磊晶片 | [`iqe-inp-epiwafer`](https://www.iqep.com/products/inp/) | 2026-11-24 | 已讀 Wafer structures offered。涵蓋 InP FP、DFB、EML 與檢光磊晶。 |
+| 光收發模組 | 華星光（4979.TWO） | 光收發模組 | [`luxnet-annual-report-2025-ir`](https://www.luxnetcorp.com.tw/storage/architecture/page~103/page~123/114_4.pdf) | 2026-11-24 | 由官網公司年報索引的 114 年入口下載。已讀第 72、81、83、89 頁。 |
+| 光收發模組 | Credo（CRDO） | 光收發模組 | [`credo-800g-2xdr4-osfp-rhs`](https://credosemi.com/products/zeroflap-optical-transceivers/800g-2xdr4-zeroflap-transceiver-osfp-rhs/) | 2026-11-24 | 已讀 500 m 平行 SMF、MPO-12 與 PILOT／Host SDK 遙測條件。 |
+| 光收發模組 | 思科（CSCO） | 光收發模組 | [`cisco-qsfp-dd800-datasheet`](https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/qsfp-dd800-transceiver-modules-ds.html) | 2026-11-24 | 查閱 2026-09-21 版產品說明、表 2–5 及相容性入口，VR8 的距離採產品段落與表 3／4。 |
+| 重定時與橋接晶片 | Astera Labs（ALAB） | PCIe／CXL 重定時晶片 | [`pci-sig-retimer-integrators-2026`](https://pcisig.com/developers/integrators-list?field_il_comp_product_type_value=All&keys=&order=created&sort=desc) | 2026-11-24 | 已讀 64 GT/s x16 的 CPR61664、PT6162 與日期，並對照 32 GT/s 名單。 |
+| 重定時與橋接晶片 | Credo（CRDO） | PCIe 重定時晶片 | [`pci-sig-retimer-integrators-2026`](https://pcisig.com/developers/integrators-list?field_il_comp_product_type_value=All&keys=&order=created&sort=desc) | 2026-11-24 | 已讀 64 GT/s x16 的 CPR61664、PT6162 與日期，並對照 32 GT/s 名單。 |
+| 重定時與橋接晶片 | 邁威爾（MRVL） | PCIe 重定時晶片 | [`marvell-alaska-p-mv-chp10160`](https://www.marvell.com/content/dam/marvell/en/public-collateral/pcie-retimers/marvell-alaska-p-gen6-16l-pcie-retimer-product-brief.pdf) | 2026-11-24 | 2024-05 版，已讀 PCIe 6 x16、64 GT/s、CXL 3.x 與通道條件。 |
+| 智慧線纜模組 | Astera Labs（ALAB） | 智慧線纜模組 | [`astera-taurus-scm-brief`](https://www.asteralabs.com/wp-content/uploads/2025/05/PB_Taurus_Ethernet_Smart_Cable_Modules.pdf) | 2026-11-24 | 已讀 Description 與料號表。800G 例為 3 m 30 AWG 的線纜設計，交付為 SCM。 |

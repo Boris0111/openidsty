@@ -16,6 +16,40 @@ bottlenecks:
 substitution-limits:
 - "EML 與 DML 的調變位置不同，CW 光源須配外部調變器。替代前需以同光路、速率及溫度重驗。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: InP laser chip
+  plain: 光模組裡的光源，像一支微小的手電筒。有的會自己快速明滅來傳送資料，有的只穩定發光，由旁邊的元件負責調變。
+  why: 矽不擅長發光，光通訊的光源要靠磷化銦這類材料。這類晶圓尺寸小、製程難，擴產要花很久時間；光模組需求突然增加時，雷射晶片常常先不夠用。改用矽光子後，每個模組需要的雷射種類和數量也會改變。
+  watch:
+  - 雷射晶片廠的擴產進度
+  - 高速調變雷射與連續光雷射的需求比例
+  - 磷化銦基板的供給
+  - 共同封裝光學對外置光源的需求
+listed-companies:
+- company: company-lite
+  role: 高速調變雷射晶片
+  source:
+    source-id: lumentum-hl13b5cp00-eml
+    url: https://www.lumentum.com/en/products/eml-100g-pam4-cwdm-laser
+    checked: '2026-11-24'
+- company: company-cohr
+  role: 高速調變雷射晶片
+  source:
+    source-id: coherent-100g-200g-eml
+    url: https://www.coherent.com/100-gbps-and-200-gbps-eml.html
+    checked: '2026-11-24'
+- company: company-avgo
+  role: 光通訊雷射元件
+  source:
+    source-id: avgo-10k-fy2025
+    url: https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm
+    checked: '2026-10-18'
+- company: company-4979-two
+  role: 雷射晶片與元件
+  source:
+    source-id: luxnet-annual-report-2025-ir
+    url: https://www.luxnetcorp.com.tw/storage/architecture/page~103/page~123/114_4.pdf
+    checked: '2026-11-24'
 claims:
 - id: inp-eml-transmit-path
   statement: "Lumentum HL13B5CP00-Ln 在同一 EML 晶粒結合 DFB 雷射與電吸收調變器（EAM），對應 50 GBd PAM4 及 1271／1291／1311／1331 nm CWDM4 選項。Coherent 列出 56 與 112 GBd PAM4 的 CWDM EML 家族。"

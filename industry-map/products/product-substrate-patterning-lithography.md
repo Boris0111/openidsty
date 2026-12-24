@@ -12,6 +12,28 @@ adoption-conditions: ["核對光阻、面板翹曲、對位、焦深及鍍後線
 bottlenecks: ["面板變形、缺陷尾端、下游鍍層均勻與合格面積。"]
 substitution-limits: ["直接成像或光罩投影依同操作窗口比較。"]
 reviewed: '2026-11-24'
+atlas:
+  name-en: Substrate patterning lithography
+  plain: 在載板的感光層上畫出線路形狀的設備。有的像投影機，透過光罩把圖案照上去；有的像雷射印表機，直接用光把線路畫出來。
+  why: 載板面積大，製作過程又會伸縮變形，曝光設備必須邊量邊修正，線路才對得準上一層。線路愈細，對位的容許誤差愈小；這一步沒做好，後面鍍銅再精準也救不回來。
+  watch:
+  - 載板線寬、線距縮小的進度
+  - 直寫與投影曝光的採用比例
+  - 大尺寸面板級封裝的設備需求
+  - 玻璃基板試產線的設備選擇
+listed-companies:
+- company: company-onto
+  role: 面板級步進曝光機
+  source:
+    source-id: onto-jetstep-x500
+    url: https://ontoinnovation.com/products/jetstep-x500/
+    checked: '2026-11-24'
+- company: company-7735-t
+  role: 封裝載板直寫曝光機
+  source:
+    source-id: screen-ledia-qs-package
+    url: https://www.screen.co.jp/pe/en/info/PE240603E
+    checked: '2026-11-24'
 claims:
 - id: jetstep-x500-substrate-exposure
   statement: "Onto 的 JetStep X500 面板曝光設備適用於先進 IC 載板及有機 laminate 面板，支援板變形補償。"

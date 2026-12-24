@@ -17,6 +17,22 @@ bottlenecks:
 - 成品可達線長及誤碼率取決於線材和整合後的通道驗證。
 substitution-limits:
 - Ethernet 與 PCIe／CXL 模組須分別核對協議，線端模組須經組裝才能作為完整線組使用。
+atlas:
+  name-en: Smart cable module
+  plain: 放進線纜接頭裡的小電路板，上面有負責整理訊號的晶片。線纜廠買來裝進自己的接頭，就能做出主動式銅線。
+  why: 它把晶片設計和線纜製造分開，晶片公司不必自己做線，線纜廠也不必自己開發晶片。客戶因此能找多家線纜廠供貨，但訊號品質和相容性仍要由晶片、模組和線材一起驗證。
+  watch:
+  - 採用模組分工或整條線組直接供應的比例
+  - 合作線纜廠的數量與認證進度
+  - 新一代速率模組的推出時間
+  - 模組的遙測與管理功能需求
+listed-companies:
+- company: company-alab
+  role: 智慧線纜模組
+  source:
+    source-id: astera-taurus-scm-brief
+    url: https://www.asteralabs.com/wp-content/uploads/2025/05/PB_Taurus_Ethernet_Smart_Cable_Modules.pdf
+    checked: '2026-11-24'
 claims:
 - id: cable-integration
   statement: Taurus SCM 供 Ethernet 銅線組整合，Aries SCM 供 PCIe／CXL 線組整合。
