@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-orcl
 kind: company
 name-zh: 甲骨文
-aliases: []
+aliases:
+- Oracle
 summary: 甲骨文在資料中心與雲端業者環節的角色包括雲端業者。
 legacy-keys:
 - ORCL

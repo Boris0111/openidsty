@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-smci
 kind: company
 name-zh: 美超微
-aliases: []
+aliases:
+- Supermicro
+- Super Micro Computer
 summary: 美超微在系統組裝與機櫃整合環節的角色包括伺服器品牌與整合。
 legacy-keys:
 - SMCI

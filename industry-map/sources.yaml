@@ -295,6 +295,26 @@ tw:
     ingestion:
       adapter: tw
       kind: revenue
+  - id: gce-annual-report-2025
+    name: 金像電子 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2368&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 公開資訊觀測站電子書（2025_2368_20260529F04.pdf）；以 pdftotext 擷取後查閱主力產品段落，伺服器與網通用板為主力產品。
+  - id: tuc-annual-report-2025
+    name: 台燿科技 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=6274&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 公開資訊觀測站電子書（2025_6274_20260617F04.pdf）；以 pdftotext 擷取後查閱營業比重與 AI 伺服器、交換器用材料段落。
   earnings_call:
   - name: 台積電季度法說會與財報
     url: https://investor.tsmc.com/english/quarterly-results
@@ -755,6 +775,16 @@ us:
       url: https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json
       per_company: true
     notes: 公開資料無 API key；SEC 要求具維護者聯絡方式的 User-Agent，未設定則顯示待設定。
+  - id: ttmi-10k-2025
+    name: TTM Technologies FY2025 Form 10-K
+    url: https://www.sec.gov/Archives/edgar/data/1116942/000119312526051976/ttmi-20251229.htm
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 已讀 Item 1 Business 開頭，電路板製造與資料中心運算終端市場；未讀 MD&A 表格。
   earnings_call:
   - name: NVIDIA 財報活動與簡報
     url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/default.aspx
@@ -2627,6 +2657,190 @@ global:
     segments:
     - memory
     notes: 已讀產品線說明；公司中英文名稱與 NasdaqGS 代號另由官網公司簡介核對。
+  - id: nvidia-blackwell-ultra-partners
+    name: NVIDIA Blackwell Ultra 平台新聞稿
+    url: https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - odm
+    - datacenter
+    notes: 已讀合作夥伴段落，列出伺服器品牌、代工廠與雲端業者；屬預定推出產品的業者名單，不支持出貨量或份額。
+  - id: microsoft-fairwater-datacenter
+    name: Microsoft Fairwater AI 資料中心介紹
+    url: https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    notes: 已讀自建 AI 資料中心與用途段落；規模敘述為公司自述，未採用。
+  - id: meta-ai-infrastructure-2025
+    name: Meta 基礎設施演進與 AI
+    url: https://engineering.fb.com/2025/09/29/data-infrastructure/metas-infrastructure-evolution-and-the-advent-of-ai/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    notes: 已讀自建資料中心與 AI 叢集段落；只支持自用 AI 運算的角色。
+  - id: aws-project-rainier
+    name: AWS Project Rainier 叢集啟用說明
+    url: https://www.aboutamazon.com/news/aws/aws-project-rainier-ai-trainium-chips-compute-cluster
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    - compute
+    notes: 已讀 Trainium2 叢集與用途段落；晶片數量為公司自述，未採用。
+  - id: google-ironwood-tpu
+    name: Google Cloud Ironwood TPU 正式推出說明
+    url: https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    - compute
+    notes: 已讀 TPU 為自研加速器及經 Google Cloud 提供的段落；效能比較未採用。
+  - id: microsoft-maia-200
+    name: Microsoft Maia 200 加速器介紹
+    url: https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀自研推論加速器與使用服務段落；效能與製程數字未採用。
+  - id: meta-mtia-next-generation
+    name: Meta 新一代 MTIA 加速器介紹
+    url: https://ai.meta.com/blog/next-generation-meta-training-inference-accelerator-AI-MTIA/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀 MTIA 為 Meta 自有工作負載設計的段落；效能數字未採用。
+  - id: oracle-oci-gpu-instances
+    name: Oracle OCI GPU 執行個體產品頁
+    url: https://www.oracle.com/cloud/compute/gpu/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    - compute
+    notes: 已讀採用 NVIDIA 與 AMD GPU 的裸機與虛擬機租用說明；叢集規模為上限規格，未採用。
+  - id: coreweave-gpu-compute
+    name: CoreWeave GPU Compute 產品頁
+    url: https://www.coreweave.com/products/gpu-compute
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    notes: 已讀 GPU 裸機租用說明；只支持服務項目存在。
+  - id: intel-gaudi-accelerators
+    name: Intel Gaudi AI 加速器產品頁
+    url: https://www.intel.com/content/www/us/en/products/details/processors/ai-accelerators/gaudi.html
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀產品線與資料中心訓練、推論用途；只支持產品線存在。
+  - id: emc-infrastructure-laminates
+    name: 台光電基礎設施應用板材
+    url: https://www.emctw.com/zh-TW/applications/index/Infrastructure
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 已讀交換機、路由器、伺服器與儲存設備用板材說明；客戶採用為公司自述，未採用。
+  - id: iteq-company-laminates
+    name: 聯茂公司與基板產品說明
+    url: https://www.iteq.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 已讀伺服器用超低損耗板材的研發與板廠驗證段落；未載明客戶。
+  - id: tripod-pcb-applications
+    name: 健鼎電路板產品與應用
+    url: https://www.tripod-tech.com/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 已讀公司簡介與應用類別，伺服器／工作站為列示應用；未說明層數與客戶。
+  - id: repon-server-slides
+    name: 南俊國際伺服器滑軌產品頁
+    url: https://www.repon.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - interconnect
+    notes: 已讀 Server Slides 段落；只支持產品線存在。公司代號另以櫃買中心公司基本資料核對。
+  - id: staubli-ocp-uqd
+    name: Stäubli 通用快接頭 OCP 產品頁
+    url: https://www.opencompute.org/products/543/staubli-universal-quick-disconnect-uqd
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - interconnect
+    notes: 已讀 OCP Accepted 產品說明，依 OCP UQD 規格設計；不支持平台採用。
+  - id: mediatek-datacenter-asic
+    name: MediaTek 資料中心客製 ASIC 方案
+    url: https://www.mediatek.com/products/data-center
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀客製 ASIC 設計與封裝整合說明；未載明客戶。
+  - id: twse-alchip-company-3661
+    name: TWSE 世芯 3661 公司資訊
+    url: https://www.twse.com.tw/pdf/ch/3661_ch.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 只用主要經營業務（特殊應用積體電路與系統單晶片設計）；股價欄位未採用。
+  - id: guc-asic-services
+    name: 創意電子 ASIC 服務
+    url: https://www.guc-asic.com/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀網站服務項目 ASIC Design Service 與 ASIC Production Service；未說明客戶專案。
   industry_media:
   - id: trendforce-hbm4-suppliers-2026
     name: TrendForce HBM4 供應商驗證新聞稿

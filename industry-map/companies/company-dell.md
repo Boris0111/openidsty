@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-dell
 kind: company
 name-zh: 戴爾
-aliases: []
+aliases:
+- Dell
+- Dell Technologies
 summary: 戴爾在系統組裝與機櫃整合環節的角色包括伺服器品牌。
 legacy-keys:
 - DELL

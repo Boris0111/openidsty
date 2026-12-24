@@ -17,6 +17,28 @@ bottlenecks:
 - 漏液風險
 substitution-limits:
 - 不能把整個連接器清單列為快接頭供應商
+atlas:
+  name-en: Universal quick disconnect (UQD)
+  plain: 液冷水管上的快拆接頭。維修時可以像拔插頭一樣把伺服器從水路上拆下來，接頭會自動關閉，避免冷卻液漏出。
+  why: 液冷機櫃裡每台伺服器都要接進、接出水路，接頭數量多，又緊鄰昂貴的電子零件，漏一次就可能讓整櫃停機。接頭要和冷板、歧管、冷卻液一起驗證，認證時間長，短期不容易換供應商。
+  watch:
+  - 新平台每櫃的接頭數量與規格
+  - 共通規格的接頭能否跨廠牌互換
+  - 漏液與長期可靠度的驗證結果
+  - 新供應商通過平台認證的進度
+listed-companies:
+- company: company-aph
+  role: 液冷快接頭
+  source:
+    source-id: aph-liquid-cooling-product-page
+    url: https://amphenol-industrial.com/products/liquid-cooling-systems/
+    checked: '2026-10-18'
+- company: company-staubli
+  role: 通用快接頭
+  source:
+    source-id: staubli-ocp-uqd
+    url: https://www.opencompute.org/products/543/staubli-universal-quick-disconnect-uqd
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
@@ -33,4 +55,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[液路快接頭](/next?focus=role-liquid-quick-disconnect)。依既有環節角色列入的代表公司：[安費諾](/next?focus=company-aph)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[液路快接頭](/next?focus=role-liquid-quick-disconnect)。公司與各自的角色見本頁的「代表公司」。

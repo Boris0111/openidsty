@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-2356-tw
 kind: company
 name-zh: 英業達
-aliases: []
+aliases:
+- Inventec
 summary: 英業達在系統組裝與機櫃整合環節的角色包括伺服器代工。
 legacy-keys:
 - 2356.TW

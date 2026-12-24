@@ -3,7 +3,10 @@ schema-version: research-v1
 entity-id: company-3443-tw
 kind: company
 name-zh: 創意
-aliases: []
+aliases:
+- Global Unichip
+- GUC
+- 創意電子
 summary: 創意在運算晶片環節的角色包括客製 ASIC 設計服務。
 legacy-keys:
 - 3443.TW

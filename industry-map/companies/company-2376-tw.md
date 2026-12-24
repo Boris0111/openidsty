@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-2376-tw
 kind: company
 name-zh: 技嘉
-aliases: []
+aliases:
+- Gigabyte
+- 技嘉科技
 summary: 技嘉在系統組裝與機櫃整合環節的角色包括伺服器品牌與代工。
 legacy-keys:
 - 2376.TW

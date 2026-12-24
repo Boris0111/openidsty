@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-2368-tw
 kind: company
 name-zh: 金像電
-aliases: []
+aliases:
+- Gold Circuit Electronics
 summary: 金像電在印刷電路板與銅箔基板環節的角色包括伺服器高多層板。
 legacy-keys:
 - 2368.TW

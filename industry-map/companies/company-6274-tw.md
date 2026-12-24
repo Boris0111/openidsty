@@ -3,7 +3,10 @@ schema-version: research-v1
 entity-id: company-6274-tw
 kind: company
 name-zh: 台燿
-aliases: []
+aliases:
+- Taiwan Union Technology
+- TUC
+- 台燿科技
 summary: 台燿在印刷電路板與銅箔基板環節的角色包括高速銅箔基板。
 legacy-keys:
 - 6274.TW

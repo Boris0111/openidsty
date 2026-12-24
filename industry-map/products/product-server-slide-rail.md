@@ -18,6 +18,28 @@ bottlenecks:
 - 承重與壽命
 substitution-limits:
 - 同名 rail 不能配對成供電公司
+atlas:
+  name-en: Server slide rail
+  plain: 像抽屜滑軌，讓又重又貴的伺服器可以從機櫃裡平順拉出來維修，再推回去。
+  why: AI 伺服器愈來愈重，滑軌要撐得住重量，還要在很窄的空間裡順暢開合，不能碰到線材和水管。它雖是小零件，卻得配合機櫃和機箱一起設計，規格定案後中途更換很麻煩。
+  watch:
+  - 新平台機箱重量與滑軌規格
+  - 新機櫃標準對滑軌設計的要求
+  - 通過平台認證的供應商家數
+  - 專利布局與訴訟進展
+listed-companies:
+- company: company-2059-tw
+  role: 伺服器導軌與理線機構
+  source:
+    source-id: kingslide-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2059&year=115&mtype=F&
+    checked: '2026-10-18'
+- company: company-6584-two
+  role: 伺服器滑軌
+  source:
+    source-id: repon-server-slides
+    url: https://www.repon.com.tw/
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
@@ -34,4 +56,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[伺服器滑軌與理線](/next?focus=role-server-rail)。依既有環節角色列入的代表公司：[川湖](/next?focus=company-2059-tw)。川湖的伺服器導軌能力與來源見公司概覽；具體型號與平台仍待核對。
+屬於[伺服器滑軌與理線](/next?focus=role-server-rail)。公司與各自的角色見本頁的「代表公司」。川湖的伺服器導軌能力與來源見公司概覽；具體型號與平台仍待核對。
