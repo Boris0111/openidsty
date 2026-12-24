@@ -13,7 +13,7 @@ test('供應鏈、產品、公司與原始證據形成真實閱讀路徑',async(
   // Company research is its own page: it lists its chains instead of embedding a chain diagram.
   await expect(page.getByRole('region',{name:'所屬供應鏈與產品'})).toContainText('AI 機櫃液冷');
   await expect(page.locator('.rs-chain-diagram')).toHaveCount(0);
-  await expect(page.locator('.rs-detail')).toContainText('研發措辭');
+  await expect(page.locator('.rs-detail')).toContainText('雙鴻的展會資料列出冷板、歧管與 CDU');
   // The OCP 2025 news stays one of several primary sources after the annual-report deep research.
   await expect(page.locator('.rs-citation').filter({has:page.locator('a[href="https://www.auras.com.tw/News/NewsContent/14-10/en"]')}).first()).toContainText('2025-10-15');
   await expect(page.locator('body')).not.toContainText(/進階資訊|待核對佇列|parser|company-auras/);
