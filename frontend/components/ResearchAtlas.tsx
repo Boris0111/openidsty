@@ -3,6 +3,7 @@ import {Fragment,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import Link from 'next/link';
 import {useResearch} from '@/lib/research-api';
 import {companyMap,MARKETS,REST_LABEL,type Atlas,type AtlasLayer} from '@/lib/research-atlas';
+import {CompanyButton} from './CompanyButton';
 import {RepresentativeNote,ResearchEntry,useReadingState} from './ResearchEntry';
 
 const industries:[string|null,string][]=[['ai-server','AI 伺服器'],['semiconductor','半導體'],[null,'其他供應鏈']];
@@ -100,8 +101,8 @@ function AtlasReading({atlas,href}:{atlas:Atlas;href:(id:string)=>string}){
             onClickCapture={event=>{if((event.target as HTMLElement).closest('a'))change({layer:row.id},true)}}>
             <LayerHeading layer={row} href={href}/>
             {map?map.layers.find(item=>item.layer.id===row.id)!.groups.map(group=><div key={group.label} className="rs-layer-group"><h4>{group.label}</h4>
-              <ul className="rs-map-companies">{group.companies.map(company=><li key={company.id}><Link href={href(company.id)}><strong>{company.name}</strong>
-                {company.tickers.length>0&&<small>{company.tickers.join('、')}</small>}{company.roles.length>0&&<span>{company.roles.join('、')}</span>}</Link></li>)}</ul></div>)
+              <ul className="rs-map-companies company-buttons">{group.companies.map(company=><li key={company.id}>
+                <CompanyButton href={href(company.id)} name={company.name} tickers={company.tickers} role={company.roles.join('、')}/></li>)}</ul></div>)
             :row.groups.map(group=><div key={group.label||REST_LABEL} className="rs-layer-group"><h4>{group.label||REST_LABEL}{group.note&&<small>{group.note}</small>}</h4>
               {group.products.map(product=><ResearchEntry key={product.id} entry={product} href={href} open={entry===product.id}
                 onToggle={()=>change(entry===product.id?{entry:null}:{entry:product.id,layer:row.id})}/>)}</div>)}

@@ -41,7 +41,8 @@ test('展開詞條依固定順序閱讀，重新整理、分享與返回都還�
   await page.reload();await expect(entry).toHaveAttribute('open','');await expect(row(page,'product-hbm')).toBeInViewport();
   const shared=await context.newPage();await atlasRoutes(shared);await shared.goto(page.url());
   await expect(shared.locator('#entry-product-hbm')).toHaveAttribute('open','');await expect(row(shared,'product-hbm')).toBeInViewport();await shared.close();
-  await entry.getByRole('link',{name:'合成韓廠'}).click();await expect(page.locator('h1')).toHaveText('合成韓廠');
+  // The whole button leads to the company, its role included, and it is still a link for a new tab.
+  await expect(entry.locator('.company-button').first()).toHaveAttribute('href',/focus=/);await entry.locator('.company-button span').first().click();await expect(page.locator('h1')).toHaveText('合成韓廠');
   await page.goBack();await expect(entry).toHaveAttribute('open','');await expect(row(page,'product-hbm')).toBeInViewport();
   await row(page,'product-hbm').click();await expect(entry).not.toHaveAttribute('open','');await expect(page).not.toHaveURL(/entry=/);
 });

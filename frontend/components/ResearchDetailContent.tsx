@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Markdown from 'react-markdown';
 import type {ResearchClaim,ResearchDetail,ResearchSummary} from '@/lib/research-api';
 import {ResearchCitation} from './ResearchCitation';
+import {CompanyButton} from './CompanyButton';
 import {RepresentativeNote} from './ResearchEntry';
 import {ResearchIllustrations} from './ResearchIllustrations';
 
@@ -41,12 +42,12 @@ export function ResearchDetailContent({item,href,products=[],onSelect,release,il
     {item.content.substitution_limits&&<section><h3>替代與比較限制</h3><ul>{item.content.substitution_limits.map(condition=><li key={condition}>{condition}</li>)}</ul></section>}
     {item.representative_companies && item.representative_companies.items.length>0&&<section className="rs-company-links">
       <h3>代表公司</h3><RepresentativeNote/>
-      {item.representative_companies.items.map(company=><div key={company.id} className="rs-representative"><Internal id={company.id}>{company.name}</Internal>
-        {company.role&&<span>{company.role}</span>}
+      <div className={item.representative_companies.items.some(company=>company.products)?'rs-representatives':'rs-representatives company-buttons'}>{item.representative_companies.items.map(company=><div key={company.id} className="rs-representative">
+        <CompanyButton href={href(company.id)} name={company.name} role={company.role} onSelect={onSelect&&(()=>onSelect(company.id))}/>
         {company.products&&<ul>{company.products.map(product=><li key={product.id}><Internal id={product.id}>{product.name}</Internal>{product.role&&<span>{product.role}</span>}
           {product.claim_refs.map(ref=><Link key={ref.entity_id+':'+ref.claim_id}
             href={href(ref.entity_id)+'#claim-'+ref.claim_id}>查看主張與來源</Link>)}</li>)}</ul>}
-      </div>)}
+      </div>)}</div>
       {item.representative_companies.truncated&&<Link href={'/next?'+new URLSearchParams({view:'companies',role:item.id,...(release?{release_id:release}:{})})}>在公司目錄查看全部</Link>}
     </section>}
     {products.length>0&&<section className="rs-company-links"><h3>相關產品</h3>{products.map(product=><Internal key={product.id} id={product.id}><strong>{product.name}</strong><span>{product.summary}</span></Internal>)}</section>}

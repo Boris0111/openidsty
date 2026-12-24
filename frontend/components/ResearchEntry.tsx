@@ -3,6 +3,7 @@ import {useLayoutEffect,useRef} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 import type {AtlasEntry} from '@/lib/research-atlas';
+import {CompanyButton} from './CompanyButton';
 
 /** Page-level reading of every representative-company list; no company is marked with a degree of evidence. */
 export function RepresentativeNote(){
@@ -39,8 +40,8 @@ export function ResearchEntry({entry,open,onToggle,href}:{entry:AtlasEntry;open:
       {entry.definition&&<section><h5>定義</h5><p>{entry.definition}</p></section>}
       {entry.why&&<section><h5>為什麼重要</h5><p>{entry.why}</p></section>}
       {entry.watch.length>0&&<section><h5>觀察重點</h5><ul>{entry.watch.map(item=><li key={item}>{item}</li>)}</ul></section>}
-      {entry.companies.length>0&&<section><h5>代表公司</h5><ul className="rs-entry-companies">{entry.companies.map(company=><li key={company.id}>
-        <Link href={href(company.id)}>{company.name}</Link>{company.role&&<span>{company.role}</span>}</li>)}</ul></section>}
+      {entry.companies.length>0&&<section><h5>代表公司</h5><ul className="rs-entry-companies company-buttons">{entry.companies.map(company=><li key={company.id}>
+        <CompanyButton href={href(company.id)} name={company.name} role={company.role}/></li>)}</ul></section>}
       <p><Link className="rs-entry-more" href={href(entry.id)}>閱讀產品頁：{entry.name}</Link></p>
     </div>
   </details>;

@@ -42,6 +42,10 @@
 - [x] 6.2 從本 worktree 以 `scripts/research_drill.py` 部署並發布內容，匯出快照。驗證新程式讀取發布前版本仍可用，並記錄 commit、release ID、smoke、atlas 回應大小與讀取時間。
 - [ ] 6.3 在演練環境與靜態版以 1440px 及 390px 走查「總覽 → HBM → 產品 → 公司 → 返回」與「公司地圖 → 台股篩選 → 公司 → 返回」，保存截圖並交維護者做閱讀驗收。
 
+## 7. 閱讀驗收回饋
+
+- [x] 7.1 將所有代表公司清單改為同一種公司按鈕，涵蓋詞條、產品頁、角色頁、公司地圖與產業地圖環節面板，並以離線 E2E 及 1440px、390px 截圖驗證。
+
 ## Workflow follow-up
 
 - 全部任務完成後在本 branch 執行 archive、同步主 specs，再 push 並開 PR 交維護者 merge。
