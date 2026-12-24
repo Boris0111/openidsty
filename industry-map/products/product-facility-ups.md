@@ -17,6 +17,34 @@ bottlenecks:
 substitution-limits:
 - "UPS 與架側備援可搭配；需同時涵蓋負載、介面與失效模式才有比較基礎。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Uninterruptible power supply (UPS)
+  plain: 機房的緊急電源。停電的瞬間由電池接手，撐到發電機啟動，讓伺服器完全不知道外面斷過電。
+  why: 訓練 AI 模型可能連續跑很多天，電力中斷幾秒就可能損失進度。UPS 平常也負責把不穩的電修整乾淨，但每次轉換都會損失一些電，所以效率和可靠度要一起看。部分新設計把電池移進機櫃，會改變傳統 UPS 的用量。
+  watch:
+  - 機房集中備援與機櫃內備援的分工變化
+  - 高壓直流供電架構的採用
+  - 電池種類的更換
+  - 轉換效率與可靠度的實測結果
+listed-companies:
+- company: company-vertiv
+  role: 大型設施 UPS
+  source:
+    source-id: vertiv-trinergy-ups-brochure
+    url: https://www.vertiv.com/4a095b/globalassets/shared/vertiv-trinergy-ups-brochure-sl-71331.pdf
+    checked: '2026-11-24'
+- company: company-delta-electronics
+  role: 模組化 UPS
+  source:
+    source-id: delta-modulon-dph-ups
+    url: https://filecenter.deltaww.com/Products/download/07/070103/Catalogue/Leaflet_UPS_DPH-300-500-600kVA_en_v3.2.pdf
+    checked: '2026-11-24'
+- company: company-schneider
+  role: 大型設施 UPS
+  source:
+    source-id: schneider-galaxy-vx-ups-modes
+    url: https://productinfo.se.com/galaxyvx_ul/990-914303-energy-storage-system-for-ul9540-galaxy-vx-ups-and-galaxy-lithium-ion-battery-cabinets-operation/English/990-914303_EN.pdf
+    checked: '2026-11-24'
 claims:
 - id: trinergy-ups-delivery
   statement: "Vertiv Trinergy 480 VAC 規格列 1,500／2,000／2,500 kW 標稱及 35°C 最大有功功率。"

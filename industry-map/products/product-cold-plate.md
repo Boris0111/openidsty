@@ -12,6 +12,34 @@ boundary: 冷板負責晶片端取熱；CDU 的循環控制、換熱與設施散
 adoption-conditions: [晶片接觸面與安裝機構相容, 流量與壓降須和整個二次側回路一起驗證]
 bottlenecks: [局部散熱能力與水路阻力需同時考慮, 漏液與材料相容會影響系統可靠度]
 substitution-limits: [不能用 CDU 的額定換熱量比較冷板的晶片端表現, 更換冷板仍需重新確認平台及水路介面]
+atlas:
+  name-en: Liquid cold plate
+  plain: 貼在晶片上的金屬板，裡面有很細的水道。冷卻液流過去把熱帶走，像在額頭上貼一片一直換水的冰敷袋。
+  why: 晶片發熱超過氣流能帶走的程度時，就得改用液體。水道愈細散熱愈好，但也愈容易堵塞、水壓也要更高。冷板要配合每一代晶片的大小與發熱位置重新設計，並通過長時間漏液測試，所以平台換代就是供應商重新競爭的時機。
+  watch:
+  - 新平台冷板的設計與供應商名單
+  - 微通道等新設計的量產良率
+  - 液冷機種占出貨的比例變化
+  - 漏液與腐蝕問題的處理
+listed-companies:
+- company: company-avc
+  role: 液冷冷板
+  source:
+    source-id: avc-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3017&year=115&mtype=F&
+    checked: '2026-10-18'
+- company: company-auras
+  role: 液冷冷板
+  source:
+    source-id: auras-ocp-2025-reading
+    url: https://www.auras.com.tw/News/NewsContent/14-10/en
+    checked: '2026-10-16'
+- company: company-2421-tw
+  role: 液冷冷板與散熱模組
+  source:
+    source-id: sunon-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2421&year=115&mtype=F&
+    checked: '2026-10-18'
 claims:
   - id: chip-heat-capture
     statement: 直接晶片液冷以冷板在發熱元件附近取熱，功能不同於 CDU 的流量與溫度控制。

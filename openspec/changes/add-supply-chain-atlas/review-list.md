@@ -141,3 +141,67 @@
 | 重定時與橋接晶片 | Credo（CRDO） | PCIe 重定時晶片 | [`pci-sig-retimer-integrators-2026`](https://pcisig.com/developers/integrators-list?field_il_comp_product_type_value=All&keys=&order=created&sort=desc) | 2026-11-24 | 已讀 64 GT/s x16 的 CPR61664、PT6162 與日期，並對照 32 GT/s 名單。 |
 | 重定時與橋接晶片 | 邁威爾（MRVL） | PCIe 重定時晶片 | [`marvell-alaska-p-mv-chp10160`](https://www.marvell.com/content/dam/marvell/en/public-collateral/pcie-retimers/marvell-alaska-p-gen6-16l-pcie-retimer-product-brief.pdf) | 2026-11-24 | 2024-05 版，已讀 PCIe 6 x16、64 GT/s、CXL 3.x 與通道條件。 |
 | 智慧線纜模組 | Astera Labs（ALAB） | 智慧線纜模組 | [`astera-taurus-scm-brief`](https://www.asteralabs.com/wp-content/uploads/2025/05/PB_Taurus_Ethernet_Smart_Cable_Modules.pdf) | 2026-11-24 | 已讀 Description 與料號表。800G 例為 3 m 30 AWG 的線纜設計，交付為 SCM。 |
+
+### 7. 供電（13 個產品）
+
+| 產品 | 公司 | 列名角色 | 來源 | 查閱日 | 來源支持的內容與限制 |
+|---|---|---|---|---|---|
+| 設施母線槽與分接盒 | 東元電機（1504.TW） | 低壓母線槽 | [`tecobar-lb-busway`](https://www.tecobar.com.tw/en/product-396369/LV-Cast-Resin-Insulated-Busway-Copper-Busway-LB-Series.html) | 2026-11-24 | 低於 1 kV 的銅 busway，按額定及安裝條件選型。 |
+| 設施母線槽與分接盒 | Vertiv（VRT） | 母線槽與分接盒 | [`vertiv-powerbar-impb-datasheet`](https://www.vertiv.com/492f82/globalassets/shared/vertiv-powerbar-impb-data-sheet-sl-70397.pdf) | 2026-11-24 | 三相 600 VAC、160–800 A、分接盒與北美規格。 |
+| 資料中心開關與配電盤 | 東元電機（1504.TW） | 配電盤與開關設備 | [`teco-datacenter-solutions`](https://www.teco.com.tw/en-us/solution/data-center/) | 2026-11-24 | 區分工程、開關設備、UPS、母線與變壓器；產品和項目驗收分開。 |
+| 資料中心開關與配電盤 | Vertiv（VRT） | 低壓開關設備 | [`vertiv-powerboard-lv-switchgear`](https://www.vertiv.com/en-asia/products-catalog/critical-power/switchgear/vertiv-ei-low-voltage-switchgear-iec/) | 2026-11-24 | 800–6,300 A 低壓組合、保護及分隔設計。 |
+| 資料中心開關與配電盤 | 施耐德電機 | 中壓開關設備 | [`schneider-mcset-24kv-ratings`](https://productinfo.se.com/mcset_24kv_installation_guide/bqt6904400_mcset_installation-guide/English/BQT6904400_MCSeT4_Installation_Guide_DD00597955.xml/%24/TPC_MCSeT4IG_MCSeTCubicleRatingsCPT_DD00739416) | 2026-11-24 | 按中壓等級分列正常電流及短時耐受。 |
+| 資料中心開關與配電盤 | 華城（1519.TW） | 配電盤與開關設備 | [`fortune-electric-products`](https://www.fortune.com.tw/) | 2026-12-24 | 已讀公司簡介與產品分類，列有變壓器、配電盤及開關設備；未載明資料中心客戶。 |
+| 資料中心變壓器 | 東元電機（1504.TW） | 配電與電力變壓器 | [`teco-transformer-catalog`](https://www.teco.com.tw/en-us/products/power-transmission/transformer/) | 2026-11-24 | 區分乾式及油浸配電、150／161 kV 油浸電力用；額定為產品範圍。 |
+| 資料中心變壓器 | 華城（1519.TW） | 變壓器 | [`fortune-electric-products`](https://www.fortune.com.tw/) | 2026-12-24 | 已讀公司簡介與產品分類，列有變壓器、配電盤及開關設備；未載明資料中心客戶。 |
+| 資料中心變壓器 | 伊頓（ETN） | 變電站與乾式變壓器 | [`eaton-secondary-substations-guide`](https://www.eaton.com/content/dam/eaton/products/design-guides---consultant-audience/eaton-secondary-unit-substation-design-guide-dg022017en.pdf) | 2026-11-24 | 低壓側單元變電站、乾式 cast coil 與液浸比較參考。 |
+| 資料中心變壓器 | 日立能源 | 乾式變壓器 | [`hitachi-energy-hidry`](https://www.hitachienergy.com/us/en/products-and-solutions/transformers/distribution-transformers/dry-type-transformers/hidry-dry-type-transformers-40-5-kv) | 2026-11-24 | 高級距乾式設備的電壓、容量和冷卻選項。 |
+| 設施不斷電系統（UPS） | Vertiv（VRT） | 大型設施 UPS | [`vertiv-trinergy-ups-brochure`](https://www.vertiv.com/4a095b/globalassets/shared/vertiv-trinergy-ups-brochure-sl-71331.pdf) | 2026-11-24 | 同系列按 35°C、電壓和功率標示不同配置。 |
+| 設施不斷電系統（UPS） | 台達電（2308.TW） | 模組化 UPS | [`delta-modulon-dph-ups`](https://filecenter.deltaww.com/Products/download/07/070103/Catalogue/Leaflet_UPS_DPH-300-500-600kVA_en_v3.2.pdf) | 2026-11-24 | 模組化 UPS，列分模式效率、熱插拔與額定容量。 |
+| 設施不斷電系統（UPS） | 施耐德電機 | 大型設施 UPS | [`schneider-galaxy-vx-ups-modes`](https://productinfo.se.com/galaxyvx_ul/990-914303-energy-storage-system-for-ul9540-galaxy-vx-ups-and-galaxy-lithium-ion-battery-cabinets-operation/English/990-914303_EN.pdf) | 2026-11-24 | 比較雙變換、電池、靜態及外部維護旁路。 |
+| 電源管理與電壓調節晶片 | 芯源系統（MPWR） | 多相電壓調節控制器 | [`mps-mp2965-datasheet`](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/EN/sku/MP2965) | 2026-11-24 | VR13.HC／AVSBus controller，典型應用圖列外部功率級及電感。 |
+| 電源管理與電壓調節晶片 | 瑞薩電子（6723.T） | 多相電壓調節控制器 | [`renesas-raa228228-datasheet`](https://www.renesas.com/en/document/sds/raa228228-short-form-datasheet) | 2026-11-24 | 16+4 智慧功率級應用圖。 |
+| 電源控制晶片 | 新唐（4919.TW） | 數位電源控制晶片 | [`nuvoton-digital-power-control`](https://www.nuvoton.com/applications/power-energy/digital-power-control-solution/) | 2026-12-24 | 已讀 LLC 與圖騰柱 PFC 參考設計，目標應用含資料中心與伺服器電源；參考設計不等於量產採用。 |
+| 功率磊晶與特殊製程 | Wolfspeed（WOLF） | 碳化矽基板與磊晶 | [`wolfspeed-materials`](https://www.wolfspeed.com/products/materials/) | 2026-12-24 | 已讀碳化矽基板與磊晶產品線；只支持產品線存在。 |
+| 功率磊晶與特殊製程 | 嘉晶（3016.TW） | 功率元件用磊晶 | [`twse-episil-precision-3016`](https://www.twse.com.tw/pdf/ch/3016_ch.pdf) | 2026-12-24 | 只用主要經營業務（磊晶）；股價欄位未採用。 |
+| 功率磊晶與特殊製程 | 漢磊（3707.TWO） | 磊晶與功率元件代工 | [`episil-holding-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3707&year=115&mtype=F&) | 2026-12-24 | 公開資訊觀測站電子書（2025_3707_20260611F04.pdf）；以 pdftotext 擷取後查閱業務內容，磊晶生產與功率分離元件代工。 |
+| 高密度電源模組 | Vicor（VICR） | 匯流排轉換模組 | [`vicor-nbm-datasheet`](https://www.vicorpower.com/documents/datasheets/ds-NBM2317S60E1560T0R-VICOR.pdf) | 2026-11-24 | 非隔離雙向固定比轉換器，條件式連續功率與熱規格。 |
+| 高密度電源模組 | 芯源系統（MPWR） | 整合式降壓模組 | [`mps-mpm3698-datasheet`](https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MPM3698GBH/document_id/11450/) | 2026-11-24 | 整合度、連續與峰值電流、功能與熱資料。 |
+| 高密度電源模組 | 台達電（2308.TW） | 匯流排與負載端轉換模組 | [`delta-rbc-ubc-ai-converters`](https://brandnews.deltaww.com/en/BrandCircleDetail/12476) | 2026-11-24 | 說明中間匯流排與負載端穩壓的分工。 |
+| 電源供應器與電源架 | 台達電（2308.TW） | 電源供應器與電源架 | [`delta-33kw-power-shelf`](https://www.deltaww.com/en-US/products/power-solutions) | 2026-11-24 | 產品與展示公告列 5+1、PSU 熱插拔及瞬態條件。 |
+| 電源供應器與電源架 | 光寶科（2301.TW） | 機櫃電源架 | [`liteon-qct-gb300-power-integration`](https://www.liteon.com/en/news/press-center/content/liteon-ocp-qct-2025) | 2026-11-24 | 公告有兩家公司具名、33 kW power shelf 與實際展示情境。 |
+| 電源供應器與電源架 | 康舒（6282.TW） | 機櫃電源架 | [`ocp-acbel-33kw-power-shelf`](https://www.opencompute.org/marketplace/facilities-physical-infrastructure/acbel-19-33kw-power-shelf/) | 2026-11-24 | 康舒提交的 19 吋 1RU 三相 AC 轉 50VDC 電源架。 |
+| 電源供應器與電源架 | Vertiv（VRT） | 機櫃電源架 | [`vertiv-powerdirect-ordering-datasheet`](https://www.vertiv.com/4994f8/globalassets/products/critical-power/dc-power-systems/vertiv-powerdirect-it-rack/vertiv-powerdirect-it-rack-ds-en-na.pdf) | 2026-11-24 | 50 VDC、六顆模組及 PSS5033-21N2 訂貨資訊。 |
+| 功率電晶體 | 英飛凌（IFX.DE） | 矽、碳化矽與氮化鎵功率元件 | [`infineon-power-technical`](https://www.infineon.com/technology/ai/we-power-ai) | 2026-10-16 | 已讀 Si／SiC／GaN hybrid approach 段落；不當成所有電壓區間的替代保證。 |
+| 功率電晶體 | 安森美（ON） | 分離式功率元件與模組 | [`onsemi-discrete-power`](https://www.onsemi.com/products/discrete-power-modules) | 2026-12-24 | 已讀產品分類；只支持產品線存在。 |
+| 功率電晶體 | Wolfspeed（WOLF） | 碳化矽功率元件 | [`wolfspeed-power-devices`](https://www.wolfspeed.com/products/power/) | 2026-12-24 | 已讀碳化矽功率元件產品線；只支持產品線存在。 |
+| 機櫃電池備援單元（BBU） | 光寶科（2301.TW） | 機櫃電池備援單元 | [`liteon-datacloud-2025-power`](https://www.liteon.com/en/news/press-center/content/liteon-datacloudglobalcongress) | 2026-11-24 | 分別列 72 kW BBU、電源架及 capacitor shelf 展示。 |
+| 機櫃電池備援單元（BBU） | Vertiv（VRT） | 機櫃電源內建電池備援 | [`vertiv-800vdc-power-rack-2026`](https://www.vertiv.com/en-in/about/news-and-events/news-releases/2026/vertiv-advances-800-vdc-power-architectures-to-support-growing-ai-data-center-demands/) | 2026-11-24 | 對外公布 800 VDC power rack 內建 BBU 的設計。 |
+| 機櫃電池備援單元（BBU） | 順達（3211.TWO） | 伺服器備援電池模組 | [`dynapack-server-backup-battery`](https://www.dynapack.com.tw/) | 2026-12-24 | 已讀公司簡介與「伺服器備用電源電池模組」分類；未載明機櫃規格與客戶。 |
+| 機櫃配電單元（rPDU） | Vertiv（VRT） | 智慧型機櫃配電單元 | [`vertiv-geist-universal-rpdu`](https://www.vertiv.com/globalassets/products/critical-power/power-distribution/vertiv-geist-rpdu---brochure.pdf) | 2026-11-24 | 指定料號的供電架構、插座和監控方式。 |
+| 機櫃配電單元（rPDU） | 台達電（2308.TW） | 機櫃配電單元 | [`delta-vilink-rpdu-manual`](https://filecenter.deltaww.com/rPDU_Selector/Files/Manual-1-PDUA117BSA23500.pdf) | 2026-11-24 | 架內供電與監控功能，個別額定另查。 |
+| 機櫃配電單元（rPDU） | 施耐德電機 | 計量型機櫃配電單元 | [`apc-apdu10350me-rpdu`](https://www.se.com/sg/en/product/APDU10350ME/apc-netshelter-rack-pdu-advanced-metered-3phase-22-1kw-400v-32a-or-17-3kw-415v-30a-48-outlets-iec309/) | 2026-11-24 | 三相計量 rPDU、端點與兩種額定條件。 |
+| 整流與保護元件 | 強茂（2481.TW） | 整流與保護元件 | [`panjit-discrete-products`](https://www.panjit.com.tw/) | 2026-12-24 | 已讀公司簡介與二極體、控制晶片產品分類；未載明伺服器客戶。 |
+| 整流與保護元件 | 台半（5425.TWO） | 整流與保護元件 | [`taiwan-semi-products`](https://www.taiwansemi.com/en/products/) | 2026-12-24 | 已讀整流器、TVS 與 ESD 保護元件分類；未載明伺服器客戶。 |
+
+### 8. 液冷（3 個產品）
+
+| 產品 | 公司 | 列名角色 | 來源 | 查閱日 | 來源支持的內容與限制 |
+|---|---|---|---|---|---|
+| 液冷冷板 | 奇鋐（3017.TW） | 液冷冷板 | [`avc-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3017&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書（115 年股東會，114 年度年報 2025_3017_20260602F04.pdf）；以 pdftotext 讀取全文，引用印刷頁碼並註 PDF 頁。 |
+| 液冷冷板 | 雙鴻（3324.TW） | 液冷冷板 | [`auras-ocp-2025-reading`](https://www.auras.com.tw/News/NewsContent/14-10/en) | 2026-10-16 | 已以瀏覽器讀取 2025-10-15 新聞內文；單純 HTTP 200 僅回 JS 外殼。產品範圍、研發及出貨分開判讀，不當成 2026 出貨資料。 |
+| 液冷冷板 | 建準（2421.TW） | 液冷冷板與散熱模組 | [`sunon-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2421&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書（115 年股東會，114 年度年報 2025_2421_20260525F04.pdf）；以 pdftotext 讀取全文，引用印刷頁碼並註 PDF 頁。銷售地區表抽取時欄位錯位，未引用其數字。 |
+| 液對液 CDU | Vertiv（VRT） | 液對液 CDU | [`vertiv-coolchip-product-reading`](https://www.vertiv.com/en-us/products-catalog/thermal-management/high-density-solutions/vertiv-coolchip-cdu/) | 2026-10-16 | 已讀產品家族、型號表及功能；未讀需填表下載的文件。液對液與液對氣型號分開，額定能力不是場址驗收。 |
+| 液對液 CDU | 雙鴻（3324.TW） | 冷卻液分配裝置 | [`auras-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3324&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書清單（115 年股東會，114 年度年報 2025_3324_20260521F04.pdf，2026-04-30 上傳）；以 pdftotext 讀取全文。頁碼以年報印刷頁碼為準，另註 PDF 頁。 |
+| 機櫃歧管 | 雙鴻（3324.TW） | 分歧管 | [`auras-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3324&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書清單（115 年股東會，114 年度年報 2025_3324_20260521F04.pdf，2026-04-30 上傳）；以 pdftotext 讀取全文。頁碼以年報印刷頁碼為準，另註 PDF 頁。 |
+| 機櫃歧管 | 奇鋐（3017.TW） | 機架歧管 | [`avc-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3017&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書（115 年股東會，114 年度年報 2025_3017_20260602F04.pdf）；以 pdftotext 讀取全文，引用印刷頁碼並註 PDF 頁。 |
+
+### 9. 氣冷（2 個產品）
+
+| 產品 | 公司 | 列名角色 | 來源 | 查閱日 | 來源支持的內容與限制 |
+|---|---|---|---|---|---|
+| 伺服器散熱風扇 | 建準（2421.TW） | 伺服器風扇 | [`sunon-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2421&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書（115 年股東會，114 年度年報 2025_2421_20260525F04.pdf）；以 pdftotext 讀取全文，引用印刷頁碼並註 PDF 頁。銷售地區表抽取時欄位錯位，未引用其數字。 |
+| 伺服器散熱風扇 | 台達電（2308.TW） | 散熱風扇 | [`delta-fan-products`](https://www.delta-fan.com/) | 2026-12-24 | 已讀產品入口，確認風扇產品線存在；未核對伺服器型號。 |
+| 伺服器散熱風扇 | 奇鋐（3017.TW） | 散熱風扇 | [`avc-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3017&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書（115 年股東會，114 年度年報 2025_3017_20260602F04.pdf）；以 pdftotext 讀取全文，引用印刷頁碼並註 PDF 頁。 |
+| 均熱板與氣冷模組 | 奇鋐（3017.TW） | 均熱板與氣冷模組 | [`avc-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3017&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書（115 年股東會，114 年度年報 2025_3017_20260602F04.pdf）；以 pdftotext 讀取全文，引用印刷頁碼並註 PDF 頁。 |
+| 均熱板與氣冷模組 | 雙鴻（3324.TW） | 均熱板與散熱模組 | [`auras-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3324&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書清單（115 年股東會，114 年度年報 2025_3324_20260521F04.pdf，2026-04-30 上傳）；以 pdftotext 讀取全文。頁碼以年報印刷頁碼為準，另註 PDF 頁。 |

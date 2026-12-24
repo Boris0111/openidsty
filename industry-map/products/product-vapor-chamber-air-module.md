@@ -17,6 +17,28 @@ bottlenecks:
 - 空間與重量
 substitution-limits:
 - 不能作為液冷供應證據
+atlas:
+  name-en: Vapor chamber and air cooling module
+  plain: 扁平的金屬盒裡裝了一點液體，遇熱變成蒸氣往四周跑，碰到冷的地方又變回液體。它能把晶片中央的熱快速攤平，再交給散熱鰭片和風扇帶走。
+  why: 晶片的熱集中在很小的面積上，若不先攤開，鰭片再大也吹不涼。這種方案不需要水路，安裝和維修簡單，適合中等發熱量的伺服器；晶片熱量再往上時，就要改用液冷或混合設計。
+  watch:
+  - 伺服器平台採用氣冷與液冷的分界
+  - 立體均熱板等高階設計的採用
+  - 一般伺服器的汰換需求
+  - 銅、鋁等材料成本
+listed-companies:
+- company: company-avc
+  role: 均熱板與氣冷模組
+  source:
+    source-id: avc-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3017&year=115&mtype=F&
+    checked: '2026-10-18'
+- company: company-auras
+  role: 均熱板與散熱模組
+  source:
+    source-id: auras-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3324&year=115&mtype=F&
+    checked: '2026-10-18'
 claims: []
 gaps:
 - status: not-researched
@@ -33,4 +55,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[氣冷模組與均熱板](/next?focus=role-air-cooling-module)。依既有環節角色列入的代表公司：[奇鋐](/next?focus=company-avc)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[氣冷模組與均熱板](/next?focus=role-air-cooling-module)。公司與各自的角色見本頁的「代表公司」。

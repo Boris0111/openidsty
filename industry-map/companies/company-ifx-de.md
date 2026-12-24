@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-ifx-de
 kind: company
 name-zh: 英飛凌
-aliases: []
+aliases:
+- Infineon
+- Infineon Technologies
 summary: 英飛凌在功率與分離式元件環節的角色包括功率半導體主要供應者。
 legacy-keys:
 - IFX.DE

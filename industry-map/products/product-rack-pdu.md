@@ -18,6 +18,34 @@ bottlenecks:
 substitution-limits:
 - "同一介面、承載、監控和維修權限才比較。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Rack power distribution unit (rPDU)
+  plain: 機櫃裡的專業延長線。它把進來的電分給每台設備，還能量測用電、遠端開關，提醒管理人員哪一路快滿載。
+  why: 它價格不高，卻是最靠近設備的用電量測點，管理人員靠它安排負載、避免跳電。改用集中電源架和直流匯流排的機櫃，對傳統 rPDU 的需求會減少，所以要看新機房採用哪一種供電方式。
+  watch:
+  - 採用集中直流供電的機櫃比例
+  - 高功率機櫃所需的插座與相數規格
+  - 監控功能與資安要求
+  - 一般伺服器機櫃的汰換需求
+listed-companies:
+- company: company-vertiv
+  role: 智慧型機櫃配電單元
+  source:
+    source-id: vertiv-geist-universal-rpdu
+    url: https://www.vertiv.com/globalassets/products/critical-power/power-distribution/vertiv-geist-rpdu---brochure.pdf
+    checked: '2026-11-24'
+- company: company-delta-electronics
+  role: 機櫃配電單元
+  source:
+    source-id: delta-vilink-rpdu-manual
+    url: https://filecenter.deltaww.com/rPDU_Selector/Files/Manual-1-PDUA117BSA23500.pdf
+    checked: '2026-11-24'
+- company: company-schneider
+  role: 計量型機櫃配電單元
+  source:
+    source-id: apc-apdu10350me-rpdu
+    url: https://www.se.com/sg/en/product/APDU10350ME/apc-netshelter-rack-pdu-advanced-metered-3phase-22-1kw-400v-32a-or-17-3kw-415v-30a-48-outlets-iec309/
+    checked: '2026-11-24'
 claims:
 - id: geist-rpdu-delivery
   statement: "Vertiv Geist UU30009L 垂直 rPDU 提供插座切換及監控，型錄列三相星形 230／415 V、16 A 選項及 C13／C19 插座。"

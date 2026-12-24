@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-on
 kind: company
 name-zh: 安森美
-aliases: []
+aliases:
+- onsemi
+- ON Semiconductor
 summary: 安森美在功率與分離式元件環節的角色包括功率半導體與碳化矽。
 legacy-keys:
 - 'ON'

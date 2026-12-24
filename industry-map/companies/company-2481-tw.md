@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-2481-tw
 kind: company
 name-zh: 強茂
-aliases: []
+aliases:
+- PANJIT
+- 強茂半導體
 summary: 強茂在功率與分離式元件環節的角色包括分離式元件。
 legacy-keys:
 - 2481.TW

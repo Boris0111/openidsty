@@ -12,6 +12,28 @@ boundary: 本類限定液對液型；液對氣 CDU 把熱排回空氣，是不�
 adoption-conditions: [場址有相容且足量的設施水路, 選型要核對供水溫度、溫差、流量與冗餘條件]
 bottlenecks: [CDU 與設施端散熱容量都可能成為限制, 材料、水質、過濾與維護責任需在回路整合時確認]
 substitution-limits: [沒有設施水路時不能直接以液對液型取代液對氣型, 不同測試溫差下的額定容量不能直接排名]
+atlas:
+  name-en: Liquid-to-liquid coolant distribution unit (CDU)
+  plain: 液冷系統的心臟和腎臟。它把冷卻液推進機櫃，回來時再透過熱交換器把熱交給機房水路，同時過濾並控制溫度和流量。
+  why: 伺服器用的冷卻液必須很乾淨，不能和機房水混在一起，CDU 就是中間的隔離站。它一停，整排機櫃都會過熱，所以泵浦備援和控制系統很重要。容量要和機櫃熱量、機房水溫一起設計，不能只看設備標示的最大值。
+  watch:
+  - 機房採用集中式或機櫃內 CDU 的選擇
+  - 泵浦與熱交換器等零件的供給
+  - 安裝、維護與售後服務能力
+  - 冷卻液標準與相容性
+listed-companies:
+- company: company-vertiv
+  role: 液對液 CDU
+  source:
+    source-id: vertiv-coolchip-product-reading
+    url: https://www.vertiv.com/en-us/products-catalog/thermal-management/high-density-solutions/vertiv-coolchip-cdu/
+    checked: '2026-10-16'
+- company: company-auras
+  role: 冷卻液分配裝置
+  source:
+    source-id: auras-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3324&year=115&mtype=F&
+    checked: '2026-10-18'
 claims:
   - id: separate-circuits
     statement: NVIDIA 的 DSX 公開架構以 CDU 連接設施水路及服務 GPU 冷板的獨立二次側回路。

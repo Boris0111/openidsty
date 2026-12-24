@@ -315,6 +315,16 @@ tw:
     segments:
     - pcb
     notes: 公開資訊觀測站電子書（2025_6274_20260617F04.pdf）；以 pdftotext 擷取後查閱營業比重與 AI 伺服器、交換器用材料段落。
+  - id: episil-holding-annual-report-2025
+    name: 漢磊 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3707&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 公開資訊觀測站電子書（2025_3707_20260611F04.pdf）；以 pdftotext 擷取後查閱業務內容，磊晶生產與功率分離元件代工。
   earnings_call:
   - name: 台積電季度法說會與財報
     url: https://investor.tsmc.com/english/quarterly-results
@@ -2841,6 +2851,106 @@ global:
     segments:
     - compute
     notes: 已讀網站服務項目 ASIC Design Service 與 ASIC Production Service；未說明客戶專案。
+  - id: fortune-electric-products
+    name: 華城電機產品線
+    url: https://www.fortune.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power
+    notes: 已讀公司簡介與產品分類，列有變壓器、配電盤及開關設備；未載明資料中心客戶。
+  - id: nuvoton-digital-power-control
+    name: 新唐數位電源控制方案
+    url: https://www.nuvoton.com/applications/power-energy/digital-power-control-solution/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀 LLC 與圖騰柱 PFC 參考設計，目標應用含資料中心與伺服器電源；參考設計不等於量產採用。
+  - id: wolfspeed-materials
+    name: Wolfspeed 碳化矽材料產品頁
+    url: https://www.wolfspeed.com/products/materials/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀碳化矽基板與磊晶產品線；只支持產品線存在。
+  - id: wolfspeed-power-devices
+    name: Wolfspeed 功率元件產品頁
+    url: https://www.wolfspeed.com/products/power/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀碳化矽功率元件產品線；只支持產品線存在。
+  - id: twse-episil-precision-3016
+    name: TWSE 嘉晶 3016 公司資訊
+    url: https://www.twse.com.tw/pdf/ch/3016_ch.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 只用主要經營業務（磊晶）；股價欄位未採用。
+  - id: onsemi-discrete-power
+    name: onsemi 分離式功率元件與模組
+    url: https://www.onsemi.com/products/discrete-power-modules
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀產品分類；只支持產品線存在。
+  - id: panjit-discrete-products
+    name: 強茂分離式元件產品
+    url: https://www.panjit.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀公司簡介與二極體、控制晶片產品分類；未載明伺服器客戶。
+  - id: taiwan-semi-products
+    name: 台半產品分類
+    url: https://www.taiwansemi.com/en/products/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀整流器、TVS 與 ESD 保護元件分類；未載明伺服器客戶。
+  - id: dynapack-server-backup-battery
+    name: 順達電池模組產品頁
+    url: https://www.dynapack.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power
+    notes: 已讀公司簡介與「伺服器備用電源電池模組」分類；未載明機櫃規格與客戶。
+  - id: delta-fan-products
+    name: 台達風扇產品網站
+    url: https://www.delta-fan.com/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - thermal
+    notes: 已讀產品入口，確認風扇產品線存在；未核對伺服器型號。
   industry_media:
   - id: trendforce-hbm4-suppliers-2026
     name: TrendForce HBM4 供應商驗證新聞稿

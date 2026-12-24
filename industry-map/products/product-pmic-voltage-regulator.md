@@ -18,6 +18,28 @@ bottlenecks:
 substitution-limits:
 - "更換 controller 或 power stage 需重新驗證 PWM、電氣與韌體。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Voltage regulator controller / PMIC
+  plain: 處理器旁邊的電力管家。它隨時看晶片需要多少電，指揮旁邊的功率元件把電壓降到剛好的值，不多也不少。
+  why: AI 晶片的電壓很低、電流很大，工作量一變，需要的電流會瞬間跳動。控制晶片反應太慢，電壓就會掉，晶片可能算錯或當機。它通常要先通過加速器平台的驗證，平台換代也就是供應商重新競爭的時機。
+  watch:
+  - 新平台核准的供電方案
+  - 垂直供電設計的採用
+  - 每顆加速器所需的供電相數
+  - 供應商之間的專利訴訟與平台競爭
+listed-companies:
+- company: company-mpwr
+  role: 多相電壓調節控制器
+  source:
+    source-id: mps-mp2965-datasheet
+    url: https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/EN/sku/MP2965
+    checked: '2026-11-24'
+- company: company-6723-t
+  role: 多相電壓調節控制器
+  source:
+    source-id: renesas-raa228228-datasheet
+    url: https://www.renesas.com/en/document/sds/raa228228-short-form-datasheet
+    checked: '2026-11-24'
 claims:
 - id: board-controller-versus-stage
   statement: "MP2965 是雙迴路數位 PWM controller。典型 6+1 電路有外接功率級、每相電感和回授。"

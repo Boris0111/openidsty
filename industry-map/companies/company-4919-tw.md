@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-4919-tw
 kind: company
 name-zh: 新唐
-aliases: []
+aliases:
+- 新唐科技
+- Nuvoton
 summary: 新唐在功率與分離式元件環節的角色包括微控制器與電源管理。
 legacy-keys:
 - 4919.TW

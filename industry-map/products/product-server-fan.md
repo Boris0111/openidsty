@@ -16,6 +16,34 @@ bottlenecks:
 - 功耗
 substitution-limits:
 - 受惠條件取決於殘餘氣冷負載
+atlas:
+  name-en: Server cooling fan
+  plain: 伺服器裡高速轉動的風扇，把冷空氣吸進來、熱空氣推出去。機器再先進，沒裝液冷的零件還是要靠它。
+  why: 風扇轉得愈快，帶走的熱愈多，但耗電和噪音也會快速增加。即使改成液冷，記憶體、電源等零件多半還是需要氣流，所以風扇不會馬上消失，只是數量和規格會隨機箱設計改變。
+  watch:
+  - 液冷機種保留的風扇數量
+  - 高轉速風扇的耗電與壽命
+  - 備援風扇與熱插拔設計
+  - 軸承與馬達等零件成本
+listed-companies:
+- company: company-2421-tw
+  role: 伺服器風扇
+  source:
+    source-id: sunon-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2421&year=115&mtype=F&
+    checked: '2026-10-18'
+- company: company-delta-electronics
+  role: 散熱風扇
+  source:
+    source-id: delta-fan-products
+    url: https://www.delta-fan.com/
+    checked: '2026-12-24'
+- company: company-avc
+  role: 散熱風扇
+  source:
+    source-id: avc-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3017&year=115&mtype=F&
+    checked: '2026-10-18'
 claims: []
 gaps:
 - status: not-researched
@@ -32,4 +60,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[散熱風扇](/next?focus=role-server-fan)。依既有環節角色列入的代表公司：[建準](/next?focus=company-2421-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[散熱風扇](/next?focus=role-server-fan)。公司與各自的角色見本頁的「代表公司」。

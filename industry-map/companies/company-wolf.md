@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-wolf
 kind: company
 name-zh: Wolfspeed
-aliases: []
+aliases:
+- Cree
 summary: Wolfspeed在功率與分離式元件環節的角色包括碳化矽基板與元件。
 legacy-keys:
 - WOLF

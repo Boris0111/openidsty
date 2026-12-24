@@ -17,10 +17,26 @@ bottlenecks:
 - 導入時程
 substitution-limits:
 - 不能以汽車或工業收入填 AI 題材收入
+atlas:
+  name-en: Power control IC
+  plain: 電源供應器裡的指揮。它決定功率元件什麼時候打開、什麼時候關上，發現過熱、過流時立刻踩煞車。
+  why: 電源要做到高效率，開關時機必須算得很準。數位控制晶片可以用韌體調整，同一套硬體能配合不同機種，但也要花時間調校和驗證。伺服器電源規格變嚴時，控制晶片常和功率元件一起升級。
+  watch:
+  - 伺服器電源效率規格的提升
+  - 數位控制取代類比控制的進度
+  - 搭配新型功率元件的參考設計
+  - 韌體驗證所需時間
+listed-companies:
+- company: company-4919-tw
+  role: 數位電源控制晶片
+  source:
+    source-id: nuvoton-digital-power-control
+    url: https://www.nuvoton.com/applications/power-energy/digital-power-control-solution/
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -33,4 +49,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[控制與電源管理晶片](/next?focus=role-power-control-mcu)。依既有環節角色列入的代表公司：[新唐](/next?focus=company-4919-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[控制與電源管理晶片](/next?focus=role-power-control-mcu)。公司與各自的角色見本頁的「代表公司」。
