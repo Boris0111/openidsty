@@ -1,13 +1,15 @@
 import {test,expect} from '@playwright/test';
 import {openProduct} from './entry';
+import {readdirSync} from 'node:fs';
 import {mkdir} from 'node:fs/promises';
 import path from 'node:path';
 test.skip(!process.env.RESEARCH_E2E,'Use the isolated research preview explicitly');
 const screenshots=path.resolve('../.work/research-navigation-review');
+const companies=readdirSync(path.resolve('../industry-map/companies')).filter(name=>name.endsWith('.md')).length;
 
-test('真實 release 的 17 環節、7 題材與 95 公司都可從完整目錄到達',async({page})=>{
+test('真實 release 的 17 環節、7 題材與全部公司都可從完整目錄到達',async({page})=>{
   await mkdir(screenshots,{recursive:true});await page.setViewportSize({width:1440,height:1000});
-  for(const [view,count] of [['segments',17],['themes',7],['companies',95]] as const){
+  for(const [view,count] of [['segments',17],['themes',7],['companies',companies]] as const){
     await page.goto('/next?view='+view);const ids=new Set<string>();
     while(true){
       await expect(page.locator('.rs-directory li a').first()).toBeVisible();
@@ -21,7 +23,7 @@ test('真實 release 的 17 環節、7 題材與 95 公司都可從完整目錄�
   await page.goto('/next?view=companies');await page.getByLabel('應用範圍').selectOption('application-ai-rack-cooling');
   const listed=page.locator('.rs-directory li');
   await expect(listed.filter({hasText:'雙鴻'})).toHaveCount(1);await expect(listed.filter({hasText:'Vertiv'})).toHaveCount(1);
-  expect(await listed.count()).toBeLessThan(95);
+  expect(await listed.count()).toBeLessThan(companies);
   await page.screenshot({path:path.join(screenshots,'desktop-company-directory.png'),fullPage:true});
   await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(screenshots,'mobile-company-directory.png'),fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
