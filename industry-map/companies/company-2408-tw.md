@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-2408-tw
 kind: company
 name-zh: 南亞科
-aliases: []
+aliases:
+- 南亞科技
+- Nanya Technology
 summary: 南亞科在記憶體環節的角色包括DRAM 製造。
 legacy-keys:
 - 2408.TW

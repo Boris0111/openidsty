@@ -325,6 +325,16 @@ tw:
     provider: ir-delta
     ingestion:
       adapter: delta
+  - id: winbond-1q26-investor-conference
+    name: 華邦電 2026 年第一季法說會簡報
+    url: https://www.winbond.com/export/sites/winbond/about-winbond/investor/investor-conference/1Q26-investor-conference_EN_Final.pdf
+    type: earnings_call
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 2026-05-05 英文簡報；以 pdftotext 擷取後查閱產品線與需求段落。CMS（客製化記憶體，原 DRAM 事業）與 Flash 為主要產品線；市佔為公司自述，未採用。
   industry_media:
   - name: 科技新報半導體公開文章
     url: https://technews.tw/category/semiconductor/
@@ -2557,3 +2567,86 @@ global:
     segments: [thermal, datacenter]
     themes: [liquid-cooling]
     notes: 已讀 CDU 與獨立二次側回路說明，overview 引用 2026-08-19 指南 v2.0；未取得 NVOnline 補充文件，未泛用參考場址容量與供水條件。
+  - id: samsung-ddr-product
+    name: Samsung 伺服器與 PC DDR 記憶體產品頁
+    url: https://semiconductor.samsung.com/dram/ddr/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀 RDIMM 段落（用於伺服器平台）；只支持產品線存在，不支持客戶或出貨。
+  - id: skhynix-rdimm-product
+    name: SK hynix DDR5 RDIMM 產品頁
+    url: https://product.skhynix.com/products/dram/module/rdimm.go
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀 RDIMM 產品說明；只支持產品線存在。
+  - id: nanya-rdimm-products
+    name: 南亞科 RDIMM 產品列表
+    url: https://www.nanya.com/en/Product/List/2418/7610
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀 DDR4／DDR5 RDIMM 列表與供應狀態欄；部分料號仍標示開發中。
+  - id: macronix-nor-flash-products
+    name: 旺宏 NOR Flash 產品頁
+    url: https://www.mxic.com.tw/en-us/products/NOR-Flash/Pages/default.aspx
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀產品線與應用說明；未區分伺服器用量。
+  - id: phison-x200p-whitepaper
+    name: 群聯 Pascari X200P 白皮書
+    url: https://www.phisonenterprise.com/wp-content/uploads/2025/12/PASCARI-X200P-Whitepaper.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 以 pdftotext 擷取後查閱控制晶片段落；寫明資料中心 SSD 採自行設計的 X2 控制晶片。效能數字為廠商自述，未採用。
+  - id: siliconmotion-enterprise-controllers
+    name: 慧榮企業級 SSD 控制晶片產品頁
+    url: https://www.siliconmotion.com/products/enterprise/detail
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀產品線說明；公司中英文名稱與 NasdaqGS 代號另由官網公司簡介核對。
+  industry_media:
+  - id: trendforce-hbm4-suppliers-2026
+    name: TrendForce HBM4 供應商驗證新聞稿
+    url: https://www.trendforce.com/presscenter/news/20260213-12929.html
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    themes:
+    - hbm4
+    notes: 2026-02-13 免費新聞稿，列出三家 HBM4 供應商；進度與份額是當時預估，未採用。付費報告不使用。
+  - id: trendforce-dram-revenue-4q24
+    name: TrendForce 2024 年第四季 DRAM 營收新聞稿
+    url: https://www.trendforce.com/presscenter/news/20250227-12492.html
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 2025-02-27 免費新聞稿；採用 Micron 的 server DRAM 出貨敘述作為角色依據。排名與份額已過時，未採用。

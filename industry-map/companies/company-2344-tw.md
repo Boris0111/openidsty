@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-2344-tw
 kind: company
 name-zh: 華邦電
-aliases: []
+aliases:
+- 華邦電子
+- Winbond
 summary: 華邦電在記憶體環節的角色包括利基型記憶體。
 legacy-keys:
 - 2344.TW

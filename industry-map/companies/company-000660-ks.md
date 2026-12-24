@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-000660-ks
 kind: company
 name-zh: SK 海力士
-aliases: []
+aliases:
+- SK hynix
 summary: SK 海力士在記憶體環節的角色包括HBM 主要供應者。
 legacy-keys:
 - 000660.KS

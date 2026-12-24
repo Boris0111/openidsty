@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-8299-two
 kind: company
 name-zh: 群聯
-aliases: []
+aliases:
+- 群聯電子
+- Phison
 summary: 群聯在記憶體環節的角色包括NAND 控制晶片與模組。
 legacy-keys:
 - 8299.TWO

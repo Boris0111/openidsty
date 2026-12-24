@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-005930-ks
 kind: company
 name-zh: 三星電子
-aliases: []
+aliases:
+- Samsung Electronics
 summary: 三星電子在記憶體、晶圓代工環節的角色包括HBM 與 DRAM、先進製程代工。
 legacy-keys:
 - 005930.KS
