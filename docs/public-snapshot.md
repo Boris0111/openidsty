@@ -7,7 +7,7 @@
 | 公開 | 不公開 |
 |---|---|
 | 產業地圖與環節閱讀 | 事件、事件候選、傳聞觀察 |
-| 供應鏈、公司、產品、供應角色、術語、研究頁 | 題材指標數值、判讀版本歷史 |
+| 供應鏈分層總覽與公司地圖、供應鏈、公司、產品、供應角色、術語、研究頁 | 題材指標數值、判讀版本歷史、產業列名的來源與查核日期 |
 | 題材全文、目前判讀與里程碑 | 此裝置收藏與更新檢查 |
 | 關係圖、搜尋 | 公司比較、公司對公司連線、資料覆蓋、來源設定與執行狀態 |
 | 研究引用的文件出處與摘錄 | 草稿、後台與所有 `/api` |
@@ -17,6 +17,8 @@
 - 題材判讀的事件候選與計數、版本指標、`evidence_sources[].runtime`，以及執行期的來源警示（只保留「原文件可讀性待確認」）。
 - 技術文件的監測紀錄。
 - 關係圖的 `list_url`。
+
+產業列名的來源、網址與查核日期本來就不在讀者 API 內，匯出時不需刪除；外洩掃描會確認快照各檔沒有列名原始欄位，且 `v2/atlas.json` 沒有來源、網址或查核日期。
 
 這些欄位是**刪除**，不是改成空值，所以畫面不會把「沒公開」顯示成「沒有資料」。
 
@@ -37,13 +39,14 @@
 cd frontend
 npm run build:static -- --snapshot ../public-snapshot/<release_id>
 
-# 3. 和正式 API 逐一比對搜尋、目錄篩選、resolve、研究詳情與關係圖
+# 3. 和正式 API 逐一比對搜尋、目錄篩選、resolve、研究詳情、關係圖與分層總覽
 node scripts/snapshot-parity.mjs --snapshot ../public-snapshot/<release_id>
 
 # 4. 保存這一版的輸出，回復時使用（public-snapshot/ 不進 Git）
 Copy-Item -Recurse out ..\public-snapshot\<release_id>-site
 ```
 
+- **快照必須含 `v2/atlas.json`**：供應鏈入口的圖鑑與公司地圖都讀這一個檔，搜尋與市場篩選在瀏覽器完成。缺少時步驟 2 會指出缺漏並停止，不留下 `frontend/out`。
 - **只要研究有發布，就要重新匯出**。舊版的環節與題材端點不分版本，取的是匯出當下的地圖表。所以匯出前要確認「目前發布的版本」就是要公開的版本。若研究在匯出途中又發布新版，匯出會失敗，重跑即可。
 
 ## 部署
@@ -99,7 +102,7 @@ Netlify 免費方案以點數計費，部署與流量都會扣點，超額會暫
 公開版有問題時，有兩種回復方式：
 
 - 重新部署前一份符合 `concept-v1` 的 `public-snapshot/<release_id>-site`。
-- 只想回到前一個研究版本時，對該版本的快照重新執行步驟 2 到 4。
+- 只想回到前一個研究版本時，對該版本的快照重新執行步驟 2 到 4。加入分層總覽之前匯出的快照沒有 `v2/atlas.json`，不能用新程式重建，改用上一項保存的 `-site`。
 
 兩種方式都不影響私人研究服務。
 
@@ -111,6 +114,7 @@ Netlify 免費方案以點數計費，部署與流量都會扣點，超額會暫
   - `frontend/lib/public-snapshot.ts`：建置期開關 `NEXT_PUBLIC_SNAPSHOT_RELEASE`。
 - **建置與驗證**：
   - `frontend/scripts/build-static.mjs`
+  - `frontend/scripts/snapshot-references.mjs`：必要檔案、圖解與引用是否齊全。
   - `frontend/scripts/serve-static.mjs`
   - `frontend/tests/static/`
   - `frontend/scripts/snapshot-parity.mjs`

@@ -2,9 +2,11 @@
 import {readdirSync,readFileSync,statSync} from 'node:fs';
 import path from 'node:path';
 
-export const FORBIDDEN_KEYS=['events','undated_candidates','candidate_count','unknown_date_count','runtime','history','last_attempt','last_success','current_version_id','list_url','research_depth'];
+export const FORBIDDEN_KEYS=['events','undated_candidates','candidate_count','unknown_date_count','runtime','history','last_attempt','last_success','current_version_id','list_url','research_depth','listed-companies','listed_companies'];
 // In an assessment `candidates` are event candidates; an ambiguous resolve lists company candidates, which is public.
 export const ASSESSMENT_FORBIDDEN_KEYS=['candidates'];
+// The overview merges industry listings with evidenced companies; where a listing came from is maintenance data.
+export const ATLAS_FORBIDDEN_KEYS=['source','source-id','source_id','url','checked'];
 const TEXT=new Set(['.json','.html','.js','.txt','.css','']);
 
 function files(root){
@@ -23,7 +25,7 @@ export function leakFindings(root,secrets=[]){
     const text=readFileSync(file,'utf8'),where=path.relative(root,file).split(path.sep).join('/');
     if(where.includes('v2/compare/')||where==='compare.html'||where.startsWith('compare/'))findings.push(`${where}: company comparison output`);
     if(extension==='.json'){
-      const forbidden=new Set([...FORBIDDEN_KEYS,...(name==='assessment.json'?ASSESSMENT_FORBIDDEN_KEYS:[])]);
+      const forbidden=new Set([...FORBIDDEN_KEYS,...(name==='assessment.json'?ASSESSMENT_FORBIDDEN_KEYS:name==='atlas.json'?ATLAS_FORBIDDEN_KEYS:[])]);
       const walk=value=>{
         if(Array.isArray(value))value.forEach(walk);
         else if(value&&typeof value==='object'){

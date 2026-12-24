@@ -92,7 +92,11 @@ def page(session, release, collection, kinds, limit, cursor, market=None, role=N
             SELECT 1 FROM research.listings l WHERE l.release_id=:r AND l.company_id=s.entity_id AND l.market=:market))
           AND (CAST(:role AS text) IS NULL OR EXISTS (
             SELECT 1 FROM research.company_offerings o WHERE o.release_id=:r AND o.company_id=s.entity_id AND o.role_id=:role)
-            OR EXISTS (SELECT 1 FROM research.taxonomy_links t WHERE t.release_id=:r AND t.parent_id=:role AND t.child_id=s.entity_id))
+            OR EXISTS (SELECT 1 FROM research.taxonomy_links t WHERE t.release_id=:r AND t.parent_id=:role AND t.child_id=s.entity_id)
+            OR EXISTS (SELECT 1 FROM research.taxonomy_links t JOIN research.entity_snapshots p
+              ON p.release_id=t.release_id AND p.entity_id=t.child_id AND p.kind='product'
+              WHERE t.release_id=:r AND t.parent_id=:role
+                AND p.data->'listed-companies' @> jsonb_build_array(jsonb_build_object('company',s.entity_id))))
           AND (CAST(:category AS text) IS NULL OR s.entity_id IN (SELECT entity_id FROM descendants)
             OR EXISTS (SELECT 1 FROM research.company_offerings o WHERE o.release_id=:r AND o.company_id=s.entity_id
               AND (o.product_id IN (SELECT entity_id FROM descendants) OR o.role_id IN (SELECT entity_id FROM descendants))))
@@ -155,6 +159,37 @@ def chains(release_id: uuid.UUID | None = None, segment: str | None = Query(None
         items.append({'id': row['entity_id'], 'name': row['name'], 'summary': row['summary'], 'question': row['question'],
             'segments': row['segments'], 'steps': [step['label'] for step in row['steps'] or []], 'assets': pictures})
     return envelope(release, {'items': items})
+
+
+@router.get('/atlas')
+def atlas(release_id: uuid.UUID | None = None, session=Depends(get_research_session)):
+    """The whole supply chain on one page: every application as a layer, its product entries and their companies.
+    Search and filters run in the browser, so the public snapshot serves the same single response."""
+    release = require_release(session, release_id)
+    params = {'r': release['release_id']}
+    rows = session.execute(text('''SELECT a.entity_id,a.name,a.summary,a.data->'atlas-order' AS position,a.data->>'atlas-name' AS layer_name,
+        a.data->>'question' AS question,a.data->'flow-steps' AS steps,
+        ARRAY(SELECT DISTINCT s.data->>'layer' FROM research.taxonomy_links t JOIN research.entity_snapshots s
+            ON s.release_id=t.release_id AND s.entity_id=t.parent_id AND s.kind='segment'
+            WHERE t.release_id=a.release_id AND t.child_id=a.entity_id) AS industries
+        FROM research.entity_snapshots a WHERE a.release_id=:r AND a.kind='application' ORDER BY a.entity_id'''), params).mappings().all()
+    # Releases published before layers existed keep ID order and the application's own name.
+    rows = sorted(rows, key=lambda row: (row['position'] is None, row['position'] or 0))
+    owned = application_products(session, release, [row['entity_id'] for row in rows])
+    entries = product_entries(session, release, {key for keys in owned.values() for key in keys})
+    layers = []
+    for row in rows:
+        steps, others = steps_and_rest(row['steps'], owned.get(row['entity_id'], []), entries)
+        groups = [step for step in steps if step['products']] + ([{'label': None, 'note': None, 'products': others}] if others else [])
+        layers.append({'id': row['entity_id'], 'order': row['position'], 'name': row['layer_name'] or row['name'], 'title': row['name'],
+            'question': row['question'], 'summary': row['summary'],
+            'industry': next((key for key in ('ai-server', 'semiconductor') if key in row['industries']), None),
+            'steps': [step['label'] for step in steps], 'groups': groups})
+    companies = session.execute(text('''SELECT entity_id,name,data->'aliases' AS aliases,data->'listings' AS listings
+        FROM research.entity_snapshots WHERE release_id=:r AND entity_id=ANY(CAST(:ids AS text[])) ORDER BY entity_id'''),
+        {**params, 'ids': sorted({company['id'] for entry in entries.values() for company in entry['companies']})}).mappings().all()
+    return envelope(release, {'layers': layers, 'companies': [{'id': row['entity_id'], 'name': row['name'], 'aliases': row['aliases'] or [],
+        'listings': [{'market': listing['market'], 'ticker': listing['ticker']} for listing in row['listings'] or []]} for row in companies]})
 
 
 @router.get('/resolve')
@@ -243,33 +278,117 @@ def detail(collection: str, entity_id: str, release_id: uuid.UUID | None = None,
     return envelope(release, detail_payload(session, release, row))
 
 
-def role_companies(session, release, role_id):
-    rows = session.execute(text("""WITH companies AS (
-        SELECT company_id,count(*) OVER () AS company_count
-        FROM research.company_offerings WHERE release_id=:r AND role_id=:id GROUP BY company_id
-        ORDER BY company_id LIMIT 100
-      )
-      SELECT c.entity_id AS company_id,c.name AS company_name,p.entity_id AS product_id,p.name AS product_name,
-             ref.entity_id AS claim_entity_id,ref.claim_id,selected.company_count
-      FROM companies selected
-      JOIN research.company_offerings o ON o.release_id=:r AND o.role_id=:id AND o.company_id=selected.company_id
-      JOIN research.entity_snapshots c ON c.release_id=o.release_id AND c.entity_id=o.company_id
-      JOIN research.entity_snapshots p ON p.release_id=o.release_id AND p.entity_id=o.product_id
-      JOIN research.offering_claims ref ON ref.release_id=o.release_id AND ref.offering_id=o.offering_id
-      ORDER BY c.entity_id,p.entity_id,ref.entity_id,ref.claim_id"""),
-      {'r': release['release_id'], 'id': role_id}).mappings()
-    companies = {}
-    truncated = False
+def product_companies(session, release, product_ids):
+    """The one merge rule behind every representative-company list: industry listings in authored order, then
+    companies known only from capability evidence, by ID. Each company appears once per product.
+
+    `listed` and `role_ids` are for callers; readers never see a listing's source or which kind a company came from."""
+    params = {'r': release['release_id'], 'ids': sorted(product_ids)}
+    rows = session.execute(text('''WITH named AS (
+          SELECT s.entity_id AS product_id, l.item->>'company' AS company_id, l.item->>'role' AS role, l.position, NULL::text AS role_id
+          FROM research.entity_snapshots s CROSS JOIN LATERAL jsonb_array_elements(s.data->'listed-companies') WITH ORDINALITY AS l(item,position)
+          WHERE s.release_id=:r AND s.kind='product' AND s.entity_id=ANY(CAST(:ids AS text[]))
+          UNION ALL
+          SELECT o.product_id, o.company_id, NULL, NULL, o.role_id FROM research.company_offerings o
+          WHERE o.release_id=:r AND o.product_id=ANY(CAST(:ids AS text[])))
+        SELECT n.product_id, n.company_id, c.name, c.data->'roles' AS roles, min(n.role) AS listed_role, min(n.position) AS position,
+          array_remove(array_agg(DISTINCT n.role_id ORDER BY n.role_id),NULL) AS role_ids
+        FROM named n JOIN research.entity_snapshots c ON c.release_id=:r AND c.entity_id=n.company_id
+        GROUP BY n.product_id, n.company_id, c.name, c.data->'roles'
+        ORDER BY n.product_id, min(n.position) NULLS LAST, n.company_id'''), params).mappings().all()
+    # A listing states its role; otherwise reuse the company's authored role in the product's segments, then the supply role's name.
+    unstated = [row for row in rows if not row['listed_role']]
+    segments, names = {}, {}
+    if unstated:
+        for origin, segment in session.execute(text('''WITH RECURSIVE up(origin, id, depth) AS (
+                SELECT o, o, 0 FROM unnest(CAST(:ids AS text[])) o
+                UNION SELECT u.origin, t.parent_id, u.depth + 1 FROM research.taxonomy_links t
+                JOIN up u ON u.id=t.child_id WHERE t.release_id=:r AND u.depth<6)
+                SELECT DISTINCT origin, id FROM up WHERE starts_with(id,'segment-')'''),
+                {**params, 'ids': sorted({row['product_id'] for row in unstated})}):
+            segments.setdefault(origin, set()).add(segment)
+        names = dict(session.execute(text('SELECT entity_id,name FROM research.entity_snapshots WHERE release_id=:r AND entity_id=ANY(CAST(:ids AS text[]))'),
+            {**params, 'ids': sorted({key for row in unstated for key in row['role_ids']})}).all())
+    result = {}
     for row in rows:
-        truncated = row['company_count'] > 100
-        company = companies.setdefault(row['company_id'], {'id': row['company_id'], 'name': row['company_name'], 'products': {}})
-        product = company['products'].setdefault(row['product_id'],
-            {'id': row['product_id'], 'name': row['product_name'], 'claim_refs': []})
-        ref = {'entity_id': row['claim_entity_id'], 'claim_id': row['claim_id']}
-        if ref not in product['claim_refs']:
-            product['claim_refs'].append(ref)
-    return {'items': [{**item, 'products': list(item['products'].values())} for item in companies.values()],
-            'truncated': truncated}
+        above = segments.get(row['product_id'], ())
+        authored = [role['description'] for role in row['roles'] or [] if role['segment-id'] in above]
+        named = [names[key] for key in row['role_ids'] if key in names]
+        result.setdefault(row['product_id'], []).append({'id': row['company_id'], 'name': row['name'],
+            'role': row['listed_role'] or next(iter(authored + named), None),
+            'listed': row['position'] is not None, 'role_ids': row['role_ids']})
+    return result
+
+
+def public_company(company):
+    return {key: company[key] for key in ('id', 'name', 'role')}
+
+
+def product_entries(session, release, product_ids):
+    """One product entry shape for the overview and each supply chain; parts a release never authored stay null."""
+    rows = session.execute(text('''SELECT entity_id,name,summary,data->>'definition' AS definition,data->'atlas' AS atlas
+        FROM research.entity_snapshots WHERE release_id=:r AND kind='product' AND entity_id=ANY(CAST(:ids AS text[])) ORDER BY entity_id'''),
+        {'r': release['release_id'], 'ids': sorted(product_ids)}).mappings().all()
+    companies = product_companies(session, release, product_ids)
+    entries = {}
+    for row in rows:
+        atlas = row['atlas'] or {}
+        entries[row['entity_id']] = {'id': row['entity_id'], 'name': row['name'], 'name_en': atlas.get('name-en'),
+            'level': atlas.get('level'), 'summary': row['summary'], 'plain': atlas.get('plain'), 'definition': row['definition'],
+            'why': atlas.get('why'), 'watch': atlas.get('watch') or [],
+            'companies': [public_company(company) for company in companies.get(row['entity_id'], [])]}
+    return entries
+
+
+def application_products(session, release, application_ids):
+    """Products classified under each application, by ID."""
+    rows = session.execute(text('''WITH RECURSIVE down(origin, id, depth) AS (
+        SELECT o, o, 0 FROM unnest(CAST(:ids AS text[])) o
+        UNION SELECT d.origin, t.child_id, d.depth + 1 FROM research.taxonomy_links t
+        JOIN down d ON d.id=t.parent_id WHERE t.release_id=:r AND d.depth<4)
+        SELECT DISTINCT d.origin, s.entity_id FROM down d JOIN research.entity_snapshots s
+        ON s.release_id=:r AND s.entity_id=d.id AND s.kind='product' ORDER BY d.origin, s.entity_id'''),
+        {'r': release['release_id'], 'ids': sorted(application_ids)}).all()
+    result = {}
+    for application, product in rows:
+        result.setdefault(application, []).append(product)
+    return result
+
+
+def steps_and_rest(flow_steps, product_ids, entries):
+    """Authored steps with their products, then the products no step names."""
+    owned, placed, steps = set(product_ids), set(), []
+    for step in flow_steps or []:
+        listed = [key for key in step.get('products', []) if key in owned]
+        placed.update(listed)
+        steps.append({'label': step['label'], 'note': step.get('note'), 'products': [entries[key] for key in listed]})
+    return steps, [entries[key] for key in product_ids if key not in placed]
+
+
+def role_companies(session, release, role_id):
+    """Representative companies of the products classified under, or supplied through, one role."""
+    params = {'r': release['release_id'], 'id': role_id}
+    products = session.execute(text('''SELECT p.entity_id,p.name,
+          EXISTS (SELECT 1 FROM research.taxonomy_links t WHERE t.release_id=:r AND t.parent_id=:id AND t.child_id=p.entity_id) AS classified
+        FROM research.entity_snapshots p WHERE p.release_id=:r AND p.kind='product' AND (
+          EXISTS (SELECT 1 FROM research.taxonomy_links t WHERE t.release_id=:r AND t.parent_id=:id AND t.child_id=p.entity_id)
+          OR EXISTS (SELECT 1 FROM research.company_offerings o WHERE o.release_id=:r AND o.role_id=:id AND o.product_id=p.entity_id))
+        ORDER BY p.entity_id'''), params).mappings().all()
+    references = {}
+    for row in session.execute(text('''SELECT DISTINCT o.company_id,o.product_id,ref.entity_id,ref.claim_id FROM research.company_offerings o
+            JOIN research.offering_claims ref ON ref.release_id=o.release_id AND ref.offering_id=o.offering_id
+            WHERE o.release_id=:r AND o.role_id=:id ORDER BY ref.entity_id,ref.claim_id'''), params).mappings():
+        references.setdefault((row['company_id'], row['product_id']), []).append({'entity_id': row['entity_id'], 'claim_id': row['claim_id']})
+    merged = product_companies(session, release, [row['entity_id'] for row in products])
+    companies = {}
+    for product in products:
+        for company in merged.get(product['entity_id'], []):
+            if not (company['listed'] and product['classified'] or role_id in company['role_ids']):
+                continue
+            companies.setdefault(company['id'], {'id': company['id'], 'name': company['name'], 'products': []})['products'].append(
+                {'id': product['entity_id'], 'name': product['name'], 'role': company['role'],
+                 'claim_refs': references.get((company['id'], product['entity_id']), [])})
+    return {'items': list(companies.values())[:100], 'truncated': len(companies) > 100}
 
 
 def detail_payload(session, release, row):
@@ -308,7 +427,12 @@ def detail_payload(session, release, row):
         content['comparisons'] = [item for item in content['comparisons'] if item['left'] in available and item['right'] in available]
     assets = asset_payload(session, release, data['diagram-assets']) if data.get('diagram-assets') else []
     chain = supply_chain(session, release, row) if row['kind'] == 'application' else None
-    representatives = role_companies(session, release, entity_id) if row['kind'] == 'role' else None
+    representatives = None
+    if row['kind'] == 'role':
+        representatives = role_companies(session, release, entity_id)
+    elif row['kind'] == 'product':
+        merged = product_companies(session, release, [entity_id]).get(entity_id, [])
+        representatives = {'items': [public_company(company) for company in merged], 'truncated': False}
     return {**summary(row), 'representative_companies': representatives, 'markdown': row['markdown'], 'content': content, 'claims': claims,
         'assets': assets, 'chain': chain,
         'chains': [] if chain else chain_memberships(session, release, row),
@@ -340,40 +464,29 @@ def reading_trail(session, release, row):
 
 
 def supply_chain(session, release, row):
-    """An application read as one chain: ordered steps with their products and evidenced companies, then the rest."""
+    """An application read as one chain: ordered steps with their products and representative companies, then the rest."""
     params = {'id': row['entity_id'], 'release': release['release_id']}
-    products = session.execute(text('''WITH RECURSIVE down(id, depth) AS (
-        SELECT CAST(:id AS text), 0 UNION SELECT t.child_id, d.depth + 1 FROM research.taxonomy_links t
-        JOIN down d ON d.id=t.parent_id WHERE t.release_id=:release AND d.depth<4)
-        SELECT s.entity_id, s.name, s.summary, COALESCE((SELECT json_agg(json_build_object('id',c.entity_id,'name',c.name) ORDER BY c.entity_id)
-            FROM (SELECT DISTINCT c.entity_id, c.name FROM research.company_offerings o JOIN research.entity_snapshots c
-                ON c.release_id=o.release_id AND c.entity_id=o.company_id WHERE o.release_id=:release AND o.product_id=s.entity_id) c), '[]') AS companies
-        FROM research.entity_snapshots s WHERE s.release_id=:release AND s.kind='product' AND s.entity_id IN (SELECT id FROM down)
-        ORDER BY s.entity_id'''), params).mappings().all()
-    by_id = {item['entity_id']: {'id': item['entity_id'], 'name': item['name'], 'summary': item['summary'], 'companies': item['companies']}
-             for item in products}
-    steps, placed = [], set()
-    for step in row['data'].get('flow-steps') or []:
-        listed = [by_id[key] for key in step.get('products', []) if key in by_id]
-        placed.update(item['id'] for item in listed)
-        steps.append({'label': step['label'], 'note': step.get('note'), 'products': listed})
+    products = application_products(session, release, [row['entity_id']]).get(row['entity_id'], [])
+    steps, others = steps_and_rest(row['data'].get('flow-steps'), products, product_entries(session, release, products))
     concept = session.execute(text('''SELECT s.entity_id, s.name, s.data->'diagram-assets' AS assets FROM research.taxonomy_links t
         JOIN research.entity_snapshots s ON s.release_id=t.release_id AND s.entity_id=t.child_id AND s.kind='concept'
         WHERE t.release_id=:release AND t.parent_id=:id ORDER BY s.entity_id LIMIT 1'''), params).mappings().first()
     diagram = ({'concept': {'id': concept['entity_id'], 'name': concept['name']}, 'assets': asset_payload(session, release, concept['assets'])}
                if concept and concept['assets'] else None)
     return {'question': row['data'].get('question'), 'steps': steps,
-            'other_products': [item for key, item in by_id.items() if key not in placed], 'diagram': diagram}
+            'other_products': others, 'diagram': diagram}
 
 
 def chain_memberships(session, release, row):
-    """Supply chains above this object and its step in each; a company also lists the products it offers there."""
+    """Supply chains above this object and its step in each; a company also lists the products it represents there."""
     entity_id, kind = row['entity_id'], row['kind']
     if kind not in ('product', 'role', 'company', 'concept'):
         return []
     params = {'id': entity_id, 'release': release['release_id']}
     offered = [] if kind != 'company' else session.execute(text(
-        'SELECT DISTINCT product_id FROM research.company_offerings WHERE release_id=:release AND company_id=:id ORDER BY product_id'),
+        '''SELECT product_id FROM research.company_offerings WHERE release_id=:release AND company_id=:id
+        UNION SELECT entity_id FROM research.entity_snapshots WHERE release_id=:release AND kind='product'
+          AND data->'listed-companies' @> jsonb_build_array(jsonb_build_object('company',CAST(:id AS text))) ORDER BY 1'''),
         params).scalars().all()
     rows = session.execute(text('''WITH RECURSIVE up(origin, id, depth) AS (
         SELECT o, o, 0 FROM unnest(CAST(:starts AS text[])) o

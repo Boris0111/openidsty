@@ -26,6 +26,7 @@ const ROUTES:[string,Key[]|null,string][]=[
   ['/api/themes/([a-z0-9-]+)/assessment',[],'legacy/themes/{0}/assessment.json'],
   ['/api/technical-documents/('+ID+')',[['limit','10'],['offset','0']],'legacy/technical-documents/{0}.json'],
   ['/api/v2/manifest',[],'v2/manifest.json'],
+  ['/api/v2/atlas',['release_id'],'v2/atlas.json'],
   ['/api/v2/chains',['release_id'],'v2/chains.json'],
   ['/api/v2/chains',[['segment','segment-[a-z0-9-]+']],'v2/chains/{segment}.json'],
   ['/api/v2/graphs',[['depth','1'],'release_id',['root',ID]],'v2/graphs/{root}.json'],

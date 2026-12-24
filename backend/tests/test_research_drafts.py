@@ -90,6 +90,30 @@ def test_form_file_revision_preview_and_reader_isolation(draft_context):
         assert client.get(endpoint).status_code == 401
 
 
+def test_draft_form_keeps_atlas_and_listed_company_fields(draft_context):
+    client, _, release, headers = draft_context
+    url = '/api/admin/drafts/' + client.post('/api/admin/drafts', json={'base_release_id': release}, headers=headers).json()['draft_id']
+    path = 'industry-map/products/product-hbm-stack.md'
+    source = re.search(r'^\s*- id: (\S+)', client.get(url + '/export').json()['files']['industry-map/sources.yaml'], re.M)[1]
+    extra = {'atlas': {'name-en': 'Synthetic', 'level': 'advanced', 'plain': '合成白話。', 'why': '合成重要性。', 'watch': ['合成一', '合成二']},
+             'listed-companies': [{'company': 'company-auras', 'role': '合成角色',
+                                   'source': {'source-id': source, 'url': 'https://example.org/list', 'checked': '2026-12-24'}}]}
+    parts = client.get(url + '/document', params={'path': path}).json()
+    saved = client.patch(url, json={'changes': [{'path': path, 'frontmatter': {**parts['frontmatter'], **extra}, 'markdown': parts['markdown']}]},
+                         headers={**headers, 'If-Match': '"1"'})
+    assert saved.status_code == 200, saved.text
+    # A later edit of another field through the same form must carry the reading fields along.
+    parts = client.get(url + '/document', params={'path': path}).json()
+    assert {key: parts['frontmatter'][key] for key in extra} == extra
+    again = client.patch(url, json={'changes': [{'path': path, 'frontmatter': {**parts['frontmatter'], 'summary': '合成摘要。'}, 'markdown': parts['markdown']}]},
+                         headers={**headers, 'If-Match': '"2"'})
+    assert again.status_code == 200, again.text
+    kept = client.get(url + '/document', params={'path': path}).json()['frontmatter']
+    assert {key: kept[key] for key in extra} == extra and kept['summary'] == '合成摘要。'
+    validation = client.post(url + '/validate', headers=headers).json()
+    assert validation['valid'], validation
+
+
 def test_invalid_document_and_read_only_schema_cannot_overwrite_draft(draft_context):
     client, _, release, headers = draft_context
     draft = client.post('/api/admin/drafts', json={'base_release_id': release}, headers=headers).json()
