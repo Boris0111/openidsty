@@ -3,7 +3,10 @@ schema-version: research-v1
 entity-id: company-2449-tw
 kind: company
 name-zh: 京元電
-aliases: []
+aliases:
+- 京元電子
+- King Yuan Electronics
+- KYEC
 summary: 京元電在測試與探針環節的角色包括晶圓測試與成品測試。
 legacy-keys:
 - 2449.TW
@@ -24,7 +27,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「晶圓測試與成品測試」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

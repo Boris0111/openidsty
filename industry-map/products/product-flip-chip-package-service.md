@@ -17,6 +17,34 @@ bottlenecks:
 substitution-limits:
 - "只有工作範圍及驗收相等時比較廠商與替代組裝路徑。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Flip-chip packaging service (OSAT)
+  plain: 把晶片翻過來，用底部的小凸塊直接接到載板上，再加上保護與散熱結構。晶片公司常把這段工作交給專門的封裝廠代做。
+  why: 翻過來接可以讓整個晶片底面都布滿接點，比從邊緣拉線更短、更密，適合高速又耗電的晶片。晶圓廠自有的先進封裝產能不夠時，部分工序會外包，委外封裝廠因此能分到訂單，但也要先投資設備並通過客戶驗證。
+  watch:
+  - 先進封裝工序外包的範圍
+  - 封測廠的資本支出與設備到位時間
+  - 大尺寸晶片的翹曲與組裝良率
+  - 成熟封裝產能的使用率
+listed-companies:
+- company: company-3711-tw
+  role: 覆晶封裝服務
+  source:
+    source-id: ase-kaohsiung-flip-chip
+    url: https://asekh.aseglobal.com/products-services/flip-chip.html
+    checked: '2026-11-24'
+- company: company-amkr
+  role: FCBGA 封裝服務
+  source:
+    source-id: amkor-fcbga-product-spec
+    url: https://amkor.com/packaging/laminate/fcbga/
+    checked: '2026-11-24'
+- company: company-6239-tw
+  role: 覆晶封裝服務
+  source:
+    source-id: pti-flip-chip-package-catalog
+    url: https://www.pti.com.tw/en/service/packaging/flip-chips
+    checked: '2026-11-24'
 claims:
 - id: flip-chip-assembly-and-envelope
   statement: "覆晶將裸晶的連接面朝向基板／中介層。Amkor FCBGA 頁列 4–18 層 laminate、封裝 10–67.5 mm、85 mm 開發中，以及 90 μm 最小陣列凸塊節距。"

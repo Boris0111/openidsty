@@ -2,6 +2,7 @@
 import io
 import hashlib
 from pathlib import Path
+import re
 import subprocess
 import tarfile
 import uuid
@@ -52,6 +53,59 @@ def test_real_content_round_trip_and_form_matches_file(authored):
     b, right = validate_payload(imported, root)
     assert a == b and left == right and a['valid']
     assert bundle['snapshots'] != left['snapshots']
+
+
+def sections(content):
+    # A cited URL may contain '---', so only a whole line ends the frontmatter.
+    _, front, prose = re.split(r'^---\s*$', content, maxsplit=2, flags=re.M)
+    return safe_yaml(front), prose.strip() + '\n'
+
+
+def with_atlas_fields(payload):
+    """Layer, entry text and a listing written through the structured form; returns the payload and the authored values."""
+    application, product = 'industry-map/applications/application-ai-memory.md', 'industry-map/products/product-hbm-stack.md'
+    source = next(iter(safe_yaml(payload['files']['industry-map/sources.yaml'])['tw'].values()))[0]['id']
+    authored = {application: {'atlas-order': 40, 'atlas-name': '合成層名'},
+                product: {'atlas': {'name-en': 'Synthetic', 'plain': '合成白話：含冒號與「引號」。', 'why': '合成重要性。',
+                                    'watch': ['合成觀察一', '合成觀察二']},
+                          'listed-companies': [{'company': 'company-auras', 'role': '合成角色', 'source': {
+                              'source-id': source, 'url': 'https://example.org/list', 'checked': '2026-12-24'}}]}}
+    files = dict(payload['files'])
+    for path, extra in authored.items():
+        fields, prose = sections(files[path])
+        files[path] = form_document({**fields, **extra}, prose)
+    return {**payload, 'files': files}, {Path(path).stem: extra for path, extra in authored.items()}
+
+
+def test_atlas_fields_survive_form_export_import_and_compile(authored):
+    payload, root = authored
+    edited, expected = with_atlas_fields(payload)
+    exported = normalize_payload(edited)
+    imported = normalize_payload({**exported, 'files': dict(exported['files'])})
+    valid, bundle = validate_payload(imported, root)
+    assert valid['valid'], valid['errors']
+    snapshots = {item['entity_id']: item['data'] for item in bundle['snapshots']}
+    for key, extra in expected.items():
+        assert {field: snapshots[key][field] for field in extra} == extra
+        # The form reads frontmatter back; saving it again must not rewrite the fields.
+        path = next(name for name in imported['files'] if name.endswith('/' + key + '.md'))
+        assert form_document(*sections(imported['files'][path])) == imported['files'][path]
+    # A listing is reading data: the compiled capability evidence and relations are untouched.
+    _, before = validate_payload(payload, root)
+    assert (bundle['offerings'], bundle['relations'], bundle['taxonomy']) == (before['offerings'], before['relations'], before['taxonomy'])
+
+
+def test_release_without_atlas_fields_still_rebuilds(authored):
+    payload, root = authored
+    added = {'atlas-order', 'atlas-name', 'atlas', 'listed-companies'}
+    files = dict(payload['files'])
+    for path, content in files.items():
+        if path.startswith(('industry-map/applications/', 'industry-map/products/')) and re.search(r'^(atlas|listed-companies)', content, re.M):
+            fields, prose = sections(content)
+            files[path] = form_document({key: value for key, value in fields.items() if key not in added}, prose)
+    valid, bundle = validate_payload({**payload, 'files': files}, root)
+    assert valid['valid'], valid['errors']
+    assert not any(added & item['data'].keys() for item in bundle['snapshots'])
 
 
 @pytest.mark.parametrize('content', ['<script>alert(1)</script>', '<iframe src="https://evil.example"></iframe>',

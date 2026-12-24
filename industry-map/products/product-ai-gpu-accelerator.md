@@ -18,10 +18,38 @@ bottlenecks:
 - 整櫃供電與散熱條件
 substitution-limits:
 - 與客製 ASIC 的取捨依工作負載與總持有成本，不能一概而論
+atlas:
+  name-en: AI GPU accelerator
+  plain: 專門同時做大量簡單計算的晶片。一般處理器像一位什麼都會的專家，GPU 像幾千名分工的計算員，剛好適合訓練和執行 AI 模型這種要重複做大量乘法與加法的工作。
+  why: 它決定一座機房能提供多少算力，也帶動整條鏈的規格，記憶體、封裝、電源和散熱都要跟著新一代 GPU 一起升級。除了晶片本身，配套軟體也會把開發者留在同一個平台，使客戶不容易換供應商。
+  watch:
+  - 新平台的推出時間與規格變動
+  - HBM 與先進封裝的供給能不能跟上
+  - 開發軟體對其他平台的支援程度
+  - 出口管制對可銷售市場的影響
+listed-companies:
+- company: company-nvda
+  role: 資料中心 GPU 平台
+  source:
+    source-id: nvda-10k-fy2026
+    url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm
+    checked: '2026-11-24'
+- company: company-amd
+  role: Instinct 系列 GPU
+  source:
+    source-id: oracle-oci-gpu-instances
+    url: https://www.oracle.com/cloud/compute/gpu/
+    checked: '2026-12-24'
+- company: company-intc
+  role: Gaudi AI 加速器
+  source:
+    source-id: intel-gaudi-accelerators
+    url: https://www.intel.com/content/www/us/en/products/details/processors/ai-accelerators/gaudi.html
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -34,4 +62,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[商用 AI 加速器](/next?focus=role-merchant-accelerator)。依既有環節角色列入的代表公司：[輝達](/next?focus=company-nvda)、[超微](/next?focus=company-amd)、[英特爾](/next?focus=company-intc)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[商用 AI 加速器](/next?focus=role-merchant-accelerator)。公司與各自的角色見本頁的「代表公司」。

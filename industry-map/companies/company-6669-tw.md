@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-6669-tw
 kind: company
 name-zh: 緯穎
-aliases: []
+aliases:
+- Wiwynn
+- 緯穎科技
 summary: 緯穎在系統組裝與機櫃整合環節的角色包括雲端業者專用伺服器。
 legacy-keys:
 - 6669.TW
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「雲端業者專用伺服器」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

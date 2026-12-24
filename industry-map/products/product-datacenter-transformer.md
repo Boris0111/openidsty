@@ -17,6 +17,40 @@ bottlenecks:
 substitution-limits:
 - "同一電壓轉換點和場址條件才比較乾式與液浸。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Data center transformer
+  plain: 把電網送來的高電壓降到機房能用的電壓，像水庫和家裡水龍頭之間的減壓站。
+  why: 每座資料中心都要先有變壓器才能接上電網。大型變壓器需要特殊鋼材和有經驗的工人，擴產需要時間；電網更新與再生能源也用得到同樣的設備，所以交期會影響新機房能不能準時通電。
+  watch:
+  - 變壓器交期與工廠擴產進度
+  - 電網更新和資料中心需求的競爭
+  - 矽鋼片與銅的供給
+  - 固態變壓器等新技術的試用進度
+listed-companies:
+- company: company-1504-tw
+  role: 配電與電力變壓器
+  source:
+    source-id: teco-transformer-catalog
+    url: https://www.teco.com.tw/en-us/products/power-transmission/transformer/
+    checked: '2026-11-24'
+- company: company-1519-tw
+  role: 變壓器
+  source:
+    source-id: fortune-electric-products
+    url: https://www.fortune.com.tw/
+    checked: '2026-12-24'
+- company: company-etn
+  role: 變電站與乾式變壓器
+  source:
+    source-id: eaton-secondary-substations-guide
+    url: https://www.eaton.com/content/dam/eaton/products/design-guides---consultant-audience/eaton-secondary-unit-substation-design-guide-dg022017en.pdf
+    checked: '2026-11-24'
+- company: company-hitachi-energy
+  role: 乾式變壓器
+  source:
+    source-id: hitachi-energy-hidry
+    url: https://www.hitachienergy.com/us/en/products-and-solutions/transformers/distribution-transformers/dry-type-transformers/hidry-dry-type-transformers-40-5-kv
+    checked: '2026-11-24'
 claims:
 - id: facility-transformer-delivery
   statement: "東元型錄列乾式配電、油浸配電與油浸電力變壓器。乾式配電有 22.8 kV 至 380 V 的具體規格表，油浸大型設備另列 150／161 kV、最高 150 MVA。"

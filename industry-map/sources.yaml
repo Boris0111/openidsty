@@ -292,6 +292,76 @@ tw:
     ingestion:
       adapter: tw
       kind: revenue
+  - id: gce-annual-report-2025
+    name: 金像電子 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2368&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 公開資訊觀測站電子書（2025_2368_20260529F04.pdf）；以 pdftotext 擷取後查閱主力產品段落，伺服器與網通用板為主力產品。
+  - id: tuc-annual-report-2025
+    name: 台燿科技 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=6274&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 公開資訊觀測站電子書（2025_6274_20260617F04.pdf）；以 pdftotext 擷取後查閱營業比重與 AI 伺服器、交換器用材料段落。
+  - id: episil-holding-annual-report-2025
+    name: 漢磊 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3707&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 公開資訊觀測站電子書（2025_3707_20260611F04.pdf）；以 pdftotext 擷取後查閱業務內容，磊晶生產與功率分離元件代工。
+  - id: ememory-annual-report-2025
+    name: 力旺 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3529&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - eda-ip
+    notes: 公開資訊觀測站電子書（2025_3529_20260609F04.pdf）；以 pdftotext 擷取後查閱嵌入式非揮發性記憶體與 PUF 安全矽智財段落。
+  - id: umc-annual-report-2025
+    name: 聯電 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2303&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - foundry
+    notes: 公開資訊觀測站電子書（2025_2303_20260527F04.pdf）；以 pdftotext 擷取後查閱晶圓代工與特殊製程段落，未讀財報附註。
+  - id: vis-annual-report-2025
+    name: 世界先進 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=5347&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - foundry
+    notes: 公開資訊觀測站電子書（2025_5347_20260528F04.pdf）；以 pdftotext 擷取後查閱八吋晶圓代工與電源管理段落。
+  - id: ardentec-annual-report-2025
+    name: 欣銓 114 年度股東會年報
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3264&year=115&mtype=F&
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - test
+    notes: 公開資訊觀測站電子書（2025_3264_20260528F04.pdf）；以 pdftotext 擷取後查閱晶圓測試服務段落。
   earnings_call:
   - name: 台積電季度法說會與財報
     url: https://investor.tsmc.com/english/quarterly-results
@@ -322,6 +392,16 @@ tw:
     provider: ir-delta
     ingestion:
       adapter: delta
+  - id: winbond-1q26-investor-conference
+    name: 華邦電 2026 年第一季法說會簡報
+    url: https://www.winbond.com/export/sites/winbond/about-winbond/investor/investor-conference/1Q26-investor-conference_EN_Final.pdf
+    type: earnings_call
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 2026-05-05 英文簡報；以 pdftotext 擷取後查閱產品線與需求段落。CMS（客製化記憶體，原 DRAM 事業）與 Flash 為主要產品線；市佔為公司自述，未採用。
   industry_media:
   - name: 科技新報半導體公開文章
     url: https://technews.tw/category/semiconductor/
@@ -742,6 +822,66 @@ us:
       url: https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json
       per_company: true
     notes: 公開資料無 API key；SEC 要求具維護者聯絡方式的 User-Agent，未設定則顯示待設定。
+  - id: ttmi-10k-2025
+    name: TTM Technologies FY2025 Form 10-K
+    url: https://www.sec.gov/Archives/edgar/data/1116942/000119312526051976/ttmi-20251229.htm
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 已讀 Item 1 Business 開頭，電路板製造與資料中心運算終端市場；未讀 MD&A 表格。
+  - id: cdns-annual-report-2025
+    name: Cadence 2025 年報（股東會用）
+    url: https://www.sec.gov/Archives/edgar/data/813672/000119312526124276/d934634dars.pdf
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - eda-ip
+    notes: SEC EDGAR 原文；擷取後查閱業務說明的客製與數位設計、簽核與 IP 段落，未讀財務報表附註。
+  - id: amat-annual-report-2025
+    name: Applied Materials 2025 年報（股東會用）
+    url: https://www.sec.gov/Archives/edgar/data/6951/000119312526027318/d54380dars.pdf
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: SEC EDGAR 原文；擷取後查閱半導體系統部門說明，涵蓋沉積、蝕刻、量測與檢測。未讀完整財報。
+  - id: lrcx-10k-fy2026
+    name: Lam Research FY2026 Form 10-K
+    url: https://www.sec.gov/Archives/edgar/data/707549/000070754926000037/lrcx-20260628.htm
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: SEC EDGAR 原文；擷取後查閱沉積、蝕刻與清洗的業務說明，未讀完整財報。
+  - id: klac-10k-fy2026
+    name: KLA FY2026 Form 10-K
+    url: https://www.sec.gov/Archives/edgar/data/319201/000031920126000027/klac-20260630.htm
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: SEC EDGAR 原文；擷取後查閱檢測與量測的業務說明，未讀完整財報。
+  - id: form-10k-2025
+    name: FormFactor FY2025 Form 10-K
+    url: https://www.sec.gov/Archives/edgar/data/1039399/000103939926000009/form-20251227.htm
+    type: filings
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - test
+    notes: SEC EDGAR 原文；擷取後查閱探針卡業務說明，未讀完整財報。
   earnings_call:
   - name: NVIDIA 財報活動與簡報
     url: https://investor.nvidia.com/events-and-presentations/events-and-presentations/default.aspx
@@ -2554,3 +2694,650 @@ global:
     segments: [thermal, datacenter]
     themes: [liquid-cooling]
     notes: 已讀 CDU 與獨立二次側回路說明，overview 引用 2026-08-19 指南 v2.0；未取得 NVOnline 補充文件，未泛用參考場址容量與供水條件。
+  - id: samsung-ddr-product
+    name: Samsung 伺服器與 PC DDR 記憶體產品頁
+    url: https://semiconductor.samsung.com/dram/ddr/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀 RDIMM 段落（用於伺服器平台）；只支持產品線存在，不支持客戶或出貨。
+  - id: skhynix-rdimm-product
+    name: SK hynix DDR5 RDIMM 產品頁
+    url: https://product.skhynix.com/products/dram/module/rdimm.go
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀 RDIMM 產品說明；只支持產品線存在。
+  - id: nanya-rdimm-products
+    name: 南亞科 RDIMM 產品列表
+    url: https://www.nanya.com/en/Product/List/2418/7610
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀 DDR4／DDR5 RDIMM 列表與供應狀態欄；部分料號仍標示開發中。
+  - id: macronix-nor-flash-products
+    name: 旺宏 NOR Flash 產品頁
+    url: https://www.mxic.com.tw/en-us/products/NOR-Flash/Pages/default.aspx
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀產品線與應用說明；未區分伺服器用量。
+  - id: phison-x200p-whitepaper
+    name: 群聯 Pascari X200P 白皮書
+    url: https://www.phisonenterprise.com/wp-content/uploads/2025/12/PASCARI-X200P-Whitepaper.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 以 pdftotext 擷取後查閱控制晶片段落；寫明資料中心 SSD 採自行設計的 X2 控制晶片。效能數字為廠商自述，未採用。
+  - id: siliconmotion-enterprise-controllers
+    name: 慧榮企業級 SSD 控制晶片產品頁
+    url: https://www.siliconmotion.com/products/enterprise/detail
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 已讀產品線說明；公司中英文名稱與 NasdaqGS 代號另由官網公司簡介核對。
+  - id: nvidia-blackwell-ultra-partners
+    name: NVIDIA Blackwell Ultra 平台新聞稿
+    url: https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - odm
+    - datacenter
+    notes: 已讀合作夥伴段落，列出伺服器品牌、代工廠與雲端業者；屬預定推出產品的業者名單，不支持出貨量或份額。
+  - id: microsoft-fairwater-datacenter
+    name: Microsoft Fairwater AI 資料中心介紹
+    url: https://blogs.microsoft.com/blog/2025/09/18/inside-the-worlds-most-powerful-ai-datacenter/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    notes: 已讀自建 AI 資料中心與用途段落；規模敘述為公司自述，未採用。
+  - id: meta-ai-infrastructure-2025
+    name: Meta 基礎設施演進與 AI
+    url: https://engineering.fb.com/2025/09/29/data-infrastructure/metas-infrastructure-evolution-and-the-advent-of-ai/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    notes: 已讀自建資料中心與 AI 叢集段落；只支持自用 AI 運算的角色。
+  - id: aws-project-rainier
+    name: AWS Project Rainier 叢集啟用說明
+    url: https://www.aboutamazon.com/news/aws/aws-project-rainier-ai-trainium-chips-compute-cluster
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    - compute
+    notes: 已讀 Trainium2 叢集與用途段落；晶片數量為公司自述，未採用。
+  - id: google-ironwood-tpu
+    name: Google Cloud Ironwood TPU 正式推出說明
+    url: https://cloud.google.com/blog/products/compute/ironwood-tpus-and-new-axion-based-vms-for-your-ai-workloads
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    - compute
+    notes: 已讀 TPU 為自研加速器及經 Google Cloud 提供的段落；效能比較未採用。
+  - id: microsoft-maia-200
+    name: Microsoft Maia 200 加速器介紹
+    url: https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀自研推論加速器與使用服務段落；效能與製程數字未採用。
+  - id: meta-mtia-next-generation
+    name: Meta 新一代 MTIA 加速器介紹
+    url: https://ai.meta.com/blog/next-generation-meta-training-inference-accelerator-AI-MTIA/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀 MTIA 為 Meta 自有工作負載設計的段落；效能數字未採用。
+  - id: oracle-oci-gpu-instances
+    name: Oracle OCI GPU 執行個體產品頁
+    url: https://www.oracle.com/cloud/compute/gpu/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    - compute
+    notes: 已讀採用 NVIDIA 與 AMD GPU 的裸機與虛擬機租用說明；叢集規模為上限規格，未採用。
+  - id: coreweave-gpu-compute
+    name: CoreWeave GPU Compute 產品頁
+    url: https://www.coreweave.com/products/gpu-compute
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - datacenter
+    notes: 已讀 GPU 裸機租用說明；只支持服務項目存在。
+  - id: intel-gaudi-accelerators
+    name: Intel Gaudi AI 加速器產品頁
+    url: https://www.intel.com/content/www/us/en/products/details/processors/ai-accelerators/gaudi.html
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀產品線與資料中心訓練、推論用途；只支持產品線存在。
+  - id: emc-infrastructure-laminates
+    name: 台光電基礎設施應用板材
+    url: https://www.emctw.com/zh-TW/applications/index/Infrastructure
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 已讀交換機、路由器、伺服器與儲存設備用板材說明；客戶採用為公司自述，未採用。
+  - id: iteq-company-laminates
+    name: 聯茂公司與基板產品說明
+    url: https://www.iteq.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 已讀伺服器用超低損耗板材的研發與板廠驗證段落；未載明客戶。
+  - id: tripod-pcb-applications
+    name: 健鼎電路板產品與應用
+    url: https://www.tripod-tech.com/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - pcb
+    notes: 已讀公司簡介與應用類別，伺服器／工作站為列示應用；未說明層數與客戶。
+  - id: repon-server-slides
+    name: 南俊國際伺服器滑軌產品頁
+    url: https://www.repon.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - interconnect
+    notes: 已讀 Server Slides 段落；只支持產品線存在。公司代號另以櫃買中心公司基本資料核對。
+  - id: staubli-ocp-uqd
+    name: Stäubli 通用快接頭 OCP 產品頁
+    url: https://www.opencompute.org/products/543/staubli-universal-quick-disconnect-uqd
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - interconnect
+    notes: 已讀 OCP Accepted 產品說明，依 OCP UQD 規格設計；不支持平台採用。
+  - id: mediatek-datacenter-asic
+    name: MediaTek 資料中心客製 ASIC 方案
+    url: https://www.mediatek.com/products/data-center
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀客製 ASIC 設計與封裝整合說明；未載明客戶。
+  - id: twse-alchip-company-3661
+    name: TWSE 世芯 3661 公司資訊
+    url: https://www.twse.com.tw/pdf/ch/3661_ch.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 只用主要經營業務（特殊應用積體電路與系統單晶片設計）；股價欄位未採用。
+  - id: guc-asic-services
+    name: 創意電子 ASIC 服務
+    url: https://www.guc-asic.com/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - compute
+    notes: 已讀網站服務項目 ASIC Design Service 與 ASIC Production Service；未說明客戶專案。
+  - id: fortune-electric-products
+    name: 華城電機產品線
+    url: https://www.fortune.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power
+    notes: 已讀公司簡介與產品分類，列有變壓器、配電盤及開關設備；未載明資料中心客戶。
+  - id: nuvoton-digital-power-control
+    name: 新唐數位電源控制方案
+    url: https://www.nuvoton.com/applications/power-energy/digital-power-control-solution/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀 LLC 與圖騰柱 PFC 參考設計，目標應用含資料中心與伺服器電源；參考設計不等於量產採用。
+  - id: wolfspeed-materials
+    name: Wolfspeed 碳化矽材料產品頁
+    url: https://www.wolfspeed.com/products/materials/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀碳化矽基板與磊晶產品線；只支持產品線存在。
+  - id: wolfspeed-power-devices
+    name: Wolfspeed 功率元件產品頁
+    url: https://www.wolfspeed.com/products/power/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀碳化矽功率元件產品線；只支持產品線存在。
+  - id: twse-episil-precision-3016
+    name: TWSE 嘉晶 3016 公司資訊
+    url: https://www.twse.com.tw/pdf/ch/3016_ch.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 只用主要經營業務（磊晶）；股價欄位未採用。
+  - id: onsemi-discrete-power
+    name: onsemi 分離式功率元件與模組
+    url: https://www.onsemi.com/products/discrete-power-modules
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀產品分類；只支持產品線存在。
+  - id: panjit-discrete-products
+    name: 強茂分離式元件產品
+    url: https://www.panjit.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀公司簡介與二極體、控制晶片產品分類；未載明伺服器客戶。
+  - id: taiwan-semi-products
+    name: 台半產品分類
+    url: https://www.taiwansemi.com/en/products/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power-discrete
+    notes: 已讀整流器、TVS 與 ESD 保護元件分類；未載明伺服器客戶。
+  - id: dynapack-server-backup-battery
+    name: 順達電池模組產品頁
+    url: https://www.dynapack.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - power
+    notes: 已讀公司簡介與「伺服器備用電源電池模組」分類；未載明機櫃規格與客戶。
+  - id: delta-fan-products
+    name: 台達風扇產品網站
+    url: https://www.delta-fan.com/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - thermal
+    notes: 已讀產品入口，確認風扇產品線存在；未核對伺服器型號。
+  - id: synopsys-eda-implementation
+    name: Synopsys 實作與簽核工具
+    url: https://www.synopsys.com/implementation-and-signoff.html
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - eda-ip
+    notes: 已讀數位實作與簽核工具分類；只支持產品線存在。
+  - id: synopsys-interface-ip
+    name: Synopsys 介面 IP 產品頁
+    url: https://www.synopsys.com/designware-ip/interface-ip.html
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - eda-ip
+    notes: 已讀高速介面 IP 分類；未核對特定製程的矽驗證狀態。
+  - id: siemens-eda-products
+    name: Siemens EDA 產品頁
+    url: https://eda.sw.siemens.com/en-US/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - eda-ip
+    notes: 已讀 EDA 產品分類；只支持產品線存在。
+  - id: arm-neoverse-v3
+    name: Arm Neoverse V3 產品頁
+    url: https://www.arm.com/products/silicon-ip-cpu/neoverse/neoverse-v3
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - eda-ip
+    notes: 已讀基礎設施用處理器核心 IP 說明；效能敘述未採用。
+  - id: twse-andes-company-6533
+    name: TWSE 晶心科 6533 公司資訊
+    url: https://www.twse.com.tw/pdf/ch/6533_ch.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - eda-ip
+    notes: 只用主要經營業務（嵌入式微處理器核心智財）；股價欄位未採用。
+  - id: samsung-foundry-advanced-node
+    name: Samsung Foundry 先進節點介紹
+    url: https://semiconductor.samsung.com/foundry/process-technology/advanced-node/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - foundry
+    notes: 已讀先進製程服務說明；良率與客戶未載明。
+  - id: intel-foundry-process
+    name: Intel Foundry 製程介紹
+    url: https://www.intel.com/content/www/us/en/foundry/process.html
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - foundry
+    notes: 已讀製程技術與代工服務說明；外部客戶採用未載明。
+  - id: tel-product-lineup
+    name: 東京威力科創產品一覽
+    url: https://www.tel.com/product/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: 已讀塗佈顯影、成膜與蝕刻設備分類；只支持產品線存在。
+  - id: screen-spe-products
+    name: SCREEN 半導體設備產品頁
+    url: https://www.screen.co.jp/spe/en/products
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: 已讀清洗、濕式蝕刻與塗佈顯影設備分類；只支持產品線存在。
+  - id: onto-product-lineup
+    name: Onto Innovation 產品頁
+    url: https://ontoinnovation.com/products
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: 已讀量測與檢測產品分類；只支持產品線存在。
+  - id: nikon-semiconductor-lithography
+    name: Nikon 半導體曝光設備
+    url: https://www.nikon.com/business/semi/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: 已讀半導體曝光設備產品分類；未核對光源種類與節點規格。
+  - id: canon-semiconductor-lithography
+    name: Canon 半導體曝光設備
+    url: https://global.canon/en/product/indtech/semicon/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: 已讀 KrF 與先進封裝用曝光機的產品名稱；未核對規格與客戶。
+  - id: gf-feature-rich-cmos
+    name: GlobalFoundries 特殊製程平台
+    url: https://gf.com/technology-platforms/feature-rich-cmos/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - foundry
+    notes: 已讀 Feature-rich CMOS 平台與應用說明；未載明客戶。
+  - id: psmc-foundry-services
+    name: 力積電晶圓代工服務
+    url: https://www.powerchip.com/en-global/services/foundry-services
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - foundry
+    notes: 已讀代工服務項目；未載明客戶與產能。
+  - id: smic-foundry-platforms
+    name: 中芯國際代工平台
+    url: https://www.smics.com/en/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - foundry
+    notes: 已讀晶圓代工與類比、電源、嵌入式記憶體等平台；未載明節點良率。
+  - id: tok-photoresist-products
+    name: 東京應化光阻產品頁
+    url: https://www.tok.co.jp/eng/products/semiconductor-pre
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - materials
+    notes: 已讀半導體前段用光阻分類；只支持產品線存在。
+  - id: jsr-electronic-materials
+    name: JSR 電子材料產品頁
+    url: https://www.jsr.co.jp/jsr_e/products/em/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - materials
+    notes: 已讀微影材料產品分類。公司已於 2024 年下市，因此不列代號。
+  - id: shinetsu-electronics-materials
+    name: 信越化學電子材料產品頁
+    url: https://www.shinetsu.co.jp/en/products/electronics-materials/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - materials
+    notes: 已讀矽晶圓與光阻產品分類；只支持產品線存在。
+  - id: sumco-products
+    name: SUMCO 矽晶圓產品頁
+    url: https://www.sumcosi.com/english/products/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - materials
+    notes: 已讀矽晶圓產品分類；只支持產品線存在。
+  - id: globalwafers-products
+    name: 環球晶矽晶圓產品頁
+    url: https://www.sas-globalwafers.com/en/products/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - materials
+    notes: 已讀拋光、磊晶、退火與擴散晶圓分類；只支持產品線存在。
+  - id: linde-electronics-gases
+    name: Linde 電子產業氣體
+    url: https://www.linde-gas.com/en/industries/electronics/index.html
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - materials
+    notes: 已讀電子產業用氣體與濕式化學品說明；未載明客戶。
+  - id: gptc-wet-process
+    name: 弘塑濕製程設備
+    url: https://www.gptc.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: 已讀濕製程設備產品說明；未載明客戶。
+  - id: scientech-wet-process
+    name: 辛耘濕製程設備
+    url: https://www.scientech.com.tw/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - equipment
+    notes: 已讀自製濕製程設備說明；代理產品未列入。
+  - id: advantest-v93000
+    name: Advantest V93000 測試系統
+    url: https://www.advantest.com/en/products/semiconductor-test-system/soc/v93000/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - test
+    notes: 已讀 SoC 測試平台說明；客戶與份額未採用。
+  - id: twse-kyec-company-2449
+    name: TWSE 京元電 2449 公司資訊
+    url: https://www.twse.com.tw/pdf/ch/2449_ch.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - test
+    notes: 只用主要經營業務（含積體電路測試）；股價欄位未採用。
+  - id: mpi-probe-card
+    name: 旺矽探針卡產品頁
+    url: https://www.mpi-corporation.com/probecard/
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - test
+    notes: 已讀探針卡產品分類；只支持產品線存在。
+  - id: twse-winway-company-6515
+    name: TWSE 穎崴 6515 公司資訊
+    url: https://www.twse.com.tw/pdf/ch/6515_ch.pdf
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - test
+    notes: 只用主要經營業務（半導體測試介面、探針卡、溫控模組）；股價欄位未採用。
+  - id: winway-package-test-socket
+    name: 穎崴封裝測試座產品頁
+    url: https://www.winwayglobal.com/en/products/package
+    type: technical-documents
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - test
+    notes: 已讀 HyperSocket 與同軸測試座產品說明；未載明客戶。
+  industry_media:
+  - id: trendforce-hbm4-suppliers-2026
+    name: TrendForce HBM4 供應商驗證新聞稿
+    url: https://www.trendforce.com/presscenter/news/20260213-12929.html
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    themes:
+    - hbm4
+    notes: 2026-02-13 免費新聞稿，列出三家 HBM4 供應商；進度與份額是當時預估，未採用。付費報告不使用。
+  - id: trendforce-dram-revenue-4q24
+    name: TrendForce 2024 年第四季 DRAM 營收新聞稿
+    url: https://www.trendforce.com/presscenter/news/20250227-12492.html
+    type: industry_media
+    access: free
+    reachability: verified
+    checked: '2026-12-24'
+    segments:
+    - memory
+    notes: 2025-02-27 免費新聞稿；採用 Micron 的 server DRAM 出貨敘述作為角色依據。排名與份額已過時，未採用。

@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-arm
 kind: company
 name-zh: 安謀
-aliases: []
+aliases:
+- Arm
+- Arm Holdings
 summary: 安謀在EDA 工具與矽智財環節的角色包括處理器架構授權。
 legacy-keys:
 - ARM
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「處理器架構授權」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

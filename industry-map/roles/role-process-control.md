@@ -26,7 +26,7 @@ gaps:
 
 製造量測尺寸、膜厚與檢測缺陷的設備。主要產品類別：[量測與缺陷檢測設備](/next?focus=product-inspection-metrology)。
 
-依既有環節角色列入的代表公司：[科磊](/next?focus=company-klac)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

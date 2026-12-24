@@ -26,7 +26,7 @@ gaps:
 
 供應晶圓製程使用的特殊與大宗氣體。主要產品類別：[製程特殊氣體](/next?focus=product-specialty-gas)。
 
-依既有環節角色列入的代表公司：[林德](/next?focus=company-lin)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

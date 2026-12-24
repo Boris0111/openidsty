@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-3016-tw
 kind: company
 name-zh: 嘉晶
-aliases: []
+aliases:
+- 嘉晶電子
+- Episil-Precision
 summary: 嘉晶在功率與分離式元件環節的角色包括磊晶片。
 legacy-keys:
 - 3016.TW
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「磊晶片」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

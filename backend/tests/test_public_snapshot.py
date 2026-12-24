@@ -73,6 +73,15 @@ def test_candidates_leak_only_in_assessments(tmp_path):
     assert leak_findings(tmp_path) == ['legacy/themes/t/assessment.json: forbidden field candidates']
 
 
+def test_listing_sources_leak_from_the_atlas_and_authored_records_leak_anywhere(tmp_path):
+    # Themes legitimately publish `checked` and `url`; only the overview must not carry them.
+    write_json(tmp_path, 'v2/atlas.json', {'layers': [{'groups': [{'products': [{'companies': [{'id': 'company-a', 'source': {'checked': '2026-12-24'}}]}]}]}]})
+    write_json(tmp_path, 'v2/products/a.json', {'data': {'content': {'listed-companies': []}}})
+    write_json(tmp_path, 'legacy/themes/c.json', {'checked': '2026-10-07', 'url': 'https://example.org'})
+    assert leak_findings(tmp_path) == ['v2/atlas.json: forbidden field source', 'v2/atlas.json: forbidden field checked',
+                                       'v2/products/a.json: forbidden field listed-companies']
+
+
 def test_clean_snapshot_has_no_findings(tmp_path):
     write_json(tmp_path, 'v2/manifest.json', {'release_id': RELEASE, 'data': {'published_at': '2026-10-20'}})
     assert leak_findings(tmp_path, ['token-0123456789']) == []

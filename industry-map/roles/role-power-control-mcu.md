@@ -26,7 +26,7 @@ gaps:
 
 設計控制電源轉換的微控制器與電源管理 IC。主要產品類別：[電源控制晶片](/next?focus=product-power-control-ic)。
 
-依既有環節角色列入的代表公司：[新唐](/next?focus=company-4919-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

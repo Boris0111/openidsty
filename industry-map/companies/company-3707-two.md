@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-3707-two
 kind: company
 name-zh: 漢磊
-aliases: []
+aliases:
+- 漢磊先進投資控股
+- Episil Holding
 summary: 漢磊在功率與分離式元件環節的角色包括碳化矽與氮化鎵代工。
 legacy-keys:
 - 3707.TWO
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「碳化矽與氮化鎵代工」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

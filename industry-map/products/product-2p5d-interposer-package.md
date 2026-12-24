@@ -17,6 +17,34 @@ bottlenecks:
 substitution-limits:
 - "全矽、RDL 或局部矽橋須通過相同功能與互連驗收。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: 2.5D interposer packaging
+  plain: 把運算晶片和高頻寬記憶體並排放在一片很薄的中介層上，再一起裝到載板。中介層像一片布滿細密通道的底座，讓晶片之間有大量又短又快的連線。
+  why: AI 晶片需要的記憶體頻寬太大，走一般電路板來不及，只能把記憶體搬到運算晶片旁邊。中介層愈大，能放的晶片愈多，但也愈容易翹曲、良率愈難維持。晶圓就算做好了，沒有封裝產能一樣出不了貨。
+  watch:
+  - 封裝產能擴充與設備到位的進度
+  - 更大尺寸中介層的良率
+  - 矽中介層改用有機或矽橋方案的比例
+  - HBM 到貨時間能否配合封裝排程
+listed-companies:
+- company: company-tsmc
+  role: CoWoS 晶圓級封裝平台
+  source:
+    source-id: tsmc-3dfabric-cowos
+    url: https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm
+    checked: '2026-11-24'
+- company: company-3711-tw
+  role: 矽中介層 2.5D 封裝
+  source:
+    source-id: ase-silicon-interposer-2p5d
+    url: https://ase.aseglobal.com/3d-ic-packaging/
+    checked: '2026-11-24'
+- company: company-amkr
+  role: TSV 後段與中介層封裝
+  source:
+    source-id: amkor-tsv-backend
+    url: https://amkor.com/technology/25d-3d-tsv/
+    checked: '2026-11-24'
 claims:
 - id: cowos-architecture-and-production
   statement: "CoWoS-S 為大面積矽中介層，CoWoS-R 為 RDL 中介層，CoWoS-L 提供 RDL 加局部矽互連。台積電稱首款 3.5× reticle CoWoS-L 自 2024 年量產。"

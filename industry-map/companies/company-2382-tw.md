@@ -3,7 +3,10 @@ schema-version: research-v1
 entity-id: company-2382-tw
 kind: company
 name-zh: 廣達
-aliases: []
+aliases:
+- Quanta Computer
+- QCT
+- 廣達電腦
 summary: 廣達在系統組裝與機櫃整合環節的角色包括AI 伺服器代工。
 legacy-keys:
 - 2382.TW
@@ -24,7 +27,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「AI 伺服器代工」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

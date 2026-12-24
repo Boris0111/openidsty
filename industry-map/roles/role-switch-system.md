@@ -26,7 +26,7 @@ gaps:
 
 設計並組裝資料中心交換器系統。主要產品類別：[資料中心交換器](/next?focus=product-datacenter-switch)。
 
-依既有環節角色列入的代表公司：[智邦](/next?focus=company-2345-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

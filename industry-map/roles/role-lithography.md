@@ -26,7 +26,7 @@ gaps:
 
 製造把電路圖案曝光到晶圓上的微影設備。主要產品類別：[微影曝光設備](/next?focus=product-lithography-system)。
 
-依既有環節角色列入的代表公司：[艾司摩爾](/next?focus=company-asml)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

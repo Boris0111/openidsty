@@ -3,6 +3,7 @@ import {useState,useMemo,useRef,useEffect} from 'react';
 import {useSearchParams,useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {ResearchMarkdown as Markdown} from './Reading';
+import {CompanyButton} from './CompanyButton';
 import {useApi,companyUrl,segmentUrl,themeStatus} from '@/lib/api';
 import type {Industry,GraphData,Segment} from '@/lib/types';
 import {Network} from './Network';
@@ -32,7 +33,7 @@ function SegmentPanel({id,autoRead}:{id:string;autoRead:boolean}) {
         {id:'segment-role',label:'產業角色',content:<>
           <section><h3>供應與需求關係</h3>{(['upstream','downstream'] as const).map(direction=><div className="neighbor-row" key={direction}><span>{direction==='upstream'?'上游供應':'下游需求'}</span><div>{data[direction].length?data[direction].map(sid=>{const n=data.neighbors.find(n=>n.id===sid);return <Link key={sid} href={segmentUrl(sid,n?.layer||data.layer)}>{n?.name||'環節名稱待補'}</Link>}):<span className="muted">此範圍未列關係</span>}</div></div>)}</section>
           <div className="prose research-body"><Markdown names={names}>{section('傳導鏈')}</Markdown></div>
-          <section><h3>代表公司與供應角色</h3><div className="company-list">{data.companies.map(c=><div className="company-row" key={c.ticker}><Link href={companyUrl(c.ticker)} className="company-name">{c.name_zh}<span>{c.ticker}</span></Link><p>{c.role}</p></div>)}</div></section>
+          <section><h3>代表公司與供應角色</h3><ul className="company-buttons">{data.companies.map(c=><li key={c.ticker}><CompanyButton href={companyUrl(c.ticker)} name={c.name_zh} tickers={[c.ticker]} role={c.role}/></li>)}</ul></section>
           <details className="research-more"><summary>玩家格局與競爭說明</summary><div className="prose"><Markdown names={names}>{section('玩家格局').replace(/^## 玩家格局\s*/,'')}</Markdown></div></details>
         </>},
         {id:'segment-technology',label:'技術與限制',content:<>

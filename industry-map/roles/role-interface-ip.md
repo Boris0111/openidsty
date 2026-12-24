@@ -26,7 +26,7 @@ gaps:
 
 授權高速介面、標準元件庫等矽智財。主要產品類別：[高速介面 IP](/next?focus=product-interface-ip)。
 
-依既有環節角色列入的代表公司：[M31](/next?focus=company-6643-two)、[新思](/next?focus=company-snps)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

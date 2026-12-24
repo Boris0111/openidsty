@@ -18,6 +18,34 @@ bottlenecks:
 substitution-limits:
 - "只在同一轉換段及相同保護、熱條件下比較。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: High-density power module
+  plain: 把好幾顆電源零件疊在一起、縮成一小塊的降壓站，可以貼近處理器擺放，縮短電流要走的路。
+  why: 電流很大時，在電路板上多走一小段就會變成熱。模組愈小、愈靠近晶片，浪費的電愈少，但熱也更集中，散熱與焊接的可靠度更難處理。採用後要跟著主機板和散熱一起設計，不容易臨時更換。
+  watch:
+  - 加速器平台採用垂直供電的進度
+  - 模組的散熱與可靠度驗證
+  - 第二供應來源通過驗證的情形
+  - 專利訴訟與授權的進展
+listed-companies:
+- company: company-vicr
+  role: 匯流排轉換模組
+  source:
+    source-id: vicor-nbm-datasheet
+    url: https://www.vicorpower.com/documents/datasheets/ds-NBM2317S60E1560T0R-VICOR.pdf
+    checked: '2026-11-24'
+- company: company-mpwr
+  role: 整合式降壓模組
+  source:
+    source-id: mps-mpm3698-datasheet
+    url: https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MPM3698GBH/document_id/11450/
+    checked: '2026-11-24'
+- company: company-delta-electronics
+  role: 匯流排與負載端轉換模組
+  source:
+    source-id: delta-rbc-ubc-ai-converters
+    url: https://brandnews.deltaww.com/en/BrandCircleDetail/12476
+    checked: '2026-11-24'
 claims:
 - id: module-current-and-integration
   statement: "MPS MPM3698 整合雙迴路控制、三組 MOSFET 與電感；三相並聯時 120 A 峰值或 90 A 連續。"

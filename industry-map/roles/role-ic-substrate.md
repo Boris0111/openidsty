@@ -26,7 +26,7 @@ gaps:
 
 製造 ABF 等有機封裝載板。主要產品類別：[ABF 封裝載板](/next?focus=product-abf-substrate)。
 
-依既有環節角色列入的代表公司：[Ibiden](/next?focus=company-4062-t)、[Shinko](/next?focus=company-private-shinko)、[欣興](/next?focus=company-3037-tw)、[南電](/next?focus=company-8046-tw)、[景碩](/next?focus=company-3189-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

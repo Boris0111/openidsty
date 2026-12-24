@@ -26,7 +26,7 @@ gaps:
 
 製造自動測試設備（ATE）與相關系統。主要產品類別：[自動測試設備](/next?focus=product-ate-system)。
 
-依既有環節角色列入的代表公司：[泰瑞達](/next?focus=company-ter)、[愛德萬測試](/next?focus=company-6857-t)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

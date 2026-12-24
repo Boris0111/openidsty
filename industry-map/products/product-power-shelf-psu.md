@@ -17,6 +17,40 @@ bottlenecks:
 substitution-limits:
 - "配接與輸入類型一致才可比較直接替換；HVDC 需重新驗證整條路徑。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Power supply and power shelf
+  plain: 把機房送來的交流電，變成伺服器能用的直流電。以前每台伺服器各裝自己的電源，現在常把多個電源集中成一層架子，供應整個機櫃。
+  why: 機櫃耗電持續增加，電源要在同樣的空間裡輸出更多電力，效率差一點就會多出很多熱。電源架必須通過機櫃平台驗證，瞬間負載變化也要撐得住，換供應商前要整櫃重新測試。
+  watch:
+  - 新平台電源架的規格與認證
+  - 高壓直流機櫃的導入時程
+  - 轉換效率與散熱方式的改變
+  - 供應商的產能布局
+listed-companies:
+- company: company-delta-electronics
+  role: 電源供應器與電源架
+  source:
+    source-id: delta-33kw-power-shelf
+    url: https://www.deltaww.com/en-US/products/power-solutions
+    checked: '2026-11-24'
+- company: company-2301-tw
+  role: 機櫃電源架
+  source:
+    source-id: liteon-qct-gb300-power-integration
+    url: https://www.liteon.com/en/news/press-center/content/liteon-ocp-qct-2025
+    checked: '2026-11-24'
+- company: company-6282-tw
+  role: 機櫃電源架
+  source:
+    source-id: ocp-acbel-33kw-power-shelf
+    url: https://www.opencompute.org/marketplace/facilities-physical-infrastructure/acbel-19-33kw-power-shelf/
+    checked: '2026-11-24'
+- company: company-vertiv
+  role: 機櫃電源架
+  source:
+    source-id: vertiv-powerdirect-ordering-datasheet
+    url: https://www.vertiv.com/4994f8/globalassets/products/critical-power/dc-power-systems/vertiv-powerdirect-it-rack/vertiv-powerdirect-it-rack-ds-en-na.pdf
+    checked: '2026-11-24'
 claims:
 - id: orv3-shelf-capacity
   statement: "台達 18 kW 1OU AC/DC 電源架滿配 6×3 kW、5+1 時 15 kW，輸出 48／50 VDC。其 33 kW 方案在 5+1 時為 27.5 kW。"

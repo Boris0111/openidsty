@@ -26,7 +26,7 @@ gaps:
 
 承接覆晶、扇出等封裝加工與相關測試。主要產品類別：[覆晶與委外封裝服務](/next?focus=product-flip-chip-package-service)。
 
-依既有環節角色列入的代表公司：[日月光投控](/next?focus=company-3711-tw)、[力成](/next?focus=company-6239-tw)、[艾克爾](/next?focus=company-amkr)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

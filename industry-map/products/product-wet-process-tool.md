@@ -17,10 +17,38 @@ bottlenecks:
 - 交期與驗收
 substitution-limits:
 - 代理銷售與自製設備收入不同
+atlas:
+  name-en: Wet process equipment
+  plain: 晶圓的洗衣機和藥水槽。每做完一道工序，就用化學液把殘留物洗掉，或把不要的材料溶掉，再沖洗、吹乾。
+  why: 清洗是晶圓製造中重複次數很多的步驟，殘留物沒洗乾淨，下一層就會出錯。先進封裝也需要去光阻、清洗和蝕刻凸塊等工序，讓專做濕製程的設備廠多了新的應用，但每家客戶的配方不同，往往需要客製。
+  watch:
+  - 先進封裝廠的擴產計畫
+  - 單片式與批次式清洗的選擇
+  - 設備從交貨到驗收的時間
+  - 化學品用量與廢水處理的要求
+listed-companies:
+- company: company-3131-two
+  role: 濕製程設備
+  source:
+    source-id: gptc-wet-process
+    url: https://www.gptc.com.tw/
+    checked: '2026-12-24'
+- company: company-3583-tw
+  role: 自製濕製程設備
+  source:
+    source-id: scientech-wet-process
+    url: https://www.scientech.com.tw/
+    checked: '2026-12-24'
+- company: company-7735-t
+  role: 晶圓清洗設備
+  source:
+    source-id: screen-spe-products
+    url: https://www.screen.co.jp/spe/en/products
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -33,4 +61,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[濕製程設備](/next?focus=role-wet-process)。依既有環節角色列入的代表公司：[弘塑](/next?focus=company-3131-two)、[辛耘](/next?focus=company-3583-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[濕製程設備](/next?focus=role-wet-process)。公司與各自的角色見本頁的「代表公司」。

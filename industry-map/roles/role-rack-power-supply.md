@@ -26,7 +26,7 @@ gaps:
 
 製造伺服器電源供應器與機櫃電源架。主要產品類別：[電源供應器與電源架](/next?focus=product-power-shelf-psu)。
 
-依既有環節角色列入的代表公司：[台達電](/next?focus=company-delta-electronics)、[光寶科](/next?focus=company-2301-tw)、[康舒](/next?focus=company-6282-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

@@ -16,10 +16,38 @@ bottlenecks:
 - 批次穩定性
 substitution-limits:
 - 換料需重新認證
+atlas:
+  name-en: Photoresist
+  plain: 塗在晶圓上的感光液，像底片的感光層。照到光的地方性質會改變，再用藥水沖洗，就留下電路圖案。
+  why: 不同波長的曝光機要用不同配方，愈先進的製程對純度和感光度要求愈高。光阻要和曝光機、蝕刻條件一起調校，換一種材料就得重新驗證良率；它又有保存期限，不能大量囤貨，供應中斷會很快影響生產。
+  watch:
+  - EUV 用新型光阻的導入
+  - 乾式光阻對傳統塗佈方式的影響
+  - 材料商擴產與在地供應
+  - 出口限制與供應集中風險
+listed-companies:
+- company: company-4186-t
+  role: 半導體光阻
+  source:
+    source-id: tok-photoresist-products
+    url: https://www.tok.co.jp/eng/products/semiconductor-pre
+    checked: '2026-12-24'
+- company: company-jsr
+  role: 半導體光阻
+  source:
+    source-id: jsr-electronic-materials
+    url: https://www.jsr.co.jp/jsr_e/products/em/
+    checked: '2026-12-24'
+- company: company-4063-t
+  role: 半導體光阻
+  source:
+    source-id: shinetsu-electronics-materials
+    url: https://www.shinetsu.co.jp/en/products/electronics-materials/
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -32,4 +60,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[光阻材料](/next?focus=role-photoresist)。依既有環節角色列入的代表公司：[東京應化](/next?focus=company-4186-t)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[光阻材料](/next?focus=role-photoresist)。公司與各自的角色見本頁的「代表公司」。

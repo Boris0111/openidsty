@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-3044-tw
 kind: company
 name-zh: 健鼎
-aliases: []
+aliases:
+- Tripod Technology
+- 健鼎科技
 summary: 健鼎在印刷電路板與銅箔基板環節的角色包括多層板。
 legacy-keys:
 - 3044.TW
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「多層板」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

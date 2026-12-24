@@ -16,6 +16,34 @@ bottlenecks:
 - 良率爬坡與產能
 substitution-limits:
 - 新節點與背面供電等變體不能無條件互換設計
+atlas:
+  name-en: Advanced logic wafer
+  plain: 用最細緻的製程做出的運算晶片，還沒切割前是一整片圓形晶圓。電晶體做得愈小，同樣面積能放愈多，算得更快也更省電。
+  why: AI 加速器和處理器都要靠先進製程。蓋一座工廠要投入巨額資金與多年時間，還要把良率練起來，不是買到機器就能生產。設計公司的晶片是針對特定製程畫的，中途換代工廠幾乎等於重新設計。
+  watch:
+  - 新製程的良率與量產時程
+  - 先進製程產能的分配與擴廠進度
+  - 海外工廠的成本與量產狀況
+  - 背面供電等新結構的導入
+listed-companies:
+- company: company-tsmc
+  role: 先進製程晶圓代工
+  source:
+    source-id: tsmc-annual-report-2025
+    url: https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2330&year=115&mtype=F&
+    checked: '2026-10-18'
+- company: company-005930-ks
+  role: 先進製程晶圓代工
+  source:
+    source-id: samsung-foundry-advanced-node
+    url: https://semiconductor.samsung.com/foundry/process-technology/advanced-node/
+    checked: '2026-12-24'
+- company: company-intc
+  role: 先進製程與晶圓代工
+  source:
+    source-id: intel-foundry-process
+    url: https://www.intel.com/content/www/us/en/foundry/process.html
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
@@ -32,4 +60,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[先進邏輯代工](/next?focus=role-advanced-logic-foundry)。依既有環節角色列入的代表公司：[台積電](/next?focus=company-tsmc)、[三星電子](/next?focus=company-005930-ks)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[先進邏輯代工](/next?focus=role-advanced-logic-foundry)。公司與各自的角色見本頁的「代表公司」。

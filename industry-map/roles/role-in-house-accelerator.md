@@ -26,7 +26,7 @@ gaps:
 
 雲端業者主導架構並部署於自有服務的加速器。主要產品類別：[雲端自研加速器](/next?focus=product-cloud-in-house-accelerator)。
 
-依既有環節角色列入的代表公司：[谷歌](/next?focus=company-googl)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

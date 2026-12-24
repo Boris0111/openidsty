@@ -2,7 +2,7 @@
 import json
 import pytest
 from sqlalchemy import text
-from test_research_v2 import v2  # noqa: F401
+from test_research_v2 import v2, atlas_release, PRIVATE_LISTING  # noqa: F401
 from app.public_snapshot import export, leak_findings, SnapshotError, COLLECTIONS
 from app.research_v2 import COLLECTIONS as KINDS
 
@@ -45,6 +45,24 @@ def test_export_matches_database_and_repeats_byte_for_byte(v2, tmp_path):
     assert ['台積電', '台積電', company] in search['aliases'] and data['keys'][2] not in {row['id'] for row in search['entities']}
     assert (first / f'v2/documents/{data["doc"]}/{data["cited"]}.json').exists()
     assert not (first / f'v2/documents/{data["private_doc"]}').exists()
+
+
+@pytest.mark.parametrize('v2', ['concept-v1'], indirect=True)
+def test_export_carries_the_atlas_without_listing_sources(v2, tmp_path):
+    client, data = v2
+    session = data['session']
+    pinned, keys = atlas_release(data)
+    connection = session.connection()
+    connection.execute(text('RESET ROLE'))
+    connection.execute(text('UPDATE research.release_head SET release_id=:id'), {'id': pinned['release_id']})
+    connection.execute(text('SET LOCAL ROLE research_reader'))
+    folder, _ = export(tmp_path, session=session)
+    stored = read(folder, 'v2/atlas.json')
+    assert stored == client.get('/api/v2/atlas', params=pinned).json() and len(stored['data']['layers']) == 3
+    assert keys['zeta'] in {company['id'] for company in stored['data']['companies']}
+    assert read(folder, 'v2/directory/companies.json')['filters']['role'][keys['bare']] == [keys['zeta']]
+    everything = '\n'.join(content.decode('utf-8', 'replace') for content in files(folder).values())
+    assert not [value for value in PRIVATE_LISTING if value in everything]
 
 
 @pytest.mark.parametrize('v2', ['concept-v1'], indirect=True)

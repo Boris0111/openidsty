@@ -29,6 +29,7 @@ ROUTES = [
     (r'/api/themes/([a-z0-9-]+)/assessment', (), 'legacy/themes/{0}/assessment.json'),
     (r'/api/technical-documents/(' + ID + ')', (('limit', '10'), ('offset', '0')), 'legacy/technical-documents/{0}.json'),
     (r'/api/v2/manifest', (), 'v2/manifest.json'),
+    (r'/api/v2/atlas', ('release_id',), 'v2/atlas.json'),
     (r'/api/v2/chains', ('release_id',), 'v2/chains.json'),
     (r'/api/v2/chains', (('segment', r'segment-[a-z0-9-]+'),), 'v2/chains/{segment}.json'),
     (r'/api/v2/graphs', (('depth', '1'), 'release_id', ('root', ID)), 'v2/graphs/{root}.json'),
@@ -39,11 +40,14 @@ ROUTES = [
     (r'/api/v2/(' + '|'.join(COLLECTIONS) + ')', None, 'directory'),
 ]
 
-# Fields that carry events, monitoring or source runtime state; their presence anywhere in a snapshot is a leak.
+# Fields that carry events, monitoring, source runtime state or authored listing records; their presence anywhere is a leak.
 FORBIDDEN_KEYS = {'events', 'undated_candidates', 'candidate_count', 'unknown_date_count', 'runtime',
-                  'history', 'last_attempt', 'last_success', 'current_version_id', 'list_url', 'research_depth'}
+                  'history', 'last_attempt', 'last_success', 'current_version_id', 'list_url', 'research_depth',
+                  'listed-companies', 'listed_companies'}
 # In an assessment `candidates` are event candidates; an ambiguous resolve lists company candidates, which is public.
 ASSESSMENT_FORBIDDEN_KEYS = {'candidates'}
+# The overview merges industry listings with evidenced companies; where a listing came from is maintenance data.
+ATLAS_FORBIDDEN_KEYS = {'source', 'source-id', 'source_id', 'url', 'checked'}
 ASSET_URL = re.compile(r'/api/v2/assets/([0-9a-f]{64})\?release_id=([0-9a-f-]{36})')
 ASSET_EXTENSIONS = {'image/svg+xml': 'svg', 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/gif': 'gif'}
 
@@ -146,7 +150,7 @@ def leak_findings(root, secrets=()):
         if 'v2/compare/' in where or where == 'compare.html' or where.startswith('compare/'):
             findings.append(f'{where}: company comparison output')
         if path.suffix == '.json':
-            walk(json.loads(text), where, FORBIDDEN_KEYS | (ASSESSMENT_FORBIDDEN_KEYS if path.name == 'assessment.json' else set()))
+            walk(json.loads(text), where, FORBIDDEN_KEYS | {'assessment.json': ASSESSMENT_FORBIDDEN_KEYS, 'atlas.json': ATLAS_FORBIDDEN_KEYS}.get(path.name, set()))
             if '"/api/' in text:
                 findings.append(f'{where}: private API path')
         findings.extend(f'{where}: secret value' for value in secrets if value in text)
@@ -253,6 +257,7 @@ def collect(client, session, release_id=None):
             files[f'v2/{collection}/{row["id"]}.json'] = get(f'/api/v2/{collection}/{row["id"]}', scoped).json()
             files[f'v2/graphs/{row["id"]}.json'] = public_graph(get('/api/v2/graphs', {**scoped, 'root': row['id'], 'depth': 1}).json())
 
+    files['v2/atlas.json'] = get('/api/v2/atlas', scoped).json()
     files['v2/chains.json'] = get('/api/v2/chains', scoped).json()
     segments = get('/api/segments').json()
     files['legacy/segments.json'] = segments

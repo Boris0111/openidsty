@@ -17,6 +17,34 @@ bottlenecks:
 substitution-limits:
 - "需核對保護範圍與故障時間窗才比較 UPS／BBU／CBU。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Battery backup unit (BBU)
+  plain: 裝在機櫃裡的電池包。外面的電一中斷，它就近供電給同一櫃的伺服器，不必等機房另一頭的大型備援系統。
+  why: 電池離伺服器愈近，中間轉換次數愈少，也比較容易依機櫃數量擴充。但電池放在高溫又密集的機櫃裡，防火、壽命和更換都要特別設計。它會分走一部分傳統 UPS 的工作，兩者的搭配依機房設計而定。
+  watch:
+  - 新機櫃平台把備援電池列為標準或選配
+  - 電池芯的供給與安全認證
+  - 機櫃內備援與設施 UPS 的分工
+  - 更換週期與維護方式
+listed-companies:
+- company: company-2301-tw
+  role: 機櫃電池備援單元
+  source:
+    source-id: liteon-datacloud-2025-power
+    url: https://www.liteon.com/en/news/press-center/content/liteon-datacloudglobalcongress
+    checked: '2026-11-24'
+- company: company-vertiv
+  role: 機櫃電源內建電池備援
+  source:
+    source-id: vertiv-800vdc-power-rack-2026
+    url: https://www.vertiv.com/en-in/about/news-and-events/news-releases/2026/vertiv-advances-800-vdc-power-architectures-to-support-growing-ai-data-center-demands/
+    checked: '2026-11-24'
+- company: company-3211-two
+  role: 伺服器備援電池模組
+  source:
+    source-id: dynapack-server-backup-battery
+    url: https://www.dynapack.com.tw/
+    checked: '2026-12-24'
 claims:
 - id: orv3-bbu-runtime-and-health
   statement: "ORv3 v1.4 電池包要求在 35°C、至少四年期間、達 PCM 輸入門檻時可 3 kW 放電至少四分鐘。SOH 測試中／後另外設計 3 kW 至少 90 秒條件。"

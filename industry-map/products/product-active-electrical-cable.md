@@ -16,6 +16,22 @@ bottlenecks:
 substitution-limits:
 - "被動 DAC 適用可達同一通道條件的短距離。可插拔光模組配光纖可覆蓋較遠路徑，但需對齊端點速率及管理功能。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: Active electrical cable (AEC)
+  plain: 兩端接頭裡藏了晶片的銅線。普通銅線傳高速訊號，走幾公尺就變弱；AEC 會在接頭裡把訊號整理乾淨再送出去，所以能走得更遠，也能做得更細。
+  why: 機櫃內和相鄰機櫃的短距離連線很多，用光纖要多一道電轉光，成本和耗電都比較高；普通銅線又太短、太粗。AEC 補上中間這一段，但速度再提高時，銅線能走的距離會縮短，和光纖的分界也會移動。
+  watch:
+  - 新一代速率下銅線能支援的距離
+  - 雲端客戶採用銅線或光纖的選擇
+  - 線材與交換器的相容性認證
+  - 線端晶片與線材組裝的分工變化
+listed-companies:
+- company: company-crdo
+  role: 主動電纜整條線組
+  source:
+    source-id: credo-800g-span-osfp-brief
+    url: https://credosemi.com/wp-content/uploads/2024/10/Credo-HiWire-SPAN-AEC-800G-CAC8XXXX1A1B-C1-Product-Brief.pdf
+    checked: '2026-11-24'
 claims:
 - id: aec-endpoint-path
   statement: "Credo 800G SPAN OSFP AEC 是用於相鄰機櫃之間的主動銅線組。Astera Taurus SCM 裝入主動銅纜組件，可用於伺服器 NIC 至 ToR 或交換器間連線。"

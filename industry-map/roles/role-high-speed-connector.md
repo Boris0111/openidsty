@@ -26,7 +26,7 @@ gaps:
 
 製造處理器插槽與高速板對板、線對板連接器。主要產品類別：[高速連接器與插槽](/next?focus=product-high-speed-connector)。
 
-依既有環節角色列入的代表公司：[嘉澤](/next?focus=company-3533-tw)、[安費諾](/next?focus=company-aph)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-3264-two
 kind: company
 name-zh: 欣銓
-aliases: []
+aliases:
+- 欣銓科技
+- Ardentec
 summary: 欣銓在測試與探針環節的角色包括晶圓測試。
 legacy-keys:
 - 3264.TWO
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「晶圓測試」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

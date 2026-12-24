@@ -118,7 +118,7 @@ export function ResearchWatchlist({href}:{href:(id:string)=>string}){
   return <section className="rs-watchlist" aria-label="此裝置收藏">
     <p className="rs-scope-note">收藏只保存在這個瀏覽器與這個網址，最多 {WATCH_LIMIT} 項；不會跨瀏覽器或裝置同步，也不含研究全文，離線時仍需連線才能閱讀內容。更新只依各收藏自己的研究、有效數值與事件判定。</p>
     {watch.notice&&<p role="status">{watch.notice}</p>}
-    {!watch.ready?<p role="status">正在讀取此瀏覽器的收藏…</p>:!watch.targets.length?<p>尚未收藏研究。可在公司、產品、題材或研究頁按「加入收藏」。</p>:<>
+    {!watch.ready?<p role="status">正在讀取此瀏覽器的收藏…</p>:!watch.targets.length?<p>尚未收藏研究。可在公司、題材或研究頁按「加入收藏」。</p>:<>
       <div className="rs-watch-toolbar"><button onClick={()=>setRound(value=>value+1)} aria-busy={loading}>檢查收藏更新</button>{loading&&<span role="status">正在檢查更新…</span>}</div>
       {error&&<p role="alert">{error} 已收藏的項目仍保留。</p>}
       {watch.targets.map(target=><Card key={target.kind+':'+target.id} target={target} item={items.get(target.kind+':'+target.id)} href={href}

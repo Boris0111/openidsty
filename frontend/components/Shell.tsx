@@ -2,6 +2,7 @@
 import {useEffect,useState,ReactNode,useRef,Suspense} from 'react';
 import Link from 'next/link';
 import {usePathname,useSearchParams} from 'next/navigation';
+import {researchUrl} from '@/lib/research-navigation';
 import {useResearch,ResearchPage} from '@/lib/research-api';
 import {PUBLIC_SNAPSHOT,snapshotDate} from '@/lib/public-snapshot';
 
@@ -28,7 +29,7 @@ export function readerSection(pathname:string,params:URLSearchParams){
 /** Themes keep their judgment, indicator and version reading on the theme page; everything else opens in /next. */
 export function searchHref(id:string,release:string|null){
   if(id.startsWith('theme-'))return '/themes/'+encodeURIComponent(id.slice(6));
-  return '/next?'+new URLSearchParams({focus:id,...(release?{release_id:release}:{})});
+  return researchUrl(id,{release_id:release});
 }
 
 function Search() {
@@ -38,7 +39,7 @@ function Search() {
   const wrapper=useRef<HTMLDivElement>(null);
   useEffect(()=>{const timer=setTimeout(()=>setDebounced(query),200);return ()=>clearTimeout(timer)},[query]);
   // Clear only when the reader moves to another page; pinning release_id into the URL must not wipe typed text.
-  const page=pathname+'|'+params.get('focus')+'|'+params.get('view');
+  const page=pathname+'|'+params.get('focus')+'|'+params.get('view')+'|'+params.get('entry');
   useEffect(()=>setQuery(''),[page]);
   const result=useResearch<ResearchPage>(debounced.trim()?'/api/v2/search?'+new URLSearchParams({q:debounced,...(release?{release_id:release}:{})}):null);
   const items=query===debounced?result.data?.data.items:undefined;

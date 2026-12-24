@@ -18,6 +18,28 @@ bottlenecks:
 substitution-limits:
 - "DFB、EML、VCSEL 及檢光器需各自匹配基板、層結構與後段加工；材料名相同仍須做下游驗證。"
 reviewed: "2026-11-24"
+atlas:
+  name-en: III-V optical epiwafer
+  plain: 雷射晶片的原料片。在基板上一層一層長出極薄的特殊材料，厚度和成分要控制得很準，後面才能切成會發光或感光的晶片。
+  why: 雷射的波長、亮度和壽命，大半在磊晶這一步就決定了，後面的加工很難補救。每家雷射廠的結構配方不同，換供應商要重新調整並做壽命測試，所以磊晶廠一旦通過驗證，合作關係通常會維持較久。
+  watch:
+  - 磊晶機台的擴充與使用率
+  - 矽光子用連續光雷射的磊晶需求
+  - 磷化銦基板的供給與價格
+  - 雷射廠自製磊晶的比例變化
+listed-companies:
+- company: company-3081-two
+  role: 光通訊磊晶片
+  source:
+    source-id: landmark-datacenter-epiwafer
+    url: https://www.lmoc.com.tw/index.php?id=110&index=2&lang=en&option=module&task=pageinfo
+    checked: '2026-11-24'
+- company: company-iqe
+  role: 磷化銦磊晶片
+  source:
+    source-id: iqe-inp-epiwafer
+    url: https://www.iqep.com/products/inp/
+    checked: '2026-11-24'
 claims:
 - id: iii-v-epi-stack
   statement: "InP 光電元件可用 MOCVD 成長多層結構，材料組成及層厚會影響光學功能。InP 的單片整合可能用局部再成長形成不同區域的層結構。"

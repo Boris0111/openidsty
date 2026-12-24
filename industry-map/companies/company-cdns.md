@@ -3,7 +3,10 @@ schema-version: research-v1
 entity-id: company-cdns
 kind: company
 name-zh: 益華
-aliases: []
+aliases:
+- Cadence
+- Cadence Design Systems
+- 益華電腦
 summary: 益華在EDA 工具與矽智財環節的角色包括EDA 工具。
 legacy-keys:
 - CDNS
@@ -24,7 +27,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「EDA 工具」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

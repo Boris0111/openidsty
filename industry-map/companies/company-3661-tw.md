@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-3661-tw
 kind: company
 name-zh: 世芯
-aliases: []
+aliases:
+- Alchip
+- 世芯電子
 summary: 世芯在運算晶片環節的角色包括客製 ASIC 設計服務。
 legacy-keys:
 - 3661.TW
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「客製 ASIC 設計服務」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

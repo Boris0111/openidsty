@@ -12,6 +12,34 @@ adoption-conditions: ["對齊材料、孔徑、孔深、孔錐角、對位、底
 bottlenecks: ["焦高及能量穩定度、膜材差異、板面起伏及孔底殘膠。"]
 substitution-limits: ["CO₂、UV、超快雷射須以同材料疊構與合格標準比較。"]
 reviewed: '2026-11-24'
+atlas:
+  name-en: Laser microvia drill for substrates
+  plain: 用雷射在載板的絕緣膜上打出比頭髮還細的小孔，之後鍍上銅，上下兩層線路就能接通。
+  why: 一片載板要打非常多小孔，孔位偏一點或孔底沒清乾淨，就會造成接觸不良。孔愈小、板子愈大，對位和速度愈難兼顧，因此鑽孔設備的精度與產出，會影響高階載板的良率和擴產速度。
+  watch:
+  - 載板廠擴產時的設備訂單與交期
+  - 更小孔徑所需的雷射種類
+  - 大尺寸面板的對位能力
+  - 玻璃基板鑽孔需求的發展
+listed-companies:
+- company: company-mksi
+  role: ABF 雷射鑽孔設備（ESI）
+  source:
+    source-id: mks-esi-geode-a
+    url: https://www.esi.com/f/geode-a-abf-via-drilling-system
+    checked: '2026-11-24'
+- company: company-6503-t
+  role: 封裝載板雷射加工機
+  source:
+    source-id: mitsubishi-jpca-package-laser
+    url: https://www.mitsubishielectric.co.jp/fa/events-seminars/exhibitions/2024/jpca2024/index.html
+    checked: '2026-11-24'
+- company: company-8064-two
+  role: ABF 雷射微孔設備
+  source:
+    source-id: contrel-smart-machinery-abf-microvia
+    url: https://industry.meettaiwan.com/smartmachinery/zh-tw/product/detail/ABF-Laser-Microvia-Drilling
+    checked: '2026-11-24'
 claims:
 - id: geode-a-abf-microvia-tool
   statement: "MKS 的 ESI Geode A 為 ABF／FCBGA 載板用 CO₂ 雷射設備，原廠列孔徑 30–85 μm、雙頭雙板，適用材料另列 RCC 及非銅箔介電層。"

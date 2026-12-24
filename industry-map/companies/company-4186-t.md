@@ -3,7 +3,10 @@ schema-version: research-v1
 entity-id: company-4186-t
 kind: company
 name-zh: 東京應化
-aliases: []
+aliases:
+- Tokyo Ohka Kogyo
+- TOK
+- 東京應化工業
 summary: 東京應化在半導體材料環節的角色包括光阻材料。
 legacy-keys:
 - 4186.T
@@ -24,7 +27,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「光阻材料」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-2383-tw
 kind: company
 name-zh: 台光電
-aliases: []
+aliases:
+- Elite Material
+- 台光電子材料
 summary: 台光電在印刷電路板與銅箔基板環節的角色包括高速高頻銅箔基板。
 legacy-keys:
 - 2383.TW
@@ -24,7 +26,7 @@ roles:
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對「高速高頻銅箔基板」對應的產品類別及官方產品文件。
+  reason: 尚未核對產品料號、客戶認證與財務揭露。
 ---
 
 ## 供應角色

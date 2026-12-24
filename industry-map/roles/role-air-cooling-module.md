@@ -26,7 +26,7 @@ gaps:
 
 製造均熱板、熱管與氣冷散熱模組。主要產品類別：[均熱板與氣冷模組](/next?focus=product-vapor-chamber-air-module)。
 
-依既有環節角色列入的代表公司：[奇鋐](/next?focus=company-avc)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

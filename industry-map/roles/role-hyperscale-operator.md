@@ -26,7 +26,7 @@ gaps:
 
 自建或租用設施並營運大規模 AI 算力的業者。主要產品類別：[超大規模 AI 算力容量](/next?focus=product-hyperscale-ai-capacity)。
 
-依既有環節角色列入的代表公司：[微軟](/next?focus=company-msft)、[谷歌](/next?focus=company-googl)、[亞馬遜](/next?focus=company-amzn)、[Meta](/next?focus=company-meta)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

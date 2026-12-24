@@ -16,10 +16,56 @@ bottlenecks:
 - 晶片供給
 substitution-limits:
 - 能力介紹不等於指定場址已驗收
+atlas:
+  name-en: Branded AI server
+  plain: 掛上品牌，由品牌商負責規格、銷售和售後的 AI 伺服器。企業想自建 AI 又沒有能力自己設計機器時，通常向這些品牌買整套方案。
+  why: 大型雲端公司常直接找代工廠訂製，品牌商服務的多是企業、政府和規模較小的雲端業者。這群客戶在意相容性、安裝和維修，採購節奏也和大型雲端不同，是判斷 AI 需求有沒有擴散到企業端的窗口。
+  watch:
+  - 企業與政府客戶的訂單比重變化
+  - 新一代加速器的分配順序與到貨時間
+  - 在手訂單轉成營收的速度
+  - 價格競爭對毛利的影響
+listed-companies:
+- company: company-dell
+  role: AI 伺服器品牌
+  source:
+    source-id: nvidia-blackwell-ultra-partners
+    url: https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning
+    checked: '2026-12-24'
+- company: company-smci
+  role: AI 伺服器品牌
+  source:
+    source-id: nvidia-blackwell-ultra-partners
+    url: https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning
+    checked: '2026-12-24'
+- company: company-hpe
+  role: AI 伺服器品牌
+  source:
+    source-id: nvidia-blackwell-ultra-partners
+    url: https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning
+    checked: '2026-12-24'
+- company: company-0992-hk
+  role: AI 伺服器品牌
+  source:
+    source-id: nvidia-blackwell-ultra-partners
+    url: https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning
+    checked: '2026-12-24'
+- company: company-2376-tw
+  role: AI 伺服器品牌
+  source:
+    source-id: nvidia-blackwell-ultra-partners
+    url: https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning
+    checked: '2026-12-24'
+- company: company-2357-tw
+  role: AI 伺服器品牌
+  source:
+    source-id: nvidia-blackwell-ultra-partners
+    url: https://nvidianews.nvidia.com/news/nvidia-blackwell-ultra-ai-factory-platform-paves-way-for-age-of-ai-reasoning
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -32,4 +78,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[伺服器品牌整合](/next?focus=role-server-brand)。依既有環節角色列入的代表公司：[美超微](/next?focus=company-smci)、[戴爾](/next?focus=company-dell)、[技嘉](/next?focus=company-2376-tw)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[伺服器品牌整合](/next?focus=role-server-brand)。公司與各自的角色見本頁的「代表公司」。

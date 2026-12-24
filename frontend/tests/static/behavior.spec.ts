@@ -20,6 +20,72 @@ test('combined directory filters and an empty market read like the private servi
   await expect(page.getByText('此範圍尚未列出研究')).toBeVisible();
 });
 
+test('the overview and the company map read one snapshot file and filter in the browser', async ({page}) => {
+  await visit(page, '/next?entry=product-cold-plate');
+  await expect(page.locator('#entry-product-cold-plate')).toContainText('合成白話解釋。');
+  await page.getByRole('button', {name: '公司地圖'}).click();
+  await page.getByLabel('搜尋公司', {exact: true}).fill('avc');
+  await expect(page.locator('.rs-map-companies li')).toHaveText([/奇鋐3017\.TW冷板/]);
+  await page.getByRole('button', {name: '美股', exact: true}).click();
+  await expect(page.getByText('沒有符合條件的公司', {exact: false})).toBeVisible();
+  await page.getByRole('button', {name: '清除搜尋與篩選'}).click();
+  await page.locator('.rs-map-companies a').click();
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
+});
+
+test('a shared entry link stays on the entry after the release is pinned in the address', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 420});
+  const summary = page.locator('#entry-product-cold-plate > summary');
+  // Next's own navigation scroll fired only on some loads of the static build, so one load proves nothing.
+  for (let load = 0; load < 6; load++) {
+    await page.goto('about:blank');
+    await page.goto('/next?entry=product-cold-plate');
+    await expect(page).toHaveURL(/release_id=/);
+    await expect(summary).toBeInViewport();
+    await page.waitForTimeout(700);
+    await expect(summary).toBeInViewport();
+  }
+});
+
+test('a product opens as an overview entry, from an old address and from a company, and Back returns', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 420});
+  const entry = page.locator('#entry-product-cold-plate'), summary = entry.locator('summary');
+  // As above: Next may scroll after the entry is shown, and only on some loads.
+  for (let load = 0; load < 4; load++) {
+    await page.goto('/next?focus=company-avc');
+    await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
+    if (load % 2) await page.locator('.rs-prose').getByRole('link', {name: '冷板', exact: true}).click();
+    else await page.goto('/next?focus=product-cold-plate');
+    await expect(page).toHaveURL(/entry=product-cold-plate/);
+    await expect(entry).toHaveAttribute('open', '');
+    await page.waitForTimeout(700);
+    await expect(summary).toBeInViewport();
+    await page.goBack();
+    await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
+  }
+});
+
+test('the header search and a link after an earlier visit both land on the entry', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 420});
+  const entry = page.locator('#entry-product-cold-plate'), summary = entry.locator('summary');
+  const landed = async () => {
+    await expect(entry).toHaveAttribute('open', '');
+    // Next's own scroll runs a moment later and used to pull the static build back to the top.
+    await page.waitForTimeout(1000);
+    await expect(summary).toBeInViewport();
+  };
+  await visit(page, '/next');
+  const search = page.getByLabel('搜尋公司、產品、環節或題材');
+  await search.fill('冷板');
+  await page.locator('#search-results a[href*="entry=product-cold-plate"]').click();
+  await landed();
+  await search.fill('奇鋐');
+  await page.locator('#search-results a').first().click();
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
+  await page.locator('.rs-prose').getByRole('link', {name: '冷板', exact: true}).click();
+  await landed();
+});
+
 test('company comparison page and view are retired', async ({page}) => {
   expect((await page.goto('/compare'))?.status()).toBe(404);
   await page.goto('/next?view=compare&company_ids=company-tsmc,company-avc');
