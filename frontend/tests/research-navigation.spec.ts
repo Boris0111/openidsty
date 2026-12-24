@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {openProduct} from './entry';
 import {mkdir} from 'node:fs/promises';
 import path from 'node:path';
 test.skip(!process.env.RESEARCH_E2E,'Use the isolated research preview explicitly');
@@ -33,7 +34,7 @@ test('地圖選散熱進入供應鏈、產品、公司，麵包屑回原地圖�
   await expect(page).toHaveURL(/focus=application-ai-rack-cooling/);await expect(page).toHaveURL(/from=/);
   await expect(page.locator('h1')).toHaveText('AI 機櫃的熱，怎麼送出去？');
   // Segment research now reads on the map; its /next address returns there.
-  await page.locator('.rs-chain-product').filter({hasText:'液冷冷板'}).click();
+  await openProduct(page,'液冷冷板');
   const crumbs=page.getByRole('navigation',{name:'研究位置'});
   await expect(crumbs.getByRole('link')).toHaveText(['產業地圖','散熱','AI 機櫃液冷']);
   await page.locator('.rs-company-links a').filter({hasText:'雙鴻'}).click();await expect(page.locator('.rs-detail > h2')).toHaveText('雙鴻');

@@ -20,6 +20,19 @@ test('combined directory filters and an empty market read like the private servi
   await expect(page.getByText('此範圍尚未列出研究')).toBeVisible();
 });
 
+test('the overview and the company map read one snapshot file and filter in the browser', async ({page}) => {
+  await visit(page, '/next?entry=product-cold-plate');
+  await expect(page.locator('#entry-product-cold-plate')).toContainText('合成白話解釋。');
+  await page.getByRole('button', {name: '公司地圖'}).click();
+  await page.getByLabel('搜尋公司', {exact: true}).fill('avc');
+  await expect(page.locator('.rs-map-companies li')).toHaveText([/奇鋐3017\.TW冷板/]);
+  await page.getByRole('button', {name: '美股', exact: true}).click();
+  await expect(page.getByText('沒有符合條件的公司', {exact: false})).toBeVisible();
+  await page.getByRole('button', {name: '清除搜尋與篩選'}).click();
+  await page.locator('.rs-map-companies a').click();
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
+});
+
 test('company comparison page and view are retired', async ({page}) => {
   expect((await page.goto('/compare'))?.status()).toBe(404);
   await page.goto('/next?view=compare&company_ids=company-tsmc,company-avc');

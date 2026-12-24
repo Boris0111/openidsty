@@ -1,6 +1,7 @@
 // Synthetic public snapshot for the static build checks; the real snapshot comes from backend/app/public_snapshot.py.
 import {createHash} from 'node:crypto';
 import type {Segment,Theme,AssessmentResponse,EvidenceSource,GraphData,Industry,SegmentLink,TechnicalProfile} from '../../lib/types';
+import type {Atlas,AtlasEntry} from '../../lib/research-atlas';
 import type {ResearchDetail,ResearchGraph,ResearchSummary,ChainIndexItem,ResearchCitation} from '../../lib/research-api';
 
 export const RELEASE='00000000-0000-4000-8000-000000000001';
@@ -61,16 +62,20 @@ const citation:ResearchCitation={document_id:'document-cold-plate',revision_id:'
   locator:'sec-3',applicable_period:'2026',stance:'supporting'};
 const chainItem:ChainIndexItem={id:'application-liquid-cooling',name:'液冷供應鏈',summary:'熱怎麼送出去',question:'熱怎麼送出去？',
   segments:[{id:'segment-thermal',name:'散熱'}],steps:['取熱','排熱'],assets:[{id:'diagram-cooling',url:assetUrl(),alt:'液冷步驟圖',attribution:'合成圖解'}]};
+const coldPlate:AtlasEntry={id:'product-cold-plate',name:'冷板',name_en:'Cold plate',level:'core',summary:'合成研究',plain:'合成白話解釋。',definition:'合成定義。',why:'合成重要性。',
+  watch:['合成觀察一','合成觀察二'],companies:[{id:'company-avc',name:'奇鋐',role:'冷板'}]};
+const atlas:Atlas={layers:[{id:chainItem.id,order:1,name:'液冷',title:chainItem.name,question:chainItem.question,summary:chainItem.summary,industry:'ai-server',steps:chainItem.steps,
+  groups:[{label:'取熱',note:null,products:[coldPlate]}]}],companies:[{id:'company-avc',name:'奇鋐',aliases:['AVC'],listings:[{market:'TW',ticker:'3017.TW'}]}]};
 function detail(entity:ResearchSummary):ResearchDetail{
   const base:ResearchDetail={...entity,markdown:`## 研究內容\n\n${entity.name}的合成研究，相關：[冷板](/next?focus=product-cold-plate)。`,content:{},
     claims:[{id:'claim-'+entity.id,statement:entity.name+'的合成主張',confidence:'inference',conditions:['合成條件'],reviewed:'2026-10-01',evidence:[citation]}],
     related:entities.filter(other=>other.id!==entity.id).slice(0,2),assets:[],truncated:false,
     trail:entity.kind==='company'?[]:[{id:'segment-thermal',kind:'segment',name:'散熱',url:'/?layer=ai-server&segment=thermal'}]};
-  if(entity.kind==='application')return {...base,chain:{question:'熱怎麼送出去？',steps:[{label:'取熱',note:null,products:[{id:'product-cold-plate',name:'冷板',companies:[{id:'company-avc',name:'奇鋐'}]}]},{label:'排熱',note:null,products:[]}],
+  if(entity.kind==='application')return {...base,chain:{question:'熱怎麼送出去？',steps:[{label:'取熱',note:null,products:[coldPlate]},{label:'排熱',note:null,products:[]}],
     other_products:[],diagram:{concept:{id:'concept-thermal-resistance',name:'熱阻'},assets:chainItem.assets}}};
   if(entity.kind==='role')return {...base,representative_companies:{truncated:false,items:[{id:'company-avc',name:'奇鋐',
-    products:[{id:'product-cold-plate',name:'冷板',claim_refs:[{entity_id:'company-avc',claim_id:'claim-company-avc'}]}]}]}};
-  if(entity.kind==='product')return {...base,chains:[{id:chainItem.id,name:chainItem.name,question:chainItem.question,steps:[{label:'取熱',here:true},{label:'排熱',here:false}],products:[{id:'product-cold-plate',name:'冷板'}]}]};
+    products:[{id:'product-cold-plate',name:'冷板',role:'冷板',claim_refs:[{entity_id:'company-avc',claim_id:'claim-company-avc'}]}]}]}};
+  if(entity.kind==='product')return {...base,representative_companies:{truncated:false,items:coldPlate.companies},chains:[{id:chainItem.id,name:chainItem.name,question:chainItem.question,steps:[{label:'取熱',here:true},{label:'排熱',here:false}],products:[{id:'product-cold-plate',name:'冷板'}]}]};
   if(entity.kind==='company')return {...base,content:{roles:[{segment_id:'segment-thermal',description:'散熱角色'}],listings:[{ticker:entity.id==='company-tsmc'?'2330.TW':'3017.TW',market:'TW'}]}};
   if(entity.kind==='segment')return {...base,legacy_return:{url:'/?layer='+layers[entity.id.slice(8)]+'&segment='+entity.id.slice(8),label:'回到「'+entity.name+'」產業地圖'}};
   return base;
@@ -111,6 +116,7 @@ export function fixtureFiles():Record<string,unknown>{
     files[`v2/graphs/${entity.id}.json`]=envelope(graph(entity));
   }
   for(const kind of Object.keys(collection))files[`v2/directory/${collection[kind]}.json`]=directory(kind);
+  files['v2/atlas.json']=envelope(atlas);
   files['v2/chains.json']=envelope({items:[chainItem]});
   for(const id of Object.keys(names))files[`v2/chains/segment-${id}.json`]=envelope({items:id==='thermal'?[chainItem]:[]});
   files['v2/documents/document-cold-plate/rev-1.json']=envelope(citation);

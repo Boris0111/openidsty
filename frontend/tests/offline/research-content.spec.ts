@@ -20,8 +20,10 @@ async function fixtures(page:Page,failed=false){
     else if(pathname.startsWith('documents/'))data={...source,document_kind:'draft',published:'2025-01-01',read_scope:'只讀第一章，未核對量產',locators:[{id:'chapter-one',page:4,section:'合成章節',excerpt:'合成合法摘錄，僅供測試固定版本。'},{id:'chapter-two',excerpt:'不應顯示的另一章'}],parser_error:'不得顯示的維護資料'};
     else if(pathname.startsWith('companies/'))data={...company,markdown:['供應角色','商業模式'].map(heading=>'## '+heading+'\n\n合成'+heading+'說明，僅用於流程測試。').join('\n\n'),content:{roles:roles.map(row=>({segment_id:row.id,description:'合成跨環節角色'}))},claims:[claim],related:roles,assets:[],truncated:false};
     else if(pathname.startsWith('roles/'))data={...summary('role-sample','冷板供應角色'),markdown:'',content:{},claims:[],related:[product,company],assets:[],truncated:false,
-      representative_companies:{truncated:false,items:[{id:company.id,name:company.name,products:[{id:product.id,name:product.name,claim_refs:[{entity_id:company.id,claim_id:claim.id}]}]}]}};
-    else if(pathname.startsWith('products/'))data={...product,markdown:'## 定義與用途\n\n完整產品研究：材質與壓降需一起驗證。\n\n## 供應角色與公司\n\n[合成公司](/next?focus=company-sample)',content:{},claims:[claim],related:[company],assets:[],truncated:false};
+      representative_companies:{truncated:false,items:[...(pathname.endsWith('role-listed')?[]:[{id:company.id,name:company.name,products:[{id:product.id,name:product.name,role:'冷板',claim_refs:[{entity_id:company.id,claim_id:claim.id}]}]}]),
+        {id:'company-listed',name:'合成列名公司',products:[{id:product.id,name:product.name,role:'列名角色',claim_refs:[]}]}]}};
+    else if(pathname.startsWith('products/'))data={...product,markdown:'## 定義與用途\n\n完整產品研究：材質與壓降需一起驗證。\n\n## 供應角色與公司\n\n[合成公司](/next?focus=company-sample)',content:{},claims:[claim],related:[company],assets:[],truncated:false,
+      representative_companies:{truncated:false,items:[{id:'company-listed',name:'合成列名公司',role:'列名角色'},{id:company.id,name:company.name,role:'冷板'}]}};
     else data={...summary('concept-sample','合成技術圖解'),markdown:'## 中文解釋\n\n原創圖解的說明。\n\n## 適用範圍\n\n僅為合成測試。',content:{scope:'限於同一設備邊界',comparisons:[{left:product.id,right:other.id,conditions:['相同回路與流量'],limitations:['兩者互補，不可用額定量排名']}]},claims:[claim],related:[product,other,company],assets:['desktop','mobile'].map(kind=>({id:'asset-test-'+kind,url:'/api/v2/assets/'+kind+'?release_id='+release,alt:'合成研究圖解',attribution:'合成原創資產'})),truncated:false};
     return route.fulfill({json:{release_id:release,schema_version:'research-v1',data}});
   });return requests;
@@ -66,10 +68,22 @@ test('圖解失效仍有原創說明、技術條件與來源',async({page})=>{
 
 test('角色頁從代表公司連到同版產品與引用',async({page})=>{
   await fixtures(page);await page.goto('/next?focus=role-sample&release_id='+release);
-  const list=page.locator('.rs-company-links').filter({has:page.getByRole('heading',{name:'代表公司與產品'})});
-  await expect(list.getByRole('link',{name:'測試冷板'})).toHaveAttribute('href',/focus=product-sample/);
+  const list=page.locator('.rs-company-links').filter({has:page.getByRole('heading',{name:'代表公司',exact:true})});
+  await expect(list.getByRole('link',{name:'測試冷板'}).first()).toHaveAttribute('href',/focus=product-sample/);
   const sourceLink=list.getByRole('link',{name:'查看主張與來源'});
   await expect(sourceLink).toHaveAttribute('href',new RegExp('release_id='+release+'#claim-sample$'));
   await sourceLink.click();
   await expect(page.locator('#claim-sample')).toContainText('合成測試主張');
+});
+
+test('產品與角色頁只有一份代表公司清單，只有列名時沒有空的來源連結，主張仍標示證據程度',async({page})=>{
+  await fixtures(page);await page.goto('/next?focus=product-sample&release_id='+release);
+  const list=page.locator('.rs-company-links').filter({has:page.getByRole('heading',{name:'代表公司',exact:true})});
+  await expect(list).toHaveCount(1);await expect(list.locator('.rs-representative')).toHaveText(['合成列名公司列名角色','合成公司冷板']);
+  await expect(list).toContainText('不代表公司之間有具名供貨關係');await expect(list.locator('.rs-confidence')).toHaveCount(0);
+  await expect(page.locator('.rs-claims .rs-confidence')).toHaveText('有條件推論');
+  await expect(page.locator('body')).not.toContainText(/有產品證據|尚未核對|已核對的產品角色/);
+  await page.goto('/next?focus=role-listed&release_id='+release);
+  await expect(list.locator('.rs-representative')).toHaveText(['合成列名公司測試冷板列名角色']);
+  await expect(list.getByRole('link',{name:'查看主張與來源'})).toHaveCount(0);
 });

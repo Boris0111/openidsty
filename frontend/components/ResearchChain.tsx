@@ -1,15 +1,13 @@
 'use client';
+import {useEffect} from 'react';
 import Link from 'next/link';
-import {useResearch,ChainIndexItem,ChainMembership,ChainProduct,ResearchChain} from '@/lib/research-api';
+import type {ChainIndexItem,ChainMembership,ResearchChain} from '@/lib/research-api';
+import {REST_LABEL} from '@/lib/research-atlas';
+import {RepresentativeNote,ResearchEntry,useReadingState} from './ResearchEntry';
 import {ResearchIllustrations} from './ResearchIllustrations';
 
 // Every application is read with the same layout the liquid-cooling flow introduced: question, picture or steps,
-// products by step with their evidenced companies, then the remaining products of the chain.
-
-function ProductCard({product,href}:{product:ChainProduct;href:(id:string)=>string}){
-  return <Link className="rs-chain-product" href={href(product.id)}><strong>{product.name}</strong>
-    <span>{product.companies.length?'有產品證據：'+product.companies.map(company=>company.name).join('、'):'尚未核對公司的產品證據'}</span></Link>;
-}
+// product entries by step, then the remaining products of the chain.
 
 export function ChainSteps({steps,label}:{steps:{label:string;note?:string|null;here?:boolean}[];label:string}){
   return <ol className="rs-chain-steps" aria-label={label}>{steps.map((step,index)=><li key={index} aria-current={step.here?'step':undefined}>
@@ -17,6 +15,10 @@ export function ChainSteps({steps,label}:{steps:{label:string;note?:string|null;
 }
 
 export function ResearchChainView({chain,href}:{chain:ResearchChain;href:(id:string)=>string}){
+  const {params,change}=useReadingState(),open=params.get('entry');
+  const groups=[...chain.steps.filter(step=>step.products.length),...(chain.other_products.length?[{label:REST_LABEL,note:null,products:chain.other_products}]:[])];
+  // Back from a product or company page returns to the entry that was open.
+  useEffect(()=>{const saved=new URLSearchParams(window.location.search).get('entry');if(saved)document.getElementById('entry-'+saved)?.scrollIntoView({block:'start',behavior:'instant'})},[]);
   return <section className="rs-chain" aria-label="供應鏈圖解與產品">
     <div className={chain.diagram?'rs-chain-top':'rs-chain-top rs-chain-text'}>
       {chain.diagram&&<div className="rs-chain-diagram"><ResearchIllustrations assets={chain.diagram.assets}/>
@@ -24,10 +26,10 @@ export function ResearchChainView({chain,href}:{chain:ResearchChain;href:(id:str
       <div>{!chain.diagram&&<p className="rs-scope-note">這條供應鏈尚無圖解，先以文字步驟說明交付順序。</p>}
         {chain.steps.length>0&&<ChainSteps steps={chain.steps} label="供應鏈步驟"/>}</div>
     </div>
-    <div className="rs-chain-products">{chain.steps.filter(step=>step.products.length).map(step=><div key={step.label} className="rs-chain-step">
-      <h3>{step.label}</h3>{step.products.map(product=><ProductCard key={product.id} product={product} href={href}/>)}</div>)}</div>
-    {chain.other_products.length>0&&<div className="rs-chain-step rs-chain-other"><h3>這條供應鏈的其他產品</h3>
-      {chain.other_products.map(product=><ProductCard key={product.id} product={product} href={href}/>)}</div>}
+    {groups.length>0&&<><h3 className="rs-chain-heading">產品與代表公司</h3><RepresentativeNote/></>}
+    {groups.map(group=><div key={group.label} className="rs-layer-group"><h4>{group.label}</h4>
+      {group.products.map(product=><ResearchEntry key={product.id} entry={product} href={href} open={open===product.id}
+        onToggle={()=>change({entry:open===product.id?null:product.id})}/>)}</div>)}
   </section>;
 }
 
@@ -44,20 +46,10 @@ export function ResearchChainStrip({chains,href}:{chains:ChainMembership[];href:
 
 export function ResearchCompanyChains({chains,href}:{chains:ChainMembership[];href:(id:string)=>string}){
   if(!chains.length)return null;
-  return <section className="rs-company-chains" aria-label="所屬供應鏈與產品"><h2>所屬供應鏈與產品</h2><ul>{chains.map(chain=><li key={chain.id}>
+  return <section className="rs-company-chains" aria-label="所屬供應鏈與產品"><h2>所屬供應鏈與產品</h2><RepresentativeNote/><ul>{chains.map(chain=><li key={chain.id}>
     <Link href={href(chain.id)}>{chain.name}</Link>
-    <span>{chain.products.length?'有產品證據：'+chain.products.map(product=>product.name).join('、'):'依既有環節角色列入，尚未核對產品證據'}</span>
+    {chain.products.length>0&&<span>代表產品：{chain.products.map((product,index)=><span key={product.id}>{index>0&&'、'}<Link href={href(product.id)}>{product.name}</Link></span>)}</span>}
   </li>)}</ul></section>;
-}
-
-export function ResearchChainIndex({release,href}:{release:string;href:(id:string)=>string}){
-  const result=useResearch<{items:ChainIndexItem[]}>(`/api/v2/chains?release_id=${release}`);
-  if(result.error)return <p role="alert">{result.error}</p>;
-  const items=result.data?.data.items;
-  if(!items)return <p role="status">正在讀取供應鏈…</p>;
-  // One grid keeps chains of the same segment next to each other without one-card rows.
-  const sorted=[...items].sort((a,b)=>(a.segments[0]?.name||'').localeCompare(b.segments[0]?.name||'','zh-Hant'));
-  return <div className="rs-chain-cards rs-chain-index">{sorted.map(chain=><ChainCard key={chain.id} chain={chain} href={href(chain.id)}/>)}</div>;
 }
 
 export function ChainCard({chain,href}:{chain:ChainIndexItem;href:string}){
