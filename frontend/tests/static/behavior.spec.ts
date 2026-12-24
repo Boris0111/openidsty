@@ -47,6 +47,24 @@ test('a shared entry link stays on the entry after the release is pinned in the 
   }
 });
 
+test('a product opens as an overview entry, from an old address and from a company, and Back returns', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 420});
+  const entry = page.locator('#entry-product-cold-plate'), summary = entry.locator('summary');
+  // As above: Next may scroll after the entry is shown, and only on some loads.
+  for (let load = 0; load < 4; load++) {
+    await page.goto('/next?focus=company-avc');
+    await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
+    if (load % 2) await page.locator('.rs-prose').getByRole('link', {name: '冷板', exact: true}).click();
+    else await page.goto('/next?focus=product-cold-plate');
+    await expect(page).toHaveURL(/entry=product-cold-plate/);
+    await expect(entry).toHaveAttribute('open', '');
+    await page.waitForTimeout(700);
+    await expect(summary).toBeInViewport();
+    await page.goBack();
+    await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
+  }
+});
+
 test('company comparison page and view are retired', async ({page}) => {
   expect((await page.goto('/compare'))?.status()).toBe(404);
   await page.goto('/next?view=compare&company_ids=company-tsmc,company-avc');

@@ -2,6 +2,7 @@
 import {useEffect,useState,ReactNode,useRef,Suspense} from 'react';
 import Link from 'next/link';
 import {usePathname,useSearchParams} from 'next/navigation';
+import {researchUrl} from '@/lib/research-navigation';
 import {useResearch,ResearchPage} from '@/lib/research-api';
 import {PUBLIC_SNAPSHOT,snapshotDate} from '@/lib/public-snapshot';
 
@@ -28,7 +29,7 @@ export function readerSection(pathname:string,params:URLSearchParams){
 /** Themes keep their judgment, indicator and version reading on the theme page; everything else opens in /next. */
 export function searchHref(id:string,release:string|null){
   if(id.startsWith('theme-'))return '/themes/'+encodeURIComponent(id.slice(6));
-  return '/next?'+new URLSearchParams({focus:id,...(release?{release_id:release}:{})});
+  return researchUrl(id,{release_id:release});
 }
 
 function Search() {
@@ -38,11 +39,11 @@ function Search() {
   const wrapper=useRef<HTMLDivElement>(null);
   useEffect(()=>{const timer=setTimeout(()=>setDebounced(query),200);return ()=>clearTimeout(timer)},[query]);
   // Clear only when the reader moves to another page; pinning release_id into the URL must not wipe typed text.
-  const page=pathname+'|'+params.get('focus')+'|'+params.get('view');
+  const page=pathname+'|'+params.get('focus')+'|'+params.get('view')+'|'+params.get('entry');
   useEffect(()=>setQuery(''),[page]);
   const result=useResearch<ResearchPage>(debounced.trim()?'/api/v2/search?'+new URLSearchParams({q:debounced,...(release?{release_id:release}:{})}):null);
   const items=query===debounced?result.data?.data.items:undefined;
-  return <div className="search" ref={wrapper}><label className="sr-only" htmlFor="research-search">搜尋公司、產品、環節或題材</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="research-search" placeholder="搜尋公司、產品、環節或題材" value={query} onChange={e=>setQuery(e.target.value)} aria-controls={query?'search-results':undefined} aria-expanded={Boolean(query)} onKeyDown={e=>{if(e.key==='Escape')setQuery('');if(e.key==='ArrowDown'&&items?.length){e.preventDefault();(wrapper.current?.querySelector('.search-results a') as HTMLElement)?.focus()}if(e.key==='Enter'&&items?.length){e.preventDefault();(wrapper.current?.querySelector('.search-results a') as HTMLElement)?.click()}}} autoComplete="off"/>{query&&<div id="search-results" className="search-results" aria-label="搜尋結果">{result.error?<p role="alert">搜尋暫時無法取得，請稍後再試。</p>:!items?<p role="status">搜尋中…</p>:items.map((item,i)=><Link key={item.id} href={searchHref(item.id,release)} onClick={()=>setQuery('')} onKeyDown={e=>{const links=wrapper.current?.querySelectorAll<HTMLAnchorElement>('.search-results a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();links?.[(i+(e.key==='ArrowDown'?1:-1)+(links?.length||0))%(links?.length||1)]?.focus()}if(e.key==='Escape'){setQuery('');wrapper.current?.querySelector('input')?.focus()}}}><strong>{item.name}</strong><span>{kindNames[item.kind]}　{item.summary}</span></Link>)}{items?.length===0&&<p>找不到結果，請試公司代號、產品或環節名稱。</p>}</div>}</div>
+  return <div className="search" ref={wrapper}><label className="sr-only" htmlFor="research-search">搜尋公司、產品、環節或題材</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="research-search" placeholder="搜尋公司、產品、環節或題材" value={query} onChange={e=>setQuery(e.target.value)} aria-controls={query?'search-results':undefined} aria-expanded={Boolean(query)} onKeyDown={e=>{if(e.key==='Escape')setQuery('');if(e.key==='ArrowDown'&&items?.length){e.preventDefault();(wrapper.current?.querySelector('.search-results a') as HTMLElement)?.focus()}if(e.key==='Enter'&&items?.length){e.preventDefault();(wrapper.current?.querySelector('.search-results a') as HTMLElement)?.click()}}} autoComplete="off"/>{query&&<div id="search-results" className="search-results" aria-label="搜尋結果">{result.error?<p role="alert">搜尋暫時無法取得，請稍後再試。</p>:!items?<p role="status">搜尋中…</p>:items.map((item,i)=><Link key={item.id} href={searchHref(item.id,release)} scroll={!item.id.startsWith('product-')} onClick={()=>setQuery('')} onKeyDown={e=>{const links=wrapper.current?.querySelectorAll<HTMLAnchorElement>('.search-results a');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();links?.[(i+(e.key==='ArrowDown'?1:-1)+(links?.length||0))%(links?.length||1)]?.focus()}if(e.key==='Escape'){setQuery('');wrapper.current?.querySelector('input')?.focus()}}}><strong>{item.name}</strong><span>{kindNames[item.kind]}　{item.summary}</span></Link>)}{items?.length===0&&<p>找不到結果，請試公司代號、產品或環節名稱。</p>}</div>}</div>
 }
 
 function Navigation() {

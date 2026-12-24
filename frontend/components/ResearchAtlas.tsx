@@ -23,8 +23,10 @@ function AtlasReading({atlas,href}:{atlas:Atlas;href:(id:string)=>string}){
   const market=MARKETS.some(([key])=>key&&key===params.get('market'))?params.get('market')!:'',query=params.get('q')||'';
   // The box owns its text: the URL follows each keystroke but arrives later, so only Back and Forward may write it back.
   const [typed,setTyped]=useState(query),composing=useRef(false);
+  // The entry the reader toggled here or reached with Back; any other change of address comes from a link to a product.
+  const settled=useRef(entry);
   useEffect(()=>{
-    const restore=()=>setTyped(new URLSearchParams(window.location.search).get('q')||'');
+    const restore=()=>{const query=new URLSearchParams(window.location.search);setTyped(query.get('q')||'');settled.current=query.get('entry')};
     window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);
   },[]);
   function search(value:string){change({q:value.trim()?value:null},true)}
@@ -43,6 +45,11 @@ function AtlasReading({atlas,href}:{atlas:Atlas;href:(id:string)=>string}){
     if(target&&document.getElementById('entry-'+target))show('entry-'+target);
     else if(current.get('layer'))show(current.get('layer')!);
   },[companies]);
+  useLayoutEffect(()=>{
+    if(entry===settled.current)return;
+    settled.current=entry;if(entry)show('entry-'+entry);
+  },[entry]);
+  function toggle(id:string,layer:string){const next=entry===id?null:id;settled.current=next;change(next?{entry:next,layer}:{entry:null})}
 
   // The layer row follows the reader's scroll position; an explicitly chosen last layer may never reach the reading line.
   const visible=layers.map(row=>row.id).join(' ');
@@ -68,7 +75,7 @@ function AtlasReading({atlas,href}:{atlas:Atlas;href:(id:string)=>string}){
 
   function choose(id:string){change({layer:id});show(id,true)}
   function switchMode(mode:string|null){setTyped(query);change({mode,layer:window.scrollY>READING_LINE?reading:layer})}
-  const products=new Set(atlas.layers.flatMap(row=>row.groups.flatMap(group=>group.products.map(product=>product.id)))).size;
+  const products=new Set(atlas.layers.flatMap(row=>row.groups.flatMap(group=>group.products.map(product=>product.id))));
 
   return <div className="rs-atlas" ref={root}>
     <div className="rs-atlas-top">
@@ -83,7 +90,8 @@ function AtlasReading({atlas,href}:{atlas:Atlas;href:(id:string)=>string}){
           onCompositionStart={()=>{composing.current=true}} onCompositionEnd={event=>{composing.current=false;search(event.currentTarget.value)}}/></label>
         <div role="group" aria-label="上市市場">{MARKETS.map(([key,label])=><button key={key} aria-pressed={market===key} onClick={()=>change({market:key})}>{label}</button>)}</div>
       </div>}
-      <p className="rs-atlas-count" role="status">{map?(query||market?`符合條件的公司 ${map.count} 家`:`共 ${map.count} 家公司`):`共 ${atlas.layers.length} 層、${products} 個產品`}</p>
+      <p className="rs-atlas-count" role="status">{map?(query||market?`符合條件的公司 ${map.count} 家`:`共 ${map.count} 家公司`):`共 ${atlas.layers.length} 層、${products.size} 個產品`}</p>
+      {!companies&&entry&&!products.has(entry)&&<p role="status">找不到這項產品，可能不在這個研究版本。可以從下方各層或搜尋重新選擇。</p>}
     </div>
     {map&&!map.layers.length?<div className="rs-atlas-empty"><p>{query||market?'沒有符合條件的公司。可以換個名稱、代號或市場再找一次。':'這個研究版本尚未列出代表公司。'}</p>
       {(query||market)&&<button onClick={()=>{setTyped('');change({q:null,market:null})}}>清除搜尋與篩選</button>}</div>
@@ -105,7 +113,7 @@ function AtlasReading({atlas,href}:{atlas:Atlas;href:(id:string)=>string}){
                 <CompanyButton href={href(company.id)} name={company.name} tickers={company.tickers} role={company.roles.join('、')}/></li>)}</ul></div>)
             :row.groups.map(group=><div key={group.label||REST_LABEL} className="rs-layer-group"><h4>{group.label||REST_LABEL}{group.note&&<small>{group.note}</small>}</h4>
               {group.products.map(product=><ResearchEntry key={product.id} entry={product} href={href} open={entry===product.id}
-                onToggle={()=>change(entry===product.id?{entry:null}:{entry:product.id,layer:row.id})}/>)}</div>)}
+                onToggle={()=>toggle(product.id,row.id)}/>)}</div>)}
           </section>)}</section>;
       })}</div>
     </div>}

@@ -1,6 +1,6 @@
 import {test,expect,type Page} from '@playwright/test';
 import {expectNoHorizontalOverflow} from './layout';
-import {atlasRoutes,oldAtlas} from './atlas-fixture';
+import {atlasRoutes,oldAtlas,release} from './atlas-fixture';
 
 const nav=(page:Page)=>page.getByRole('navigation',{name:'供應鏈層級'});
 const layer=(page:Page,name:string)=>page.getByRole('region',{name:new RegExp('^\\d+ '+name+'$')});
@@ -31,7 +31,8 @@ test('展開詞條依固定順序閱讀，重新整理、分享與返回都還�
   await expect(entry.locator('.rs-entry-summary')).toHaveText('HBM 高頻寬記憶體的一句話重點');
   await expect(entry.locator('h5')).toHaveText(['白話解釋','定義','為什麼重要','觀察重點','代表公司']);
   await expect(entry.locator('.rs-entry-companies li')).toHaveText(['合成韓廠HBM 堆疊','台積電base die 代工']);
-  await expect(entry.getByRole('link',{name:'閱讀產品頁：HBM 高頻寬記憶體'})).toHaveAttribute('href',/focus=product-hbm&/);
+  // The entry is the whole reading of a product: its only links are companies.
+  await expect(entry.getByRole('link')).toHaveCount(2);await expect(entry.locator('a:not(.company-button)')).toHaveCount(0);
   // Another entry replaces it without moving the row the reader clicked.
   await row(page,'product-ssd-controller').scrollIntoViewIfNeeded();
   const before=await top(page,'#entry-product-ssd-controller > summary');
@@ -159,4 +160,30 @@ test('手機只有層級列可以橫向捲動，且會把目前層帶進畫面',
   // The sticky row must not cover the heading it jumped to.
   const bar=await nav(page).boundingBox(),heading=await layer(page,'氣冷').locator('h3').boundingBox();expect(heading!.y).toBeGreaterThanOrEqual(bar!.y+bar!.height);
   expect(await page.evaluate(()=>[...document.querySelectorAll('.rs-atlas *')].filter(element=>element.scrollWidth>element.clientWidth+1&&/auto|scroll/.test(getComputedStyle(element).overflowX)).map(element=>element.className))).toEqual(['rs-atlas-nav']);
+});
+
+test('舊產品網址、站內產品連結與頁首搜尋都開啟詞條，返回不會回到舊網址',async({page})=>{
+  const requests:string[]=[];page.on('request',request=>requests.push(new URL(request.url()).pathname));
+  await atlasRoutes(page);
+  await page.route('**/api/v2/search?**',route=>route.fulfill({json:{release_id:release,schema_version:'research-v1',data:{has_more:false,next_cursor:null,
+    items:[{id:'product-ssd-controller',kind:'product',name:'SSD 控制器',summary:'',reviewed:null}]}}}));
+  const opened=async(id:string)=>{await expect(page.locator('#entry-'+id)).toHaveAttribute('open','');await expect(row(page,id)).toBeInViewport();await page.waitForTimeout(500);await expect(row(page,id)).toBeInViewport()};
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:844});
+    await page.goto('/next?focus=company-korea&release_id='+release);await expect(page.locator('h1')).toHaveText('合成韓廠');
+    await page.goto('/next?focus=product-hbm&release_id='+release+'&edge=old#claim-old');
+    await expect(page).toHaveURL('/next?entry=product-hbm&release_id='+release);await opened('product-hbm');
+    // From the overview itself, the header search moves to another entry.
+    const search=page.getByLabel('搜尋公司、產品、環節或題材');await search.fill('SSD');await page.locator('#search-results a').click();
+    await expect(page).toHaveURL(/entry=product-ssd-controller/);await opened('product-ssd-controller');await expect(search).toHaveValue('');
+    await page.goBack();await expect(page.locator('#entry-product-hbm')).toHaveAttribute('open','');
+    await page.goBack();await expect(page.locator('h1')).toHaveText('合成韓廠');
+  }
+  expect(requests.filter(path=>path.startsWith('/api/v2/products/'))).toEqual([]);
+});
+
+test('版本中沒有的產品說明找不到，總覽仍可閱讀',async({page})=>{
+  await atlasRoutes(page);await page.goto('/next?focus=product-gone&release_id='+release);
+  await expect(page.getByText('找不到這項產品',{exact:false})).toBeVisible();await expect(page.locator('.rs-entry')).toHaveCount(25);
+  await row(page,'product-hbm').click();await expect(page.getByText('找不到這項產品',{exact:false})).toHaveCount(0);
 });

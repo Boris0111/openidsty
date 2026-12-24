@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {openProduct} from './entry';
+import {openCompany} from './entry';
 test.skip(!process.env.RESEARCH_READER_E2E,'Use the optional isolated reader gateway explicitly');
 
 test('讀者入口能閱讀研究、圖解及公司，版本與網址留在讀者入口',async({page,baseURL})=>{
@@ -7,8 +7,7 @@ test('讀者入口能閱讀研究、圖解及公司，版本與網址留在讀�
   await expect(page.locator('h1')).toHaveText('供應鏈');
   await page.getByRole('link',{name:'圖解與研究：AI 機櫃液冷'}).click();
   await expect.poll(()=>page.locator('.rs-chain-diagram img').evaluate((element:HTMLImageElement)=>element.naturalWidth)).toBeGreaterThan(0);
-  await openProduct(page,'液冷冷板');
-  await page.locator('.rs-company-links a').filter({hasText:'雙鴻'}).click();
+  await openCompany(page,'液冷冷板','雙鴻');
   await expect(page.locator('.rs-detail > h2')).toHaveText('雙鴻');
   expect(new URL(page.url()).origin).toBe(new URL(baseURL!).origin);
   expect(new URL(page.url()).searchParams.get('release_id')).toBeTruthy();

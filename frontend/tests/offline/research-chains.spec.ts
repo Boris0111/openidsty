@@ -23,12 +23,11 @@ async function fixtures(page:Page){
     else if(path==='applications/application-two')data=detail('application-two','application','第二條合成供應鏈',{content:{question:'有圖解的供應鏈？'},
       chain:{question:'有圖解的供應鏈？',diagram:{concept:{id:'concept-sample',name:'合成概念'},assets:[{id:'asset-sample',url:'/api/v2/assets/sample',alt:'合成圖解',attribution:'合成'}]},...chainProducts}});
     else if(path.startsWith('assets/'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="180"/>'});
-    else if(path==='products/product-sample')data=detail('product-sample','product','合成產品',{trail,chains:[{id:'application-sample',name:'合成供應鏈',question:'熱怎麼送出去？',steps,products:[]}]});
+    else if(path==='roles/role-sample')data=detail('role-sample','role','合成角色頁',{trail,chains:[{id:'application-sample',name:'合成供應鏈',question:'熱怎麼送出去？',steps,products:[]}]});
     else if(path==='companies/company-sample')data=detail('company-sample','company','合成公司',{chains:[
       {id:'application-sample',name:'合成供應鏈',question:'熱怎麼送出去？',steps,products:[{id:'product-sample',name:'合成產品'}]},
       {id:'application-two',name:'第二條合成供應鏈',question:null,steps:[],products:[]}]});
     else if(path==='segments/segment-thermal')data=detail('segment-thermal','segment','散熱',{legacy_return:{url:'/?layer=ai-server&segment=thermal',label:'回到「散熱」產業地圖'}});
-    else if(path==='products/product-other')data=detail('product-other','product','其他合成產品');
     else return route.fulfill({status:404,json:{message:'找不到這筆研究。'}});
     await route.fulfill({json:{release_id:release,schema_version:'research-v1',data}}).catch(()=>{});
   });
@@ -50,14 +49,14 @@ for(const [id,question,diagram] of [['application-sample','熱怎麼送出去？
     const second=page.locator('#entry-product-other');await second.locator('summary').click();
     await expect(second.locator('h5')).toHaveText(['定義']);await expect(first).not.toHaveAttribute('open','');
     await expect(page.locator('body')).not.toContainText(/有產品證據|尚未核對/);
-    await second.getByRole('link',{name:/產品頁/}).click();await page.goBack();
-    await expect(second).toHaveAttribute('open','');await expect(second.locator('summary')).toBeInViewport();
+    await first.locator('summary').click();await first.getByRole('link',{name:/合成公司/}).click();await expect(page.locator('h1')).toHaveText('合成公司');await page.goBack();
+    await expect(first).toHaveAttribute('open','');await expect(first.locator('summary')).toBeInViewport();
   });
 }
 
-test('產品頁位置列標出所在步驟並回到供應鏈；公司頁獨立列出所屬供應鏈',async({page})=>{
+test('角色頁位置列標出所在步驟並回到供應鏈；公司頁獨立列出所屬供應鏈',async({page})=>{
   await fixtures(page);await page.setViewportSize({width:390,height:844});
-  await page.goto('/next?focus=product-sample&release_id='+release);
+  await page.goto('/next?focus=role-sample&release_id='+release);
   const strip=page.getByRole('complementary',{name:'所在供應鏈'});
   await expect(strip).toBeInViewport();await expect(strip.locator('[aria-current=step]')).toHaveText('取熱');
   await expect(strip.getByRole('link',{name:'看完整圖解與產品'})).toHaveAttribute('href',/focus=application-sample/);
@@ -66,7 +65,7 @@ test('產品頁位置列標出所在步驟並回到供應鏈；公司頁獨立�
   const chains=page.getByRole('region',{name:'所屬供應鏈與產品'});
   await expect(chains.getByRole('listitem')).toHaveCount(2);
   await expect(chains.getByRole('listitem').first()).toContainText('代表產品：合成產品');
-  await expect(chains.getByRole('link',{name:'合成產品'})).toHaveAttribute('href',/focus=product-sample/);
+  await expect(chains.getByRole('link',{name:'合成產品'})).toHaveAttribute('href',/\/next\?entry=product-sample&/);
   await expect(chains.getByRole('listitem').nth(1)).toHaveText('第二條合成供應鏈');
   await expect(chains).toContainText('不代表公司之間有具名供貨關係');
   await expect(page.locator('.rs-chain')).toHaveCount(0);await expect(page.getByRole('complementary',{name:'所在供應鏈'})).toHaveCount(0);

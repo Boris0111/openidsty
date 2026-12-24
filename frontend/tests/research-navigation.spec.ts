@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {openProduct} from './entry';
+import {openCompany} from './entry';
 import {readdirSync} from 'node:fs';
 import {mkdir} from 'node:fs/promises';
 import path from 'node:path';
@@ -36,10 +36,9 @@ test('地圖選散熱進入供應鏈、產品、公司，麵包屑回原地圖�
   await expect(page).toHaveURL(/focus=application-ai-rack-cooling/);await expect(page).toHaveURL(/from=/);
   await expect(page.locator('h1')).toHaveText('AI 機櫃的熱，怎麼送出去？');
   // Segment research now reads on the map; its /next address returns there.
-  await openProduct(page,'液冷冷板');
   const crumbs=page.getByRole('navigation',{name:'研究位置'});
-  await expect(crumbs.getByRole('link')).toHaveText(['產業地圖','散熱','AI 機櫃液冷']);
-  await page.locator('.rs-company-links a').filter({hasText:'雙鴻'}).click();await expect(page.locator('.rs-detail > h2')).toHaveText('雙鴻');
+  await expect(crumbs.getByRole('link')).toHaveText(['產業地圖','散熱']);
+  await openCompany(page,'液冷冷板','雙鴻');await expect(page.locator('.rs-detail > h2')).toHaveText('雙鴻');
   await expect(crumbs.getByRole('link')).toHaveText(['公司']);
   await page.goBack();await crumbs.getByRole('link',{name:'散熱'}).click();await expect(page).toHaveURL(/layer=ai-server&segment=thermal/);
   await expect(page.locator('.segment-heading h2')).toHaveText('散熱');
@@ -48,7 +47,7 @@ test('地圖選散熱進入供應鏈、產品、公司，麵包屑回原地圖�
 });
 
 test('真實圖的連線 URL、縮放平移與手機 resize',async({page,context})=>{
-  await mkdir(screenshots,{recursive:true});await page.setViewportSize({width:1440,height:1000});await page.goto('/next?focus=product-cold-plate');
+  await mkdir(screenshots,{recursive:true});await page.setViewportSize({width:1440,height:1000});await page.goto('/next?focus=company-auras');
   const picker=page.getByLabel('閱讀連線');await picker.selectOption({label:'雙鴻 — 液冷冷板（產品能力）'});
   await expect(page.getByRole('region',{name:'連線說明'})).toContainText('不指認交易客戶');
   const shared=await context.newPage();await shared.goto(page.url());await expect(shared.getByLabel('閱讀連線')).toHaveValue(await picker.inputValue());await shared.close();

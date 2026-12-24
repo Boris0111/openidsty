@@ -1,6 +1,5 @@
 'use client';
 import {useLayoutEffect,useRef} from 'react';
-import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 import type {AtlasEntry} from '@/lib/research-atlas';
 import {CompanyButton} from './CompanyButton';
@@ -42,7 +41,6 @@ export function ResearchEntry({entry,open,onToggle,href}:{entry:AtlasEntry;open:
       {entry.watch.length>0&&<section><h5>觀察重點</h5><ul>{entry.watch.map(item=><li key={item}>{item}</li>)}</ul></section>}
       {entry.companies.length>0&&<section><h5>代表公司</h5><ul className="rs-entry-companies company-buttons">{entry.companies.map(company=><li key={company.id}>
         <CompanyButton href={href(company.id)} name={company.name} role={company.role}/></li>)}</ul></section>}
-      <p><Link className="rs-entry-more" href={href(entry.id)}>閱讀產品頁：{entry.name}</Link></p>
     </div>
   </details>;
 }

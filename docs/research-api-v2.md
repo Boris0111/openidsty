@@ -9,7 +9,7 @@ Legacy `/api/*` 與新版 `/api/v2/*` 並存。新版使用獨立 reader pool、
 | `/api/v2/atlas` | 供應鏈分層總覽：一次回傳全部層級、分組、產品詞條與代表公司，供入口的圖鑑與公司地圖使用。欄位見下方「分層總覽」。固定 release 時長快取 |
 | `/api/v2/chains` | 每個應用視為一條供應鏈，回傳 id、名稱、摘要、`question`、步驟標籤、所屬環節與圖解資產（最多 200 筆）；可用 `segment=segment-…` 篩選，格式不符回 422。固定 release 時與目錄一樣長快取 |
 | `/api/v2/{companies,products,themes,concepts,research,applications,roles,segments}` | 目錄；limit 預設 50、最大 100，回 items／next_cursor／has_more；不依賴搜尋才找到物件 |
-| 上列清單加 `/{entity_id}` | 中文名、全文、研究條件、主張與來源、相關分類；沒有來源維護設定、raw payload 或技術待核對佇列 |
+| 上列清單加 `/{entity_id}` | 中文名、全文、研究條件、主張與來源、相關分類；沒有來源維護設定、raw payload 或技術待核對佇列。`products` 只供資料讀取與編輯預覽，讀者網站沒有產品頁：`/next?focus=product-…` 會轉到總覽的該詞條 `/next?entry=product-…` |
 | `/api/v2/resolve?kind=company&key=3324.TW` | 穩定 ID／舊 ticker／PRIVATE／舊環節與題材 ID；未知 404，多候選 409，禁止按名稱相近自動合併 |
 | `/api/v2/documents/{id}/revisions/{revision_id}` | 只讀被已發布研究引用的固定版本；回原 URL、文件性質、定位與必要摘錄，來源失效也保留已發布內容 |
 
@@ -21,7 +21,7 @@ Legacy `/api/*` 與新版 `/api/v2/*` 並存。新版使用獨立 reader pool、
 
 ## 代表公司
 
-供應鏈頁、總覽、產品頁、角色頁、公司頁與公司目錄的角色篩選都使用同一條合併規則（`research_v2.product_companies`）：
+供應鏈頁、總覽、角色頁、公司頁與公司目錄的角色篩選都使用同一條合併規則（`research_v2.product_companies`）：
 
 - 合併同版產品的產業列名（`listed-companies`）與供應能力（`offerings`），同一產品內依公司 ID 去重。
 - 先依列名的撰寫順序，再接只有能力證據的公司，依 ID 排序。

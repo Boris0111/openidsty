@@ -1,3 +1,12 @@
+/** Where a research object is read. Products have no page of their own: they open as an entry of the supply-chain overview. */
+export function researchUrl(id:string,query:Record<string,string|undefined|null>={}){
+  const {index,...rest}=query,product=id.startsWith('product-');
+  const params=new URLSearchParams(product?{entry:id}:{focus:id});
+  // The overview has no way back to a directory, so only object pages remember one.
+  for(const [key,value] of Object.entries(product?rest:{...rest,index}))if(value)params.set(key,value);
+  return '/next?'+params;
+}
+
 // Only the existing map's bounded selection is allowed as a return location.
 export function mapReturn(value:string|null):string|undefined{
   if(!value||!value.startsWith('/?')||value.length>600)return;

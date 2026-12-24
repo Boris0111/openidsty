@@ -6,7 +6,7 @@ import {useResearch,ResearchDetail,ResearchGraph} from '@/lib/research-api';
 import {ResearchNetwork} from './ResearchNetwork';
 import {ResearchDetailContent} from './ResearchDetailContent';
 import {ResearchDirectory,directoryView,directoryNames,DirectoryView} from './ResearchDirectory';
-import {mapReturn,directoryReturn} from '@/lib/research-navigation';
+import {mapReturn,directoryReturn,researchUrl} from '@/lib/research-navigation';
 import {ResearchEvents} from './ResearchEvents';
 import {EventTabs} from './EventTabs';
 import {useResearchManifest} from '@/lib/research-manifest';
@@ -17,11 +17,25 @@ import {ResearchAtlas} from './ResearchAtlas';
 import {ResearchChainStrip,ResearchChainView,ResearchCompanyChains} from './ResearchChain';
 import {PUBLIC_SNAPSHOT,snapshotDate} from '@/lib/public-snapshot';
 
-const collections:Record<string,string>={company:'companies',product:'products',segment:'segments',theme:'themes',role:'roles',concept:'concepts',application:'applications',research:'research'};
+const collections:Record<string,string>={company:'companies',segment:'segments',theme:'themes',role:'roles',concept:'concepts',application:'applications',research:'research'};
 // The public snapshot has no observations feed and no watchlist update checks.
 const serviceNames:Record<string,string>=PUBLIC_SNAPSHOT?{}:{observations:'傳聞觀察',watchlist:'此裝置收藏'};
 
-export function ResearchExplorer() {
+/** Addresses shared while products had their own page open the same product's entry, in the same release. */
+function ProductRedirect({id}:{id:string}){
+  const router=useRouter(),params=useSearchParams();
+  useEffect(()=>{
+    router.replace(researchUrl(id,{release_id:params.get('release_id'),from:mapReturn(params.get('from'))}),{scroll:false});
+  },[id,params,router]);
+  return <div className="research-service"><div className="rs-content"><p role="status">正在開啟圖鑑詞條…</p></div></div>;
+}
+
+export function ResearchExplorer(){
+  const params=useSearchParams(),focus=params.get('focus')||'';
+  return !params.has('view')&&focus.startsWith('product-')?<ProductRedirect id={focus}/>:<ResearchReading/>;
+}
+
+function ResearchReading() {
   const router=useRouter(),params=useSearchParams();
   const queryRelease=params.get('release_id'),focus=params.get('focus')||'',view=directoryView(params.get('view'));
   // Without a focus the reader starts from the supply-chain overview.
@@ -58,7 +72,7 @@ export function ResearchExplorer() {
   },[focus,view]);
   function viewHref(value:DirectoryView,filters:Record<string,string>={}){const query=new URLSearchParams({view:value,...(release?{release_id:release}:{}),...(from?{from}:{})});for(const [key,value] of Object.entries(filters))if(value)query.set(key,value);return '/next?'+query}
   const index=view?viewHref(view,Object.fromEntries(['market','role','category','cursor'].flatMap(key=>params.get(key)?[[key,params.get(key)!]]:[]))):directoryReturn(params.get('index'),release,from);
-  function href(id:string){return '/next?'+new URLSearchParams({focus:id,...(release?{release_id:release}:{}),...(from?{from}:{}),...(index?{index}:{})})}
+  function href(id:string){return researchUrl(id,{release_id:release,from,index})}
   function selectEdge(edge:string|null){const query=new URLSearchParams(params);if(edge)query.set('edge',edge);else query.delete('edge');router.push('/next?'+query,{scroll:false})}
   function navigate(id:string){router.push(href(id),{scroll:false});if(window.matchMedia('(max-width:800px)').matches)panel.current?.scrollIntoView({block:'start',behavior:'auto'})}
   const item=detail.data?.data;
@@ -88,7 +102,7 @@ export function ResearchExplorer() {
     <div className="rs-content">{!view&&!serviceView&&item&&<nav className="rs-breadcrumb" aria-label="研究位置"><ol>{crumbs.map(crumb=><li key={crumb.url}><Link href={crumb.url}>{crumb.label}</Link></li>)}<li aria-current="page">{item.name}</li></ol>{index&&<Link href={index}>回原目錄</Link>}</nav>}<div className="rs-intro"><div><h1>{title}</h1><p>{lead}</p></div><div className="rs-page-actions"><div>{serviceView!=='watchlist'&&<button onClick={()=>{navigator.clipboard?.writeText(window.location.href).then(()=>setCopied('連結已複製')).catch(()=>setCopied('可複製網址列分享'))}}>分享這份研究</button>}{!PUBLIC_SNAPSHOT&&<button onClick={refreshResearch} aria-busy={manifest.loading||manifest.refreshing}>檢查更新</button>}{item&&release&&!view&&!serviceView&&!chainsView&&!detail.loading&&<ResearchWatchButton key={item.id} kind={item.kind} id={item.id} name={item.name} release={release}/>}</div><span role="status">{copied}</span></div></div>
     {retired&&<aside className="rs-update" aria-label="研究版本已退場">
       <span>{PUBLIC_SNAPSHOT?`此公開版只收錄 ${snapshotDate()} 發布的研究版本。`:'這份固定版本已退場。'}</span>
-      {(!focus||replacement.data)&&<Link href={'/next?'+new URLSearchParams({...(view?{view}:focus?{focus}:{view:'chains'}),release_id:current!})}>
+      {(!focus||replacement.data)&&<Link href={'/next?'+new URLSearchParams({...(view?{view}:focus?{focus}:{view:'chains',...(params.get('entry')?{entry:params.get('entry')!}:{})}),release_id:current!})}>
         {PUBLIC_SNAPSHOT?'改看公開版本':'開啟新版研究'}
       </Link>}
       {focus&&replacement.error&&<Link href={'/next?'+new URLSearchParams({view:collection&&Object.hasOwn(directoryNames,collection)?collection:'chains',release_id:current!})}>前往新版目錄</Link>}
