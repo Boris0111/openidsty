@@ -99,8 +99,8 @@ test('公司地圖四種市場篩選、無結果與一鍵清除',async({page})=>
   await atlasRoutes(page);await page.goto('/next?mode=companies');
   const market=(name:string)=>page.getByRole('group',{name:'上市市場'}).getByRole('button',{name,exact:true});
   const names=async()=>[...new Set(await cards(page).locator('strong').allTextContents())].sort();
-  await market('台股').click();await expect(page.getByText('符合條件的公司 2 家')).toBeVisible();expect(await names()).toEqual(['合成台廠','台積電'].sort());
-  await market('美股').click();await expect(page.getByText('符合條件的公司 2 家')).toBeVisible();expect(await names()).toEqual(['合成美廠','台積電'].sort());
+  await market('台股').click();await expect(page.getByText('符合條件的公司 2 家')).toBeVisible();await expect.poll(names).toEqual(['合成台廠','台積電'].sort());
+  await market('美股').click();await expect(page.getByText('符合條件的公司 2 家')).toBeVisible();await expect.poll(names).toEqual(['合成美廠','台積電'].sort());
   await market('海外與未上市').click();await expect(market('海外與未上市')).toHaveAttribute('aria-pressed','true');
   await expect(cards(page).locator('strong')).toHaveText(['合成韓廠','合成未上市']);
   await page.getByLabel('搜尋公司',{exact:true}).fill('台積電');
