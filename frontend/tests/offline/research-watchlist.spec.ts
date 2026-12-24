@@ -43,7 +43,7 @@ test('既有的產品收藏保留並開啟圖鑑詞條',async({page})=>{
   await page.addInitScript(k=>localStorage.setItem(k,JSON.stringify({schema_version:2,targets:[{kind:'product',id:'product-sample',name:'合成冷板',seen:{research:'p1',values:null,events:0}}]})),key);
   await page.goto('/next?view=watchlist&release_id='+shown);
   const product=card(page,'合成冷板');await expect(product).toContainText('研究無變更');
-  await expect(product.getByRole('link',{name:'合成冷板'})).toHaveAttribute('href','/next?entry=product-sample&release_id='+shown);
+  await expect(product.getByRole('link',{name:'合成冷板'})).toHaveAttribute('href','/next?entry=product-sample&release_id='+shown+'#entry-product-sample');
   await product.getByRole('button',{name:'移除收藏'}).click();await expect(product).toHaveCount(0);
 });
 

@@ -65,6 +65,27 @@ test('a product opens as an overview entry, from an old address and from a compa
   }
 });
 
+test('the header search and a link after an earlier visit both land on the entry', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 420});
+  const entry = page.locator('#entry-product-cold-plate'), summary = entry.locator('summary');
+  const landed = async () => {
+    await expect(entry).toHaveAttribute('open', '');
+    // Next's own scroll runs a moment later and used to pull the static build back to the top.
+    await page.waitForTimeout(1000);
+    await expect(summary).toBeInViewport();
+  };
+  await visit(page, '/next');
+  const search = page.getByLabel('搜尋公司、產品、環節或題材');
+  await search.fill('冷板');
+  await page.locator('#search-results a[href*="entry=product-cold-plate"]').click();
+  await landed();
+  await search.fill('奇鋐');
+  await page.locator('#search-results a').first().click();
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
+  await page.locator('.rs-prose').getByRole('link', {name: '冷板', exact: true}).click();
+  await landed();
+});
+
 test('company comparison page and view are retired', async ({page}) => {
   expect((await page.goto('/compare'))?.status()).toBe(404);
   await page.goto('/next?view=compare&company_ids=company-tsmc,company-avc');

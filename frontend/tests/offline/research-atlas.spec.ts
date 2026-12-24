@@ -172,7 +172,7 @@ test('舊產品網址、站內產品連結與頁首搜尋都開啟詞條，返�
     await page.setViewportSize({width,height:844});
     await page.goto('/next?focus=company-korea&release_id='+release);await expect(page.locator('h1')).toHaveText('合成韓廠');
     await page.goto('/next?focus=product-hbm&release_id='+release+'&edge=old#claim-old');
-    await expect(page).toHaveURL('/next?entry=product-hbm&release_id='+release);await opened('product-hbm');
+    await expect(page).toHaveURL('/next?entry=product-hbm&release_id='+release+'#entry-product-hbm');await opened('product-hbm');
     // From the overview itself, the header search moves to another entry.
     const search=page.getByLabel('搜尋公司、產品、環節或題材');await search.fill('SSD');await page.locator('#search-results a').click();
     await expect(page).toHaveURL(/entry=product-ssd-controller/);await opened('product-ssd-controller');await expect(search).toHaveValue('');

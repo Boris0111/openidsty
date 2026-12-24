@@ -4,7 +4,8 @@ export function researchUrl(id:string,query:Record<string,string|undefined|null>
   const params=new URLSearchParams(product?{entry:id}:{focus:id});
   // The overview has no way back to a directory, so only object pages remember one.
   for(const [key,value] of Object.entries(product?rest:{...rest,index}))if(value)params.set(key,value);
-  return '/next?'+params;
+  // Next scrolls after a navigation, in the static build even with scroll={false}; the anchor makes it land on the entry too.
+  return '/next?'+params+(product?'#entry-'+encodeURIComponent(id):'');
 }
 
 // Only the existing map's bounded selection is allowed as a return location.
