@@ -26,7 +26,7 @@ gaps:
 
 製造二極體、整流器與保護元件。主要產品類別：[整流與保護元件](/next?focus=product-rectifier-protection)。
 
-依既有環節角色列入的代表公司：[強茂](/next?focus=company-2481-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

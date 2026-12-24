@@ -26,7 +26,7 @@ gaps:
 
 自行設計並對外銷售 AI 加速器與配套軟體平台。主要產品類別：[AI GPU 加速器](/next?focus=product-ai-gpu-accelerator)。
 
-依既有環節角色列入的代表公司：[輝達](/next?focus=company-nvda)、[超微](/next?focus=company-amd)、[英特爾](/next?focus=company-intc)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

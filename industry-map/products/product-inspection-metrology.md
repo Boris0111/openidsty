@@ -17,10 +17,38 @@ bottlenecks:
 - 檢測時間
 substitution-limits:
 - 不能由製程設備出貨直接推估
+atlas:
+  name-en: Inspection and metrology equipment
+  plain: 晶圓廠的品檢員。有的找出刮痕、灰塵等缺陷，有的測量線寬、厚度和對位有沒有偏差，讓工程師及早修正。
+  why: 晶圓要經過很多道工序，問題愈晚發現，報廢的成本就愈高。新製程剛開始量產時檢查最頻繁，良率穩定後會減少一些；先進封裝也開始需要晶圓等級的檢查，帶來新的用途。
+  watch:
+  - 新製程量產初期的檢測強度
+  - 先進封裝的檢測需求
+  - 電子束與光學檢測的分工
+  - 出口管制對出貨地區的影響
+listed-companies:
+- company: company-klac
+  role: 檢測與量測設備
+  source:
+    source-id: klac-10k-fy2026
+    url: https://www.sec.gov/Archives/edgar/data/319201/000031920126000027/klac-20260630.htm
+    checked: '2026-12-24'
+- company: company-onto
+  role: 量測與檢測設備
+  source:
+    source-id: onto-product-lineup
+    url: https://ontoinnovation.com/products
+    checked: '2026-12-24'
+- company: company-amat
+  role: 量測與檢測設備
+  source:
+    source-id: amat-annual-report-2025
+    url: https://www.sec.gov/Archives/edgar/data/6951/000119312526027318/d54380dars.pdf
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -33,4 +61,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[量測與檢測](/next?focus=role-process-control)。依既有環節角色列入的代表公司：[科磊](/next?focus=company-klac)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[量測與檢測](/next?focus=role-process-control)。公司與各自的角色見本頁的「代表公司」。

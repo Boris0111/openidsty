@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-6643-two
 kind: company
 name-zh: M31
-aliases: []
+aliases:
+- M31 Technology
+- 円星科技
 summary: M31在EDA 工具與矽智財環節的角色包括介面矽智財。
 legacy-keys:
 - 6643.TWO

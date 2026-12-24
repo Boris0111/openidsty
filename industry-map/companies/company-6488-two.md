@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-6488-two
 kind: company
 name-zh: 環球晶
-aliases: []
+aliases:
+- 環球晶圓
+- GlobalWafers
 summary: 環球晶在半導體材料環節的角色包括矽晶圓。
 legacy-keys:
 - 6488.TWO

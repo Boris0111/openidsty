@@ -26,7 +26,7 @@ gaps:
 
 授權嵌入式非揮發記憶體、安全與相關 IP。主要產品類別：[嵌入式記憶體與安全 IP](/next?focus=product-nvm-security-ip)。
 
-依既有環節角色列入的代表公司：[力旺](/next?focus=company-3529-two)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

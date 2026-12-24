@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-3583-tw
 kind: company
 name-zh: 辛耘
-aliases: []
+aliases:
+- 辛耘企業
+- Scientech
 summary: 辛耘在半導體設備環節的角色包括濕製程設備與代理。
 legacy-keys:
 - 3583.TW

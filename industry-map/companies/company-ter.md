@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-ter
 kind: company
 name-zh: 泰瑞達
-aliases: []
+aliases:
+- Teradyne
 summary: 泰瑞達在測試與探針環節的角色包括測試機台。
 legacy-keys:
 - TER

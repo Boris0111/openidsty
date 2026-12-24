@@ -26,7 +26,7 @@ gaps:
 
 設計 NAND 快閃記憶體控制晶片並提供模組方案。主要產品類別：[SSD 控制晶片](/next?focus=product-ssd-controller)。
 
-依既有環節角色列入的代表公司：[群聯](/next?focus=company-8299-two)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

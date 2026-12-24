@@ -26,7 +26,7 @@ gaps:
 
 建置並出租 AI 算力的雲端業者。主要產品類別：[GPU 雲端租用](/next?focus=product-gpu-cloud-service)。
 
-依既有環節角色列入的代表公司：[甲骨文](/next?focus=company-orcl)、[CoreWeave](/next?focus=company-crwv)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

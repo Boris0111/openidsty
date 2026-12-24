@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-amat
 kind: company
 name-zh: 應用材料
-aliases: []
+aliases:
+- Applied Materials
 summary: 應用材料在半導體設備環節的角色包括薄膜與蝕刻設備。
 legacy-keys:
 - AMAT

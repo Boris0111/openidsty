@@ -26,7 +26,7 @@ gaps:
 
 製造伺服器滑軌與理線機構。主要產品類別：[伺服器滑軌](/next?focus=product-server-slide-rail)。
 
-依既有環節角色列入的代表公司：[川湖](/next?focus=company-2059-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

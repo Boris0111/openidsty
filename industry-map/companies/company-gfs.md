@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-gfs
 kind: company
 name-zh: 格羅方德
-aliases: []
+aliases:
+- GlobalFoundries
 summary: 格羅方德在晶圓代工環節的角色包括特殊製程代工。
 legacy-keys:
 - GFS

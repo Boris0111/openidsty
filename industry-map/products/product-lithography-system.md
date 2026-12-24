@@ -17,10 +17,38 @@ bottlenecks:
 - 交機與安裝時程
 substitution-limits:
 - 不同世代平台不能互相替代
+atlas:
+  name-en: Lithography system
+  plain: 晶片廠的超精密投影機。它把光罩上的電路圖縮小，用光印到塗了感光液的晶圓上。光的波長愈短，能印的線就愈細。
+  why: 電路能做多細，主要由曝光設備決定。最先進的機台零件來自很多專業供應商，組裝和裝機都要很久，晶圓廠必須提早下單。機台到貨時間會直接限制新產能什麼時候能開出來。
+  watch:
+  - 高數值孔徑 EUV 機台的量產導入
+  - 主要晶圓廠的下單與裝機時程
+  - 出口管制範圍的變動
+  - 成熟製程與封裝用曝光機的需求
+listed-companies:
+- company: company-asml
+  role: EUV 曝光設備
+  source:
+    source-id: asml-euv-technical
+    url: https://www.asml.com/en/products/euv-lithography-systems
+    checked: '2026-10-16'
+- company: company-7731-t
+  role: 半導體曝光設備
+  source:
+    source-id: nikon-semiconductor-lithography
+    url: https://www.nikon.com/business/semi/
+    checked: '2026-12-24'
+- company: company-7751-t
+  role: KrF 與封裝用曝光設備
+  source:
+    source-id: canon-semiconductor-lithography
+    url: https://global.canon/en/product/indtech/semicon/
+    checked: '2026-12-24'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -33,4 +61,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[微影曝光](/next?focus=role-lithography)。依既有環節角色列入的代表公司：[艾司摩爾](/next?focus=company-asml)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[微影曝光](/next?focus=role-lithography)。公司與各自的角色見本頁的「代表公司」。

@@ -26,7 +26,7 @@ gaps:
 
 製造高多層伺服器電路板。主要產品類別：[伺服器多層電路板](/next?focus=product-server-multilayer-pcb)。
 
-依既有環節角色列入的代表公司：[金像電](/next?focus=company-2368-tw)、[健鼎](/next?focus=company-3044-tw)、[TTM Technologies](/next?focus=company-ttmi)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

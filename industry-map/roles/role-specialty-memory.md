@@ -26,7 +26,7 @@ gaps:
 
 製造利基型 DRAM、NOR／NAND 等特殊用途記憶體。主要產品類別：[利基型記憶體](/next?focus=product-specialty-memory)。
 
-依既有環節角色列入的代表公司：[華邦電](/next?focus=company-2344-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

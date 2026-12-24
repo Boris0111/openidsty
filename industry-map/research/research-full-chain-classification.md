@@ -31,7 +31,7 @@ related-ids:
 claims: []
 gaps:
 - status: not-researched
-  reason: 代表公司依既有環節角色列入分類；具體產品能力見公司概覽所引的主張與來源。
+  reason: 代表公司依公開產業資料列入分類；具體產品能力見公司概覽所引的主張與來源。
 ---
 
 ## 研究問題

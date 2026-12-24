@@ -26,7 +26,7 @@ gaps:
 
 製造在晶圓上成膜與蝕刻圖案的設備。主要產品類別：[沉積與蝕刻設備](/next?focus=product-deposition-etch-tool)。
 
-依既有環節角色列入的代表公司：[應用材料](/next?focus=company-amat)、[科林研發](/next?focus=company-lrcx)、[東京威力科創](/next?focus=company-8035-t)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

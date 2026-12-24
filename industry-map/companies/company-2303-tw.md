@@ -3,7 +3,10 @@ schema-version: research-v1
 entity-id: company-2303-tw
 kind: company
 name-zh: 聯電
-aliases: []
+aliases:
+- 聯華電子
+- UMC
+- United Microelectronics
 summary: 聯電在晶圓代工環節的角色包括成熟製程代工。
 legacy-keys:
 - 2303.TW

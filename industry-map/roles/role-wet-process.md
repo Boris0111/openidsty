@@ -26,7 +26,7 @@ gaps:
 
 製造以化學液處理晶圓的清洗與濕式設備。主要產品類別：[濕製程設備](/next?focus=product-wet-process-tool)。
 
-依既有環節角色列入的代表公司：[弘塑](/next?focus=company-3131-two)、[辛耘](/next?focus=company-3583-tw)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

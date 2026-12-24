@@ -26,7 +26,7 @@ gaps:
 
 製造把冷卻液分配到各伺服器的歧管。主要產品類別：[機櫃歧管](/next?focus=product-rack-manifold)。
 
-依既有環節角色列入的代表公司：[雙鴻](/next?focus=company-auras)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

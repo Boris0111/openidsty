@@ -26,7 +26,7 @@ gaps:
 
 製造 DRAM 堆疊並與 base die、封裝共同交付 HBM。主要產品類別：[HBM 高頻寬記憶體](/next?focus=product-hbm-stack)。
 
-依既有環節角色列入的代表公司：[SK 海力士](/next?focus=company-000660-ks)、[三星電子](/next?focus=company-005930-ks)、[美光](/next?focus=company-mu)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

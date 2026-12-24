@@ -26,7 +26,7 @@ gaps:
 
 設計延伸電訊號距離的重定時、橋接晶片、智慧線纜模組與主動電纜。主要產品類別：[重定時與橋接晶片](/next?focus=product-retimer)、[智慧線纜模組](/next?focus=product-smart-cable-module)、[主動電纜](/next?focus=product-active-electrical-cable)。
 
-依既有環節角色列入的代表公司：[Credo](/next?focus=company-crdo)、[Astera Labs](/next?focus=company-alab)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

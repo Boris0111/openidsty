@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-lin
 kind: company
 name-zh: 林德
-aliases: []
+aliases:
+- Linde
+- Linde plc
 summary: 林德在半導體材料環節的角色包括特殊氣體。
 legacy-keys:
 - LIN

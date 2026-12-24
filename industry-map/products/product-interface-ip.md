@@ -17,10 +17,38 @@ bottlenecks:
 - 客戶導入
 substitution-limits:
 - 不同供應商 IP 不能直接替換
+atlas:
+  name-en: High-speed interface IP
+  plain: 已經設計好的晶片對外溝通模組。設計公司買來放進自己的晶片，就能使用 PCIe、HBM 等標準介面，不必從零開始畫。
+  why: 介面規格每次提速，類比電路都要重新設計，還要在每一種製程上實際做出來驗證。自己做要花很多時間，介面出錯會讓整顆晶片不能用，所以很多公司寧可買已驗證過的版本，先把力氣放在自己的核心功能。
+  watch:
+  - 新一代介面標準的推出時間
+  - 在最先進製程完成矽驗證的進度
+  - 小晶片互連標準的採用
+  - 授權金與量產權利金的比例
+listed-companies:
+- company: company-snps
+  role: 高速介面 IP
+  source:
+    source-id: synopsys-interface-ip
+    url: https://www.synopsys.com/designware-ip/interface-ip.html
+    checked: '2026-12-24'
+- company: company-cdns
+  role: 高速介面與記憶體介面 IP
+  source:
+    source-id: cdns-annual-report-2025
+    url: https://www.sec.gov/Archives/edgar/data/813672/000119312526124276/d934634dars.pdf
+    checked: '2026-12-24'
+- company: company-6643-two
+  role: 高速介面與基礎元件 IP
+  source:
+    source-id: m31-ip-technical
+    url: https://www.m31tech.com/products/
+    checked: '2026-10-16'
 claims: []
 gaps:
 - status: not-researched
-  reason: 尚待核對各公司在此產品類別的交付範圍及直接來源；列名來自既有環節角色。
+  reason: 尚未逐家核對各公司在此產品類別的料號、交付範圍與客戶認證。
 ---
 
 ## 定義與用途
@@ -33,4 +61,4 @@ gaps:
 
 ## 供應角色與公司
 
-屬於[介面矽智財](/next?focus=role-interface-ip)。依既有環節角色列入的代表公司：[M31](/next?focus=company-6643-two)、[新思](/next?focus=company-snps)。列名依既有環節角色，仍需直接來源核對各公司的產品交付範圍。
+屬於[介面矽智財](/next?focus=role-interface-ip)。公司與各自的角色見本頁的「代表公司」。

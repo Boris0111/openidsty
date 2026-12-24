@@ -26,7 +26,7 @@ gaps:
 
 設計板端電壓調節、電源管理晶片與電源模組。主要產品類別：[電源管理與電壓調節晶片](/next?focus=product-pmic-voltage-regulator)、[高密度電源模組](/next?focus=product-power-module)。
 
-依既有環節角色列入的代表公司：[芯源系統](/next?focus=company-mpwr)、[Vicor](/next?focus=company-vicr)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

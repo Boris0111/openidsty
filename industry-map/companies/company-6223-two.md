@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-6223-two
 kind: company
 name-zh: 旺矽
-aliases: []
+aliases:
+- 旺矽科技
+- MPI Corporation
 summary: 旺矽在測試與探針環節的角色包括探針卡與測試設備。
 legacy-keys:
 - 6223.TWO

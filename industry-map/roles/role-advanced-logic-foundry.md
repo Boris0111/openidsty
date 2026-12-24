@@ -26,7 +26,7 @@ gaps:
 
 依客戶設計以先進節點製造邏輯晶圓。主要產品類別：[先進邏輯晶圓](/next?focus=product-advanced-logic-wafer)。
 
-依既有環節角色列入的代表公司：[台積電](/next?focus=company-tsmc)、[三星電子](/next?focus=company-005930-ks)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

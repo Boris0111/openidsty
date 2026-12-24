@@ -15,6 +15,8 @@ LAYERS = [
     ('供電', 'application-ai-rack-power'), ('液冷', 'application-ai-rack-cooling'),
     ('氣冷', 'application-server-air-cooling'), ('晶片設計', 'application-chip-design'),
     ('晶圓製造', 'application-chip-manufacturing'), ('晶片測試', 'application-chip-test')]
+# Products without a free public source for any company: {'product-id': 'reason'}. Agree each one with the maintainer.
+EXCEPTIONS = {}
 
 
 def frontmatter(folder):
@@ -28,7 +30,9 @@ class AtlasContentTests(unittest.TestCase):
     def setUpClass(cls):
         cls.applications, cls.products = frontmatter('applications'), frontmatter('products')
         cls.children, cls.parents = {}, {}
-        for edge in legacy.load_yaml((MAP / 'research-relations.yaml').read_text(encoding='utf-8'))['taxonomy']:
+        relations = legacy.load_yaml((MAP / 'research-relations.yaml').read_text(encoding='utf-8'))
+        cls.offered = {offering['product'] for offering in relations['offerings']}
+        for edge in relations['taxonomy']:
             cls.children.setdefault(edge['parent'], set()).add(edge['child'])
             cls.parents.setdefault(edge['child'], set()).add(edge['parent'])
 
@@ -50,6 +54,13 @@ class AtlasContentTests(unittest.TestCase):
         owned = [product for key in self.applications for product in self.below(key) & set(self.products)]
         self.assertEqual(len(owned), 71)
         self.assertEqual(sorted(owned), sorted(self.products))
+
+    def test_every_product_has_an_entry_and_a_representative_company(self):
+        incomplete = {key for key, item in self.products.items()
+                      if not item.get('atlas') or not (item.get('listed-companies') or key in self.offered)}
+        self.assertEqual(sorted(incomplete - set(EXCEPTIONS)), [], 'products without atlas text or a representative company')
+        self.assertEqual(sorted(set(EXCEPTIONS) - incomplete), [], 'exceptions that are no longer needed')
+        self.assertTrue(all(reason.strip() for reason in EXCEPTIONS.values()), 'every exception needs a reason')
 
     def test_layers_one_to_nine_are_ai_server_and_the_rest_semiconductor(self):
         ai_server = {'segment-' + path.stem for path in (MAP / 'ai-server').glob('*.md')}

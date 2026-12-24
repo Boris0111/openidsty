@@ -3,7 +3,8 @@ schema-version: research-v1
 entity-id: company-entg
 kind: company
 name-zh: 恩特格里斯
-aliases: []
+aliases:
+- Entegris
 summary: 恩特格里斯在半導體材料環節的角色包括製程材料與過濾。
 legacy-keys:
 - ENTG

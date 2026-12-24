@@ -8,6 +8,38 @@
 - 「來源支持的內容與限制」寫的是實際查閱的段落，沒有讀過的部分會標明。
 - 查閱日沿用既有來源登錄的日期；本次新登錄的來源為 2026-12-24。
 
+## 查過但沒有列名
+
+| 產品 | 公司 | 原因 |
+|---|---|---|
+| 矽晶圓 | 中美晶（5483） | 原角色頁曾列名，但官網產品頁只看到太陽能矽晶圓；半導體矽晶圓由子公司環球晶提供，因此只列環球晶。公司頁保留。 |
+| 液對液 CDU | 台達電（2308）、奇鋐（3017） | 年報都提到 CDU，但沒有說明是液對液型，先不列入這個限定液對液的產品。 |
+| 變壓器 | 士林電機（1503） | 交易所資訊只寫重電機械類，沒有找到指明變壓器產品的可讀來源。 |
+| 測試座 | 旺矽（6223） | 只找到探針卡的來源。 |
+
+## 證據較弱、建議優先複核
+
+- 世芯、嘉晶、晶心科、京元電，以及穎崴的探針卡：來源是交易所公司資訊的「主要經營業務」，只支持業務範圍，不支持特定產品規格。
+- 健鼎、聯茂、強茂、順達、台達電風扇、華城：來源是官網產品分類，沒有指明資料中心或伺服器型號的規格。
+- AI 整櫃、品牌伺服器的列名公司與 Nebius：來源是 NVIDIA 新聞稿的合作夥伴名單，屬預定推出產品，不支持出貨量。
+
+## 完整性與例外
+
+71 個產品都有圖鑑文案與至少一家列名公司，目前沒有例外。`tests/test_atlas_content.py` 要求例外必須具名並附理由；逐一移除 71 個詞條的文案或公司時，測試都會失敗並指出該產品。
+
+## 通讀記錄（2026-12-24）
+
+對 71 個詞條的 `plain`、`why`、`watch` 逐條檢查：
+
+| 檢查 | 做法 | 結果 |
+|---|---|---|
+| 當下數值 | 掃描所有數字，再逐條閱讀 | 只剩「2.5D」這個技術名稱；自動測試設備的測試時間已改成不寫時間 |
+| 無來源的客戶、量產、市佔敘述 | 掃描公司名稱與份額、供應商家數等用語，再逐條閱讀 | 文案沒有出現公司名稱。改寫交換器晶片、高速銅箔基板、磷化銦雷射晶片、嵌入式記憶體與安全 IP、載板增層介電膜的 5 句 |
+| 與產品定義、交付邊界矛盾 | 對照每個產品的 `definition` 與 `boundary` | 未發現矛盾 |
+| 參考站文字 | 與 learninvest.co/industry 公開頁面比對連續 10 字以上的相同文字 | 沒有重疊 |
+
+限制：參考站的完整圖鑑屬付費內容，沒有讀取，因此只比對公開頁面；詞條文字均為自行撰寫。`why` 是機制說明，未逐句附來源，需要引用的事實仍以 `claims` 為準。
+
 ## 逐筆清單
 
 ### 1. 算力需求（2 個產品）
@@ -205,3 +237,68 @@
 | 伺服器散熱風扇 | 奇鋐（3017.TW） | 散熱風扇 | [`avc-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3017&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書（115 年股東會，114 年度年報 2025_3017_20260602F04.pdf）；以 pdftotext 讀取全文，引用印刷頁碼並註 PDF 頁。 |
 | 均熱板與氣冷模組 | 奇鋐（3017.TW） | 均熱板與氣冷模組 | [`avc-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3017&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書（115 年股東會，114 年度年報 2025_3017_20260602F04.pdf）；以 pdftotext 讀取全文，引用印刷頁碼並註 PDF 頁。 |
 | 均熱板與氣冷模組 | 雙鴻（3324.TW） | 均熱板與散熱模組 | [`auras-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3324&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書清單（115 年股東會，114 年度年報 2025_3324_20260521F04.pdf，2026-04-30 上傳）；以 pdftotext 讀取全文。頁碼以年報印刷頁碼為準，另註 PDF 頁。 |
+
+### 10. 晶片設計（4 個產品）
+
+| 產品 | 公司 | 列名角色 | 來源 | 查閱日 | 來源支持的內容與限制 |
+|---|---|---|---|---|---|
+| EDA 軟體 | 新思（SNPS） | 設計實作與簽核軟體 | [`synopsys-eda-implementation`](https://www.synopsys.com/implementation-and-signoff.html) | 2026-12-24 | 已讀數位實作與簽核工具分類；只支持產品線存在。 |
+| EDA 軟體 | 益華（CDNS） | 客製與數位設計軟體 | [`cdns-annual-report-2025`](https://www.sec.gov/Archives/edgar/data/813672/000119312526124276/d934634dars.pdf) | 2026-12-24 | SEC EDGAR 原文；擷取後查閱業務說明的客製與數位設計、簽核與 IP 段落，未讀財務報表附註。 |
+| EDA 軟體 | 西門子（SIE.DE） | 設計與驗證軟體 | [`siemens-eda-products`](https://eda.sw.siemens.com/en-US/) | 2026-12-24 | 已讀 EDA 產品分類；只支持產品線存在。 |
+| 高速介面 IP | 新思（SNPS） | 高速介面 IP | [`synopsys-interface-ip`](https://www.synopsys.com/designware-ip/interface-ip.html) | 2026-12-24 | 已讀高速介面 IP 分類；未核對特定製程的矽驗證狀態。 |
+| 高速介面 IP | 益華（CDNS） | 高速介面與記憶體介面 IP | [`cdns-annual-report-2025`](https://www.sec.gov/Archives/edgar/data/813672/000119312526124276/d934634dars.pdf) | 2026-12-24 | SEC EDGAR 原文；擷取後查閱業務說明的客製與數位設計、簽核與 IP 段落，未讀財務報表附註。 |
+| 高速介面 IP | M31（6643.TWO） | 高速介面與基礎元件 IP | [`m31-ip-technical`](https://www.m31tech.com/products/) | 2026-10-16 | 公開產品入口可讀；本輪不據入口推定特定 PDK 的 silicon-proven 狀態或授權條款。 |
+| 嵌入式記憶體與安全 IP | 力旺（3529.TWO） | 嵌入式記憶體與 PUF 安全 IP | [`ememory-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3529&year=115&mtype=F&) | 2026-12-24 | 公開資訊觀測站電子書（2025_3529_20260609F04.pdf）；以 pdftotext 擷取後查閱嵌入式非揮發性記憶體與 PUF 安全矽智財段落。 |
+| 處理器 IP | 安謀（ARM） | 伺服器處理器核心 IP | [`arm-neoverse-v3`](https://www.arm.com/products/silicon-ip-cpu/neoverse/neoverse-v3) | 2026-12-24 | 已讀基礎設施用處理器核心 IP 說明；效能敘述未採用。 |
+| 處理器 IP | 晶心科（6533.TW） | 嵌入式處理器核心 IP | [`twse-andes-company-6533`](https://www.twse.com.tw/pdf/ch/6533_ch.pdf) | 2026-12-24 | 只用主要經營業務（嵌入式微處理器核心智財）；股價欄位未採用。 |
+
+### 11. 晶圓製造（11 個產品）
+
+| 產品 | 公司 | 列名角色 | 來源 | 查閱日 | 來源支持的內容與限制 |
+|---|---|---|---|---|---|
+| 先進邏輯晶圓 | 台積電（2330.TW） | 先進製程晶圓代工 | [`tsmc-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2330&year=115&mtype=F&) | 2026-10-18 | 公開資訊觀測站電子書（115 年股東會，114 年度年報 2025_2330_20260604F04.pdf）；此版為跨頁排版（每個 PDF 頁含兩個印刷頁），以 pdftotext 閱讀順序模式重新擷取，引用 PDF 頁碼與章節。財務報表另冊，未讀。 |
+| 先進邏輯晶圓 | 三星電子（005930.KS） | 先進製程晶圓代工 | [`samsung-foundry-advanced-node`](https://semiconductor.samsung.com/foundry/process-technology/advanced-node/) | 2026-12-24 | 已讀先進製程服務說明；良率與客戶未載明。 |
+| 先進邏輯晶圓 | 英特爾（INTC） | 先進製程與晶圓代工 | [`intel-foundry-process`](https://www.intel.com/content/www/us/en/foundry/process.html) | 2026-12-24 | 已讀製程技術與代工服務說明；外部客戶採用未載明。 |
+| 塗佈顯影設備 | 東京威力科創（8035.T） | 塗佈顯影設備 | [`tel-product-lineup`](https://www.tel.com/product/) | 2026-12-24 | 已讀塗佈顯影、成膜與蝕刻設備分類；只支持產品線存在。 |
+| 塗佈顯影設備 | SCREEN（7735.T） | 塗佈顯影設備 | [`screen-spe-products`](https://www.screen.co.jp/spe/en/products) | 2026-12-24 | 已讀清洗、濕式蝕刻與塗佈顯影設備分類；只支持產品線存在。 |
+| 沉積與蝕刻設備 | 應用材料（AMAT） | 沉積與蝕刻設備 | [`amat-annual-report-2025`](https://www.sec.gov/Archives/edgar/data/6951/000119312526027318/d54380dars.pdf) | 2026-12-24 | SEC EDGAR 原文；擷取後查閱半導體系統部門說明，涵蓋沉積、蝕刻、量測與檢測。未讀完整財報。 |
+| 沉積與蝕刻設備 | 科林研發（LRCX） | 沉積與蝕刻設備 | [`lrcx-10k-fy2026`](https://www.sec.gov/Archives/edgar/data/707549/000070754926000037/lrcx-20260628.htm) | 2026-12-24 | SEC EDGAR 原文；擷取後查閱沉積、蝕刻與清洗的業務說明，未讀完整財報。 |
+| 沉積與蝕刻設備 | 東京威力科創（8035.T） | 成膜與蝕刻設備 | [`tel-product-lineup`](https://www.tel.com/product/) | 2026-12-24 | 已讀塗佈顯影、成膜與蝕刻設備分類；只支持產品線存在。 |
+| 過濾與純化材料 | 恩特格里斯（ENTG） | 過濾與純化產品 | [`entegris-materials-technical`](https://www.entegris.com/en/home/our-science/by-solution-area/contamination-control.html) | 2026-10-16 | 已讀 purification／filtration 與 contamination control 範圍；廠商能力描述不等於指定客戶材料認證。 |
+| 量測與缺陷檢測設備 | 科磊（KLAC） | 檢測與量測設備 | [`klac-10k-fy2026`](https://www.sec.gov/Archives/edgar/data/319201/000031920126000027/klac-20260630.htm) | 2026-12-24 | SEC EDGAR 原文；擷取後查閱檢測與量測的業務說明，未讀完整財報。 |
+| 量測與缺陷檢測設備 | Onto Innovation（ONTO） | 量測與檢測設備 | [`onto-product-lineup`](https://ontoinnovation.com/products) | 2026-12-24 | 已讀量測與檢測產品分類；只支持產品線存在。 |
+| 量測與缺陷檢測設備 | 應用材料（AMAT） | 量測與檢測設備 | [`amat-annual-report-2025`](https://www.sec.gov/Archives/edgar/data/6951/000119312526027318/d54380dars.pdf) | 2026-12-24 | SEC EDGAR 原文；擷取後查閱半導體系統部門說明，涵蓋沉積、蝕刻、量測與檢測。未讀完整財報。 |
+| 微影曝光設備 | 艾司摩爾（ASML） | EUV 曝光設備 | [`asml-euv-technical`](https://www.asml.com/en/products/euv-lithography-systems) | 2026-10-16 | 已讀 NXE／EXE 及 numerical aperture 分工；預期時程不是每家晶圓廠已驗收證據。 |
+| 微影曝光設備 | Nikon（7731.T） | 半導體曝光設備 | [`nikon-semiconductor-lithography`](https://www.nikon.com/business/semi/) | 2026-12-24 | 已讀半導體曝光設備產品分類；未核對光源種類與節點規格。 |
+| 微影曝光設備 | Canon（7751.T） | KrF 與封裝用曝光設備 | [`canon-semiconductor-lithography`](https://global.canon/en/product/indtech/semicon/) | 2026-12-24 | 已讀 KrF 與先進封裝用曝光機的產品名稱；未核對規格與客戶。 |
+| 成熟與特殊製程晶圓 | 聯電（2303.TW） | 成熟與特殊製程代工 | [`umc-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=2303&year=115&mtype=F&) | 2026-12-24 | 公開資訊觀測站電子書（2025_2303_20260527F04.pdf）；以 pdftotext 擷取後查閱晶圓代工與特殊製程段落，未讀財報附註。 |
+| 成熟與特殊製程晶圓 | 格羅方德（GFS） | 特殊製程代工 | [`gf-feature-rich-cmos`](https://gf.com/technology-platforms/feature-rich-cmos/) | 2026-12-24 | 已讀 Feature-rich CMOS 平台與應用說明；未載明客戶。 |
+| 成熟與特殊製程晶圓 | 世界先進（5347.TWO） | 八吋特殊製程代工 | [`vis-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=5347&year=115&mtype=F&) | 2026-12-24 | 公開資訊觀測站電子書（2025_5347_20260528F04.pdf）；以 pdftotext 擷取後查閱八吋晶圓代工與電源管理段落。 |
+| 成熟與特殊製程晶圓 | 力積電（6770.TW） | 成熟製程與記憶體代工 | [`psmc-foundry-services`](https://www.powerchip.com/en-global/services/foundry-services) | 2026-12-24 | 已讀代工服務項目；未載明客戶與產能。 |
+| 成熟與特殊製程晶圓 | 中芯國際（0981.HK） | 晶圓代工 | [`smic-foundry-platforms`](https://www.smics.com/en/) | 2026-12-24 | 已讀晶圓代工與類比、電源、嵌入式記憶體等平台；未載明節點良率。 |
+| 光阻 | 東京應化（4186.T） | 半導體光阻 | [`tok-photoresist-products`](https://www.tok.co.jp/eng/products/semiconductor-pre) | 2026-12-24 | 已讀半導體前段用光阻分類；只支持產品線存在。 |
+| 光阻 | JSR | 半導體光阻 | [`jsr-electronic-materials`](https://www.jsr.co.jp/jsr_e/products/em/) | 2026-12-24 | 已讀微影材料產品分類。公司已於 2024 年下市，因此不列代號。 |
+| 光阻 | 信越化學（4063.T） | 半導體光阻 | [`shinetsu-electronics-materials`](https://www.shinetsu.co.jp/en/products/electronics-materials/) | 2026-12-24 | 已讀矽晶圓與光阻產品分類；只支持產品線存在。 |
+| 矽晶圓 | 信越化學（4063.T） | 半導體矽晶圓 | [`shinetsu-electronics-materials`](https://www.shinetsu.co.jp/en/products/electronics-materials/) | 2026-12-24 | 已讀矽晶圓與光阻產品分類；只支持產品線存在。 |
+| 矽晶圓 | SUMCO（3436.T） | 半導體矽晶圓 | [`sumco-products`](https://www.sumcosi.com/english/products/) | 2026-12-24 | 已讀矽晶圓產品分類；只支持產品線存在。 |
+| 矽晶圓 | 環球晶（6488.TWO） | 半導體矽晶圓 | [`globalwafers-products`](https://www.sas-globalwafers.com/en/products/) | 2026-12-24 | 已讀拋光、磊晶、退火與擴散晶圓分類；只支持產品線存在。 |
+| 製程特殊氣體 | 林德（LIN） | 電子產業用氣體 | [`linde-electronics-gases`](https://www.linde-gas.com/en/industries/electronics/index.html) | 2026-12-24 | 已讀電子產業用氣體與濕式化學品說明；未載明客戶。 |
+| 濕製程設備 | 弘塑（3131.TWO） | 濕製程設備 | [`gptc-wet-process`](https://www.gptc.com.tw/) | 2026-12-24 | 已讀濕製程設備產品說明；未載明客戶。 |
+| 濕製程設備 | 辛耘（3583.TW） | 自製濕製程設備 | [`scientech-wet-process`](https://www.scientech.com.tw/) | 2026-12-24 | 已讀自製濕製程設備說明；代理產品未列入。 |
+| 濕製程設備 | SCREEN（7735.T） | 晶圓清洗設備 | [`screen-spe-products`](https://www.screen.co.jp/spe/en/products) | 2026-12-24 | 已讀清洗、濕式蝕刻與塗佈顯影設備分類；只支持產品線存在。 |
+
+### 12. 晶片測試（4 個產品）
+
+| 產品 | 公司 | 列名角色 | 來源 | 查閱日 | 來源支持的內容與限制 |
+|---|---|---|---|---|---|
+| 自動測試設備 | 泰瑞達（TER） | 自動測試設備 | [`teradyne-slt-technical`](https://www.teradyne.com/2026/08/24/slt-in-the-ai-era-validating-reliability-at-scale/) | 2026-10-16 | 已讀 SLT 與 ATE 互補、電力／熱與互連失效範圍；未核實所有廠商客戶或收入。 |
+| 自動測試設備 | 愛德萬測試（6857.T） | SoC 測試系統 | [`advantest-v93000`](https://www.advantest.com/en/products/semiconductor-test-system/soc/v93000/) | 2026-12-24 | 已讀 SoC 測試平台說明；客戶與份額未採用。 |
+| 晶片測試服務 | 京元電（2449.TW） | 積體電路測試服務 | [`twse-kyec-company-2449`](https://www.twse.com.tw/pdf/ch/2449_ch.pdf) | 2026-12-24 | 只用主要經營業務（含積體電路測試）；股價欄位未採用。 |
+| 晶片測試服務 | 欣銓（3264.TWO） | 晶圓測試 | [`ardentec-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=3264&year=115&mtype=F&) | 2026-12-24 | 公開資訊觀測站電子書（2025_3264_20260528F04.pdf）；以 pdftotext 擷取後查閱晶圓測試服務段落。 |
+| 晶片測試服務 | 日月光投控（3711.TW） | 封裝與測試服務 | [`ase-20f-2025`](https://www.sec.gov/Archives/edgar/data/1122411/000119312526135585/d50802d20f.htm) | 2026-10-18 | SEC EDGAR 原文，申報日 2026-04-01、期間 2025-12-31；已讀 Item 3 風險、Item 4 業務與 Item 5 營運結果相關段落。中文股東會年報已下載，但 112 頁中 98 頁因字型編碼無法擷取文字，改以 20-F 為主。 |
+| 晶片測試服務 | 力成（6239.TW） | 封裝與測試服務 | [`pti-annual-report-2025`](https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=6239&year=115&mtype=F&) | 2026-10-19 | 公開資訊觀測站電子書（115 年股東會，114 年度年報）；以 pdftotext 讀取全文，引用印刷頁碼並註 PDF 頁（PDF 頁減 4）；營業比重與進銷貨表以 -table 模式核對。 |
+| 晶片測試服務 | 艾克爾（AMKR） | 封裝與測試服務 | [`amkr-10k-2025`](https://www.sec.gov/Archives/edgar/data/1047127/000104712726000014/amkr-20251231.htm) | 2026-10-19 | SEC EDGAR 原文，申報日 2026-02-20、期間 2025-12-31；已讀 Item 1、1A 與 MD&A 相關段落。 |
+| 探針卡 | 旺矽（6223.TWO） | 探針卡 | [`mpi-probe-card`](https://www.mpi-corporation.com/probecard/) | 2026-12-24 | 已讀探針卡產品分類；只支持產品線存在。 |
+| 探針卡 | FormFactor（FORM） | 探針卡 | [`form-10k-2025`](https://www.sec.gov/Archives/edgar/data/1039399/000103939926000009/form-20251227.htm) | 2026-12-24 | SEC EDGAR 原文；擷取後查閱探針卡業務說明，未讀完整財報。 |
+| 探針卡 | 穎崴（6515.TW） | 探針卡 | [`twse-winway-company-6515`](https://www.twse.com.tw/pdf/ch/6515_ch.pdf) | 2026-12-24 | 只用主要經營業務（半導體測試介面、探針卡、溫控模組）；股價欄位未採用。 |
+| 測試座 | 穎崴（6515.TW） | 封裝測試座 | [`winway-package-test-socket`](https://www.winwayglobal.com/en/products/package) | 2026-12-24 | 已讀 HyperSocket 與同軸測試座產品說明；未載明客戶。 |

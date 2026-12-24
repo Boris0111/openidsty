@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-0981-hk
 kind: company
 name-zh: 中芯國際
-aliases: []
+aliases:
+- SMIC
+- 中芯
 summary: 中芯國際在晶圓代工環節的角色包括成熟製程代工。
 legacy-keys:
 - 0981.HK

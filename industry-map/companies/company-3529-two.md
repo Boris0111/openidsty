@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-3529-two
 kind: company
 name-zh: 力旺
-aliases: []
+aliases:
+- 力旺電子
+- eMemory
 summary: 力旺在EDA 工具與矽智財環節的角色包括記憶體矽智財授權。
 legacy-keys:
 - 3529.TWO

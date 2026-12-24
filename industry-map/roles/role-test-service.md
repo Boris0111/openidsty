@@ -26,7 +26,7 @@ gaps:
 
 以測試機台執行 wafer sort、final test 等測試服務。主要產品類別：[晶片測試服務](/next?focus=product-chip-test-service)。
 
-依既有環節角色列入的代表公司：[京元電](/next?focus=company-2449-tw)、[欣銓](/next?focus=company-3264-two)。
+公司與各自的產品見本頁的「代表公司」。
 
 ## 採用條件與限制
 

@@ -3,7 +3,9 @@ schema-version: research-v1
 entity-id: company-3436-t
 kind: company
 name-zh: SUMCO
-aliases: []
+aliases:
+- 勝高
+- SUMCO Corporation
 summary: SUMCO在半導體材料環節的角色包括矽晶圓。
 legacy-keys:
 - 3436.T
