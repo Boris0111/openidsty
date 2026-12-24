@@ -21,7 +21,7 @@ def wrapped_http_error():
 ])
 def test_failed_attempt_is_classified_and_recovery_clears_diagnostic(db, error, kind, status, http_status):
     definitions = register_sources(db)
-    definition = next(d for d in definitions if d['id'] == 'ir-tsmc')
+    definition = next(d for d in definitions if d['id'] == 'ir-delta')
     companies = list(db.scalars(select(Company)))
     def success(*args): return [], []
     ingest_one(db, definition, None, companies, success)

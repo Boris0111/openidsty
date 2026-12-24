@@ -21,7 +21,7 @@ INFLIGHT=('queued','running','deferred')
 
 def interval(definition):
     return 24 if definition.get('kind')=='revenue' or definition['adapter'] in (
-        'sec-facts','aaon-metrics','tsmc-metrics','technical-documents') else 1
+        'sec-submissions','sec-facts','aaon-metrics','tsmc-metrics','technical-documents') else 1
 
 
 def refresh_registry(engine):

@@ -7,6 +7,7 @@ from sqlalchemy import text
 from app.source_http import SourceHttp,SourceDeferred,RetryExhausted,RequestBudget,check_url,retry_after
 from app.source_updates import queue,process,get_job,interval
 from app.source_ingestion import nature
+from app.research_http import ResearchError
 from app.models import Event
 from test_research_auth import owner,login,ORIGIN
 
@@ -74,7 +75,18 @@ def test_official_report_rumor_and_frequency_are_distinct():
     assert nature({'type':'filings'},event)=='official'
     event.title='具名公司發布產品';assert nature({'type':'industry_media'},event)=='report'
     assert interval({'adapter':'tw','kind':'revenue'})==24
-    assert interval({'adapter':'sec-submissions'})==1
+    assert interval({'adapter':'sec-submissions'})==interval({'adapter':'sec-facts'})==24
+    assert interval({'adapter':'rss'})==interval({'adapter':'tw','kind':'announcements'})==1
+
+
+def test_never_successful_sources_are_kept_as_manual_entries():
+    from app.registry import source_definitions
+    from app.source_updates import describe_capabilities
+    definitions={row['id']:row for row in source_definitions([])}
+    for sid in ('ir-nvidia','ir-tsmc','tsmc-node-metrics'):
+        assert definitions[sid]['adapter']=='manual' and not describe_capabilities(definitions[sid])['can_refresh']
+        with pytest.raises(ResearchError) as refused:queue(None,definitions[sid])
+        assert refused.value.code=='source-manual-only'
 
 
 @pytest.fixture

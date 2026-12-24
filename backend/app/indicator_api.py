@@ -50,6 +50,7 @@ def indicators_payload(session,theme,limit=12,reference=None,context=None,histor
         warning=source.error if source and source.status in ('failed','partial','configuration_required') else None
         if not source:gaps.append('來源尚未註冊')
         if warning:gaps.append(f'來源 {sid}：{warning}')
+        if definition.kind=='direct' and source and source.status=='manual':gaps.append(f'來源 {sid}：人工維護，不自動擷取')
         if definition.kind=='proxy':gaps.append('代理總營收未提供題材專屬收入')
         previous=current[current.index(latest)+1] if latest and current.index(latest)+1<len(current) else None
         history_q=select(IndicatorObservation).where(IndicatorObservation.indicator_id==definition.id).order_by(IndicatorObservation.period_end.desc(),IndicatorObservation.revision.desc(),IndicatorObservation.id.desc())
