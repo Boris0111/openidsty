@@ -99,7 +99,13 @@ Copy-Item .claude/settings.local.json .work/worktrees/<change-name>/.claude/  # 
 
 原因：`openspec list` 掃描的是目前目錄的 `openspec/changes/`，不看 git。留在主 checkout 的未追蹤副本不會被 archive 或 merge 清掉，會一直顯示成進行中、任務全未勾選。已經在主 checkout 寫了檔案時，用 `git switch -c <change-name>` 開 branch 並 commit，切回 main 後用 `git worktree add .work/worktrees/<change-name> <change-name>` 接續，不要手動複製到 worktree。
 
-**先驗證、再 merge**：change 的 tasks 全部勾完（包括演練環境的實機驗證）並在 branch 上 archive 之後，PR 才交給維護者 merge；還有未驗證的 task 時不要建議 merge。
+**先驗證、再 merge**：以下條件全部符合時，agent 可自行 merge PR，不需等維護者審查（2026-12-25 維護者授權）；任一項不符就不要 merge，也不要建議 merge。
+
+- change 的 tasks 全部勾完（包括演練環境的實機驗證與維護者的閱讀驗收），並已在 branch 上 archive。
+- branch 已包含最新的 `origin/main`。
+- CI 全部通過。
+
+授權只限 merge PR。部署正式服務、發布研究、更新公開網站，以及不經 PR 直接 push 到 `main`，仍要先徵得維護者同意。
 
 - **merge 前**：需要實機的驗證從該 PR 的 worktree 在演練環境進行（`scripts/research_drill.py`，見 `docs/research-deployment.md`「合併前演練」）。不切換主 checkout，也不讓正式服務執行未 merge 的程式碼。
 - **merge 後**：維護者依 `docs/research-deployment.md` 從部署目錄部署，部署紀錄的 smoke 結果就是紀錄。只有正式環境才有的行為（例如重開機後排程恢復）在部署後核對，記在 `docs/research-acceptance.md`。這份紀錄從 `origin/main` 另建 worktree 撰寫，當天送進 main，不要留成未提交的修改。
