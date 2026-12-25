@@ -56,6 +56,23 @@ for (const tab of tabs) {
     }
   });
 
+  test(`${tab.name}: Back returns to the event that was being read`, async ({page}) => {
+    await visit(page, tab.url);
+    await page.getByRole('button', {name: '載入更多'}).click();
+    await expect(rows(page)).toHaveCount(tab.events.length);
+    const link = rows(page).last().locator('.event-links a').first();
+    await link.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(1000);
+    await link.click();
+    await expect(page).not.toHaveURL(/\/events/);
+    await page.goBack();
+    await expect(rows(page)).toHaveCount(tab.events.length);
+    await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - before)).toBeLessThan(5);
+    await filter(page).selectOption({label: '液冷'});
+    await expect(page).toHaveURL(tab.filtered);
+  });
+
   test(`${tab.name}: a shared filter address reads the same, and other dates are named`, async ({page}) => {
     await visit(page, tab.url + (tab.url.includes('?') ? '&' : '?') + 'entity=segment-foundry');
     await expect(filter(page)).toHaveValue('segment-foundry');
@@ -129,6 +146,25 @@ test('paused events say so, and other pages still read', async ({page}) => {
   }
   await page.getByRole('navigation', {name: '主要導覽'}).getByRole('link', {name: '題材'}).click();
   await expect(page.getByRole('link', {name: /液冷/}).first()).toBeVisible();
+});
+
+test('returning to the page reads the file again: withdrawn events go, a failed read keeps what was read', async ({page}) => {
+  const themes = page.getByRole('navigation', {name: '主要導覽'}).getByRole('link', {name: '題材'});
+  await visit(page, '/events');
+  await themes.click();
+  await expect(page).toHaveURL('/themes');
+  await page.route('**/feed/events.json', route => route.fulfill({status: 503, body: ''}));
+  const failed = page.waitForResponse('**/feed/events.json');
+  await page.goBack();
+  await failed;
+  await expect(rows(page)).toHaveCount(30);
+  await expect(page.getByText('事件暫時無法讀取')).toHaveCount(0);
+  await themes.click();
+  await expect(page).toHaveURL('/themes');
+  await serve(page, {paused: true, as_of: null, reported: [], observations: []});
+  await page.goBack();
+  await expect(page.getByText('事件目前暫停提供')).toBeVisible();
+  await expect(rows(page)).toHaveCount(0);
 });
 
 test('a filter without events, and a group without events, are different messages', async ({page}) => {

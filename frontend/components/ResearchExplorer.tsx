@@ -70,8 +70,9 @@ function ResearchReading() {
   const panel=useRef<HTMLElement>(null),previous=useRef<string|null>(null);
   const [copied,setCopied]=useState('');
   // Pinning the release only rewrites the address. A router navigation here can scroll the static build back to the top.
+  // After Back the address already belongs to the previous page while this one is still mounted; leave it alone.
   useEffect(()=>{
-    if(!queryRelease&&manifest.data){const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);window.history.replaceState(null,'','/next?'+next+window.location.hash)}
+    if(!queryRelease&&manifest.data&&window.location.pathname==='/next'){const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);window.history.replaceState(null,'','/next?'+next+window.location.hash)}
   },[queryRelease,manifest.data,params]);
   useEffect(()=>{
     const selection=view?'view:'+view:focus||'chains';

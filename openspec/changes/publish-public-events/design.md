@@ -126,6 +126,7 @@ Windows 工作 `IndustryFlow Public Events Update`：每天 07:30 起每 2 小�
 - 新增 `frontend/public-app/events/page.tsx`。`build-static.mjs` 先移除 `EXCLUDED`，再把 `public-app/` 疊上去，所以本機服務沒有這個頁面，公開版也沒有本機事件頁的程式。建置後確認 `events.html` 存在、`events/` 底下沒有詳情頁，其餘排除檢查不變。
 - 元件 `PublicEvents.tsx` 同時服務兩個分頁：`/events` 與 `/events?view=observations`。沿用 `EventTabs` 的外觀與名稱，連結改為公開版網址。
 - 列表依日期新到舊，每次顯示 30 則，「載入更多」續讀。「環節或題材」篩選寫入 `?entity=<id>`，切換分頁時保留。選項取兩組事件實際出現的環節與題材。
+- 返回清單時回到原閱讀位置：已載入的則數寫入 `?shown=<n>`（取代目前的瀏覽紀錄，不新增一筆），讀過的事件檔在同一次瀏覽期間留在記憶體，返回時立即顯示，再重新讀取一次。重新讀到的內容取代舊的，所以停用來源仍會生效；重新讀取失敗時保留已讀到的內容。
 - 站內連結使用既有的導覽網址函式。事件檔的 `release_id` 與建置時的版本不同時，分類只顯示文字，不做成連結。
 - 狀態分四種：讀取失敗（附重試）、暫停提供、篩選後無結果、超過 48 小時未更新的提示。過時以讀者裝置時間與 `as_of` 比較。
 - `/next?view=observations` 在公開版轉到傳聞分頁。`Shell.tsx` 的公開版導覽只排除「收藏」。
