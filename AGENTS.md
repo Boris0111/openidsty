@@ -89,6 +89,7 @@ npm.cmd run openspec -- list --specs            # 已歸檔的主 specs
 ```powershell
 git fetch --prune
 git worktree add -b <change-name> .work/worktrees/<change-name> origin/main
+Copy-Item .claude/settings.local.json .work/worktrees/<change-name>/.claude/  # 本機設定（hook、connectors）不會自動帶進 worktree
 ```
 
 - propose 完先單獨 commit 規劃文件（`docs: propose <change-name>`），再結束 session 或開始 apply。
