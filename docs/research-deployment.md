@@ -329,7 +329,7 @@ python scripts/research_drill.py public-events --site <網站輸出>            
   npm run build:static -- --snapshot ../public-snapshot/<release_id>
   cd ..
   python scripts/research_drill.py public-events --site frontend/out
-  python scripts/research_drill.py public-events --disable technews
+  python scripts/research_drill.py public-events --disable semiengineering
   ```
 
 - **`build --commit`**：只建 image，例如預先建好要演練回退的舊版本。

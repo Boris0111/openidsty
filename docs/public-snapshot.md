@@ -211,6 +211,7 @@ Unregister-ScheduledTask -TaskName "IndustryFlow Public Events Update"
 ```
 
 - **停用**：用上一次匯出的事件重新組成，所以 Docker 沒開、正式服務停止或回退期間都能執行。它先保存停用清單，再更新網站。訊息顯示「公開網站還沒更新」時，事件仍在公開網站上，排除問題後重新執行同一個指令。
+- **來源 ID** 以 `data/public-event-sources.yaml` 的 `approved` 為準，一次停用一個。同一個網站可能有多個 ID：科技新報要求移除時，`technews-semiconductor`、`technews-components`、`technews-server`、`technews-energy` 四個都要停用。
 - **全部停用**：事件頁顯示暫停提供，其餘頁面不變。`--enable all` 會清空停用清單，先前單獨停用的來源也會恢復。
 - **恢復**：會重新匯出事件，需要正式服務在運行。只能恢復核准清單內的來源。
 - **永久移除來源**：先停用，再經 PR 從 `data/public-event-sources.yaml` 的 `approved` 移除。核准清單包在 API image 內，新增或移除都要部署正式服務後才生效。

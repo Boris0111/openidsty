@@ -213,6 +213,19 @@ class DocumentedCommandTests(unittest.TestCase):
                     seen.add(match.group(1))
         self.assertLessEqual({'public-snapshot', 'public-site-deploy', 'public-events-update', 'status'}, seen)
 
+    def test_documented_sources_can_be_disabled(self):
+        approved = lab.public_site.approved_sources(ROOT / 'data/public-event-sources.yaml')
+        named = set()
+        for name in ('docs/public-snapshot.md', 'docs/research-deployment.md'):
+            text = (ROOT / name).read_text(encoding='utf-8')
+            named |= set(re.findall(r'--(?:disable|enable) ([a-z][a-z0-9-]*)', text)) - {'all'}
+        self.assertTrue(named)
+        self.assertLessEqual(named, approved)
+        # One publisher can hold several IDs; the page must name them all, or a removal request is only half done.
+        guide = (ROOT / 'docs/public-snapshot.md').read_text(encoding='utf-8')
+        self.assertEqual({item for item in approved if item.startswith('technews-')},
+                         set(re.findall(r'`(technews-[a-z-]+)`', guide)))
+
 
 if __name__ == '__main__':
     unittest.main()
