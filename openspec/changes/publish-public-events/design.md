@@ -48,7 +48,7 @@
 
 ### D2. 匯出與組成分成兩段
 
-1. **匯出（容器內）**：新模組 `backend/app/public_events.py`，由部署中的 API image 以一次性容器執行，只掛載輸出目錄，做法同 `public-snapshot`。參數是公開網站的 `release_id` 與核准來源 ID。輸出依來源分組的本機檔 `public-snapshot/events/export.json`，欄位已是公開允許的欄位，另附各來源的 `last_success` 與被略過來源的則數。
+1. **匯出（容器內）**：新模組 `backend/app/public_events.py`，由部署中的 API image 以一次性容器執行，只掛載輸出目錄，做法同 `public-snapshot`。參數是公開網站的 `release_id`；核准來源由容器讀 image 內的 `data/public-event-sources.yaml`，因為部署目錄的 Python 只有標準函式庫，不能解析 YAML。輸出依來源分組的本機檔 `public-snapshot/events/export.json`，欄位已是公開允許的欄位，另附各來源的 `last_success` 與被略過來源的則數。
 2. **組成（host 端純函式）**：`scripts/public_site.py` 讀 `export.json`，扣除停用來源，產生 `events.json`，再逐層核對允許清單。
 
 SQL 只選取需要的欄位，不讀 `body`。收錄條件：`lifecycle='published'`、`routine=false`、日期在 60 天內且不晚於現在、至少一個環節或題材 `direct`、來源在核准清單。連結以公開網站的 `release_id` join `research.entity_snapshots`，輸出 `direct` 與 `mention`；`background` 是統計背景，不輸出。任一連結為 `rumor` 的事件只進 `observations`。
@@ -70,10 +70,11 @@ SQL 只選取需要的欄位，不讀 `body`。收錄條件：`lifecycle='publis
 
 ### D5. 底稿與每日更新
 
-`public_site.py` 維護兩個檔案，都在部署目錄且被 Git 忽略：
+`public_site.py` 維護三個檔案，都在部署目錄且被 Git 忽略：
 
-- `deployments/public-site.json`：目前底稿的路徑、`release_id`、內容 digest（相對路徑與 SHA-256 的排序清單再雜湊）、commit、登記時間。
-- `deployments/public-events-log.jsonl`：每次執行的時間、動作、結果、則數、`as_of`、部署 ID、撤下結果與失敗原因。
+- `deployments/public-site.json`：目前底稿的路徑、`release_id`、內容 digest（相對路徑與 SHA-256 的排序清單再雜湊）、commit、登記時間，以及逐檔的 SHA-256 清單，底稿被改動時才能列出是哪些檔案。
+- `deployments/public-events.json`：停用清單（D4）。
+- `deployments/public-events-log.jsonl`：每次執行的時間、動作、結果、則數、`as_of`、部署 ID、撤下結果與失敗原因。部署 ID 在 wrangler 回傳後立即先記一筆 `deployed`，核對或撤下途中失敗時，下次執行仍能撤下這份部署。
 
 `research_lab.py` 新增兩個動作：
 
@@ -93,7 +94,7 @@ lock --> export --> compose + allowlist --> copy base to staging --> add feed/ev
 - 暫存資料夾完成後，除 `feed/events.json` 外的檔案清單與雜湊必須與底稿相同，再交給 wrangler。
 - 登記的底稿沒有事件頁時（回復到舊版輸出），`public-site-deploy` 不放事件檔，每日更新記為 `skipped`。
 - 仍有啟用來源而 `reported` 為空時失敗。傳聞可以是空的。
-- `--disable` 使用上一次的 `export.json`，不啟動容器，也不受回退期間與部署防護限制，只要求部署目錄與 lock。沒有可用的 `export.json` 時輸出 `paused` 檔。其餘動作沿用 `production()`，回退期間拒絕，與 `public-snapshot` 一致。
+- `--disable` 使用上一次的 `export.json`，不啟動容器，也不受回退期間與部署防護限制，只要求部署目錄與 lock。沒有可用的 `export.json`，或扣除後沒有任何報導時，輸出 `paused` 檔：讓已停用的來源留在公開網站上，比暫停提供更糟。其餘動作沿用 `production()`，回退期間拒絕，與 `public-snapshot` 一致。
 
 替代方案是每日重新匯出快照並建置整站。這會把尚未同意公開的研究與程式一起帶出去，也需要每天跑一次耗記憶體的 Next.js 建置。
 
@@ -106,15 +107,15 @@ lock --> export --> compose + allowlist --> copy base to staging --> add feed/ev
 
 ### D7. 核對與撤下舊部署
 
-部署後讀取正式網址與該次部署的獨立網址，比對 `feed/events.json` 的 SHA-256，最多重試約 5 分鐘。正式網址不符時記為失敗，不撤下任何部署，也不登記新底稿。
+部署後讀取正式網址與該次部署的獨立網址，比對 `feed/events.json` 的 SHA-256，最多重試約 5 分鐘。`public-site-deploy` 另外比對 `_next/static/<buildId>/_buildManifest.js`，因為只換程式時事件檔可能相同。正式網址不符時記為失敗，不撤下任何部署，也不登記新底稿。
 
-核對成功後，撤下紀錄中所有較早的部署，只留目前這一份。回復靠重新部署保存的 `-site`，不靠 Cloudflare 上的舊部署，所以不需要多留；停用來源後也不會有舊網址殘留。撤下失敗時留在待撤清單，下次更新重試。
+核對成功後，撤下紀錄中所有較早的部署，只留目前這一份。回復靠重新部署保存的 `-site`，不靠 Cloudflare 上的舊部署，所以不需要多留；停用來源後也不會有舊網址殘留。撤下失敗時留在待撤清單，下次執行重試，當天已更新而略過時也會重試。維護者已手動撤下的部署視為完成。
 
 刪除對象只來自本流程的紀錄。`wrangler pages deployment list` 只用來列出不屬於本流程的部署供維護者判斷，不自動刪除。第一次使用前的手動部署依既有的公開切換步驟處理，它們沒有事件內容。
 
 ### D8. 每日排程
 
-Windows 工作 `IndustryFlow Public Events Update`：每天 07:30 起每 2 小時執行到 21:30，單次上限 1 小時，同時只跑一份，只在維護者登入時執行。當天（台北時間）已成功就記一筆 `skipped` 後結束。等 lock 最多 30 分鐘，與備份相同；07:30 避開 03:30 備份。
+Windows 工作 `IndustryFlow Public Events Update`：每天 07:30 起每 2 小時執行到 21:30，單次上限 1 小時，同時只跑一份，只在維護者登入時執行。當天（台北時間）已用目前的停用清單成功更新，就記一筆 `skipped` 後結束；停用清單已改但那次部署失敗時，不算已更新。等 lock 最多 30 分鐘，與備份相同；07:30 避開 03:30 備份。
 
 選擇重試而非單一時段，是因為服務要等維護者啟動 Docker Desktop。替代方案是放進 Prefect 排程，但部署憑證就得進容器，違反憑證隔離。
 
@@ -135,7 +136,7 @@ Windows 工作 `IndustryFlow Public Events Update`：每天 07:30 起每 2 小�
 
 - `public_site.py` 的外部呼叫（容器、wrangler、HTTP）由參數注入，單元測試用替身涵蓋每一步失敗的情況。
 - `serve-static.mjs` 增加 `--feed <folder>`，把事件檔疊在 `out` 上，讓保存的輸出維持不含 `feed/`，並套用 `_headers` 的 `/feed/*` 快取規則供測試核對。
-- `research_drill.py` 新增 `public-events --site <folder>`：以演練資料庫匯出、組成、檢查並產生暫存網站供本機瀏覽。它不讀 `.env.public-site`，也不呼叫 wrangler。
+- `research_drill.py` 新增 `public-events --site <folder>`：以演練資料庫走一次正式的發布流程，最後一步寫到 `.work/research-drill/public-events/site` 供本機瀏覽，取代 Cloudflare。`--disable <id|all>` 以上一次的結果演練停用。它不讀 `.env.public-site`，也不呼叫 wrangler。
 
 Pages 部署沒有試跑模式，所以合併前不碰 Cloudflare。
 

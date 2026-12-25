@@ -7,6 +7,7 @@ from `git archive <commit>` and tagged with the commit; nothing here builds from
 import argparse
 import calendar
 import contextlib
+import functools
 import hashlib
 import json
 import os
@@ -23,6 +24,7 @@ import urllib.request
 from urllib.parse import urlsplit
 
 import migration_rules
+import public_site
 
 if os.name == 'nt':
     import msvcrt
@@ -527,9 +529,14 @@ def production(action):
     require_home()
     # The daily backup task may run for 1 hour at most, so it waits for the lock 30 minutes at most.
     with deployment_lock(wait_seconds=BACKUP_LOCK_WAIT if action == 'backup' else 0):
-        refuse_if(guard_problems(), action)
-        tag = current_record(read_ledger())['tag']
-        yield tag, validate(tag)
+        yield deployed_version(action)
+
+
+def deployed_version(action):
+    """The guard, under the lock: refuses unless the recorded version is what this directory holds and runs."""
+    refuse_if(guard_problems(), action)
+    tag = current_record(read_ledger())['tag']
+    return tag, validate(tag)
 
 
 def init_home(secondary=None):
@@ -981,6 +988,7 @@ def status():
     if not ledger:
         report['note'] = 'No deployment record yet'
     report['problems'] = guard_problems()
+    report['public_site'] = public_site.Records(ROOT).overview()
     return report
 
 
@@ -1316,9 +1324,85 @@ def public_snapshot(release_id=None, *, tag):
     return {'folder': str(folder / result['folder']), 'published_at': result['published_at'], 'counts': result['counts']}
 
 
+def refuse_during_rollback(what):
+    if current_record(read_ledger()).get('kind') == 'rollback':
+        # After a rollback the legacy map tables still hold the newer version's import.
+        raise Refused(f'Refusing to export {what} during a rollback: the map tables and the '
+                      'running code differ in version; deploy again first (docs/research-deployment.md)')
+
+
+# --- Public site (docs/public-snapshot.md) ---
+
+def events_command(folder, release_id):
+    """Export recent events from the running API image; like snapshot_command it sees only the output folder."""
+    return ['run', '--rm', '--no-deps', '-T', '-v', Path(folder).resolve().as_posix() + ':/export',
+            'api', 'python', '-m', 'app.public_events', '--release-id', release_id, '--out', '/export']
+
+
+def export_events(records, compose_fn, tag, release_id):
+    path = records.export
+    path.parent.mkdir(parents=True, exist_ok=True)
+    output = compose_fn(*events_command(path.parent, release_id), tag=tag).decode('utf-8', errors='replace')
+    exported = public_site.read_export(path, release_id)
+    if not exported or exported['exported_at'] != json.loads(output.strip().splitlines()[-1])['exported_at']:
+        raise RuntimeError('The events file on disk is not the one the container reported')
+    return exported
+
+
+def site_folder(site):
+    """Only a saved site output of this deployment directory: public-snapshot/<release_id>-site."""
+    folder = Path(site).resolve()
+    if folder.parent != (ROOT / 'public-snapshot').resolve():
+        raise Refused(f'--site must be a folder directly inside {ROOT / "public-snapshot"} (docs/public-snapshot.md)')
+    return folder
+
+
+def publisher(records):
+    credentials_file = ROOT / '.env.public-site'
+    credentials = public_site.read_credentials(credentials_file)
+    pairs = env_pairs() if ENV_FILE.exists() else {}
+    return public_site.Publisher(
+        records, public_site.Wrangler(ROOT / 'tools/wrangler', credentials, functools.partial(run, redact_files=(credentials_file,))),
+        secrets=[*credentials.values(), *(pairs[key] for key in SECRET_KEYS if pairs.get(key))],
+        redact=lambda message: redact(message, credentials_file))
+
+
+def publish_site(action, site=None, disable=None, enable=None):
+    """public-site-deploy and public-events-update; every run ends as one line of deployments/public-events-log.jsonl."""
+    require_home()
+    records, daily = public_site.Records(ROOT), action == 'public-events-update'
+    with records.recorded(action, lambda message: redact(message, ROOT / '.env.public-site')) as entry:
+        # The scheduled task is stopped after 1 hour, so like the backup it waits for the lock 30 minutes at most.
+        with deployment_lock(wait_seconds=BACKUP_LOCK_WAIT if daily else 0):
+            if disable:
+                # Taking a source down needs no container and no guard: it must work during a rollback or an outage.
+                entry['disable'] = disable
+                records.change_disabled(disable=disable)
+                try:
+                    publisher(records).withdraw(entry)
+                except Exception as error:
+                    raise RuntimeError(f'停用清單已儲存，但公開網站還沒更新；排除下列問題後重新執行同一個指令：\n{error}') from error
+                return entry
+            publishing = publisher(records)
+            if daily and not enable and publishing.skip(entry):
+                return entry
+            tag, _ = deployed_version(action)
+            refuse_during_rollback('public events')
+            export = functools.partial(export_events, records, compose, tag)
+            if daily:
+                if enable:
+                    entry['enable'] = enable
+                    records.change_disabled(enable=enable)
+                publishing.update(entry, export)
+            else:
+                base = public_site.describe_site(site_folder(site), current_record(read_ledger())['commit'])
+                publishing.deploy_site(entry, base, export)
+    return entry
+
+
 ACTIONS = ['setup', 'check', 'status', 'init-home', 'adopt', 'deploy', 'rollback', 'up', 'start', 'stop',
            'scheduler-start', 'reader-start', 'reader-stop', 'restore', 'seed-git', 'bootstrap', 'backup',
-           'public-snapshot']
+           'public-snapshot', 'public-site-deploy', 'public-events-update']
 
 
 def build_parser():
@@ -1335,6 +1419,9 @@ def build_parser():
     parser.add_argument('--handover', help=argparse.SUPPRESS)
     parser.add_argument('--handover-backup', help=argparse.SUPPRESS)
     parser.add_argument('--release-id', help='public-snapshot: the published release to export (default: the current one)')
+    parser.add_argument('--site', help='public-site-deploy: the saved site output, public-snapshot/<release_id>-site')
+    parser.add_argument('--disable', metavar='SOURCE', help='public-events-update: stop publishing one event source, or all')
+    parser.add_argument('--enable', metavar='SOURCE', help='public-events-update: publish a disabled event source again, or all')
     parser.add_argument('--secondary', help='second storage device for the verified backup copy '
                                             '(deploy, rollback: default from deployments/home.json)')
     parser.add_argument('--keep-days', type=int, default=30)
@@ -1351,6 +1438,12 @@ def main():
                          'and start stopped services with start (docs/research-deployment.md).')
     if args.action in ('deploy', 'rollback') and not (args.commit if args.action == 'deploy' else args.to):
         build_parser().error('deploy needs --commit; rollback needs --to')
+    if bool(args.site) != (args.action == 'public-site-deploy'):
+        build_parser().error('public-site-deploy needs --site; no other action takes it')
+    if (args.disable or args.enable) and args.action != 'public-events-update' or args.disable and args.enable:
+        build_parser().error('--disable or --enable, one at a time, belong to public-events-update')
+    if args.action in ('public-site-deploy', 'public-events-update') and (args.commit or args.release_id):
+        build_parser().error(f'{args.action} takes no --commit or --release-id: both come from the registered site')
     if args.action == 'setup':
         setup()
         report = {'setup': 'ok', 'env_file': str(ENV_FILE)}
@@ -1375,6 +1468,8 @@ def main():
         return deploy(args.commit, args.secondary, args.force, args.allow_contract, args.recreate_db)
     elif args.action == 'rollback':
         return rollback(args.to, args.secondary, args.force)
+    elif args.action in ('public-site-deploy', 'public-events-update'):
+        report = publish_site(args.action, args.site, args.disable, args.enable)
     elif args.action == 'backup':
         try:
             with production('backup') as (tag, report):
@@ -1427,10 +1522,7 @@ def main():
                 (folder / 'bootstrap.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
                 report['result'] = {key: value for key, value in result.items() if key != 'search_plans'}
             elif args.action == 'public-snapshot':
-                if current_record(read_ledger()).get('kind') == 'rollback':
-                    # After a rollback the legacy map tables still hold the newer version's import.
-                    raise Refused('Refusing to export a public snapshot during a rollback: the map tables and the '
-                                  'running code differ in version; deploy again first (docs/research-deployment.md)')
+                refuse_during_rollback('a public snapshot')
                 report['result'] = public_snapshot(args.release_id, tag=tag)
             elif args.action == 'restore':
                 result = restore(args.source_container, args.source_database, tag)

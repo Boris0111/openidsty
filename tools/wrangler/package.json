@@ -1,0 +1,7 @@
+{
+  "name": "industryflow-wrangler",
+  "private": true,
+  "description": "Pinned deployment tool of the public site (docs/public-snapshot.md); installed with npm ci in the deployment directory only",
+  "engines": {"node": ">=22.19.0"},
+  "devDependencies": {"wrangler": "4.177.0"}
+}

@@ -1,0 +1,61 @@
+# 公開網站事件頁的來源核准清單。只有 approved 的來源會進入公開事件檔，其餘一律不公開。
+# 欄位與新增流程見 docs/public-snapshot.md「事件檔」；id 必須存在於 industry-map/sources.yaml。
+# 臨時停用不改這裡，改用 research_lab.py public-events-update --disable <id>。
+version: public-event-sources-v1
+
+approved:
+  - id: technews-semiconductor
+    terms_url: https://technews.tw/copyright/
+    checked_at: '2026-12-25'
+    basis: &technews >-
+      條款限個人參考，未經同意不得重製、散布本站內容（另見 https://technews.tw/terms-of-use/ 第 6 條），
+      沒有提到標題或連結。因此只公開標題、日期與原文連結並標示來源，不含摘錄與內文。
+      這不是取得授權，是維護者於 2026-12-25 接受的風險；對方要求移除時立即停用。
+  - id: technews-components
+    terms_url: https://technews.tw/copyright/
+    checked_at: '2026-12-25'
+    basis: *technews
+  - id: technews-server
+    terms_url: https://technews.tw/copyright/
+    checked_at: '2026-12-25'
+    basis: *technews
+  - id: technews-energy
+    terms_url: https://technews.tw/copyright/
+    checked_at: '2026-12-25'
+    basis: *technews
+  - id: semiengineering
+    terms_url: https://semiengineering.com/terms-of-service/
+    checked_at: '2026-12-25'
+    basis: >-
+      條款限個人非商業使用，未經同意不得複製或轉載文章，沒有提到標題或連結。
+      因此只公開標題、日期與原文連結並標示來源，不含摘錄與內文。
+      這不是取得授權，是維護者於 2026-12-25 接受的風險；對方要求移除時立即停用。
+
+pending:
+  - id: twse-announcements
+    reason: >-
+      2026-12-25 查核：資料採政府資料開放授權條款第 1 版，註明出處即可再利用，授權沒有問題。
+      未核准是因為沒有可靠的逐則閱讀網址：開放資料沒有網址欄位，目前儲存的是整包 API 網址；
+      公開資訊觀測站舊站可以開啟單則公告，但需要開放資料沒有的序號（seq_no），且該端點沒有文件。
+    links:
+      - https://data.gov.tw/dataset/18415
+      - https://data.gov.tw/license
+      - https://www.twse.com.tw/zh/terms/use.html
+      - https://mopsov.twse.com.tw/mops/web/t05st01
+  - id: tpex-announcements
+    reason: >-
+      2026-12-25 查核：與上市重大訊息相同，資料採政府資料開放授權條款第 1 版，但沒有網址欄位與序號，
+      無法連到可閱讀的逐則公告。上櫃公告沒有實測單則頁面。
+    links:
+      - https://data.gov.tw/dataset/18418
+      - https://data.gov.tw/license
+      - https://www.tpex.org.tw/web/inc/gtsm_disclaimer.php?l=zh-tw
+  - id: sec-submissions
+    reason: >-
+      申報文件是公開資料且有可閱讀的網址，但目前的分類規則只把申報對應到公司，
+      沒有對應到環節或題材，不符合公開事件的收錄條件。
+  - id: tpca-news
+    reason: >-
+      2026-12-25 查核：協會網站沒有找到使用條款或轉載規定，公開依據不明。近 60 天只有 1 則，暫不公開。
+    links:
+      - https://www.tpca.org.tw/web/list_news.php?menu_no=182&mod_no=5

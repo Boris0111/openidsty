@@ -18,7 +18,7 @@ import {ResearchChainStrip,ResearchChainView,ResearchCompanyChains} from './Rese
 import {PUBLIC_SNAPSHOT,snapshotDate} from '@/lib/public-snapshot';
 
 const collections:Record<string,string>={company:'companies',segment:'segments',theme:'themes',role:'roles',concept:'concepts',application:'applications',research:'research'};
-// The public snapshot has no observations feed and no watchlist update checks.
+// The public site reads rumors on its event page and has no watchlist update checks.
 const serviceNames:Record<string,string>=PUBLIC_SNAPSHOT?{}:{observations:'傳聞觀察',watchlist:'此裝置收藏'};
 
 /** Addresses shared while products had their own page open the same product's entry, in the same release. */
@@ -30,8 +30,16 @@ function ProductRedirect({id}:{id:string}){
   return <div className="research-service"><div className="rs-content"><p role="status">正在開啟圖鑑詞條…</p></div></div>;
 }
 
+/** Rumor links shared from the private service open the same tab of the public event page. */
+function ObservationsRedirect(){
+  const router=useRouter();
+  useEffect(()=>{router.replace('/events?view=observations')},[router]);
+  return <div className="research-service"><div className="rs-content"><p role="status">正在開啟傳聞觀察…</p></div></div>;
+}
+
 export function ResearchExplorer(){
   const params=useSearchParams(),focus=params.get('focus')||'';
+  if(PUBLIC_SNAPSHOT&&params.get('view')==='observations')return <ObservationsRedirect/>;
   return !params.has('view')&&focus.startsWith('product-')?<ProductRedirect id={focus}/>:<ResearchReading/>;
 }
 

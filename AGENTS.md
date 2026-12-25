@@ -6,7 +6,7 @@
 
 建立半導體與 AI 伺服器產業的**結構化、可遍歷地圖**，讓「一則新聞 → 受影響的環節與公司」這個推導能自動完成。
 
-產業結構仍以 **Markdown ＋ agent skill** 維護，研究另可經網站草稿發布成版本。正式研究服務（`compose.research.yaml`）以 Next.js／Cytoscape.js、FastAPI、PostgreSQL 與 Prefect 呈現公司關係、官方事件與題材指標（公司財報已於 2026-10-23 移除），只綁本機 127.0.0.1；對外只公開不含伺服器的研究結構靜態快照（`docs/public-snapshot.md`）。排程在 scheduler profile，重啟後自動恢復。正式服務只執行 `main` 上已合併提交的 image，從獨立部署目錄部署（`docs/research-deployment.md`）。啟動及資料維護見 `README.md` 與 `docs/research-lab.md`。行情、帳號與 AI 摘要不在範圍內。
+產業結構仍以 **Markdown ＋ agent skill** 維護，研究另可經網站草稿發布成版本。正式研究服務（`compose.research.yaml`）以 Next.js／Cytoscape.js、FastAPI、PostgreSQL 與 Prefect 呈現公司關係、官方事件與題材指標（公司財報已於 2026-10-23 移除），只綁本機 127.0.0.1；對外只公開不含伺服器的靜態網站：研究結構快照，加上核准來源近期事件的標題、日期與原文連結（`docs/public-snapshot.md`）。排程在 scheduler profile，重啟後自動恢復。正式服務只執行 `main` 上已合併提交的 image，從獨立部署目錄部署（`docs/research-deployment.md`）。啟動及資料維護見 `README.md` 與 `docs/research-lab.md`。行情、帳號與 AI 摘要不在範圍內。
 
 ## 產物在哪
 
@@ -106,6 +106,8 @@ Copy-Item .claude/settings.local.json .work/worktrees/<change-name>/.claude/  # 
 - CI 全部通過。
 
 授權只限 merge PR。部署正式服務、發布研究、更新公開網站，以及不經 PR 直接 push 到 `main`，仍要先徵得維護者同意。
+
+更新公開網站只有一個例外：維護者啟用的每日排程 `public-events-update`，它只更換事件檔。用 `public-site-deploy` 公開新的研究或程式、建立或修改排程、恢復停用的來源，都要逐次徵得同意。
 
 - **merge 前**：需要實機的驗證從該 PR 的 worktree 在演練環境進行（`scripts/research_drill.py`，見 `docs/research-deployment.md`「合併前演練」）。不切換主 checkout，也不讓正式服務執行未 merge 的程式碼。
 - **merge 後**：維護者依 `docs/research-deployment.md` 從部署目錄部署，部署紀錄的 smoke 結果就是紀錄。只有正式環境才有的行為（例如重開機後排程恢復）在部署後核對，記在 `docs/research-acceptance.md`。這份紀錄從 `origin/main` 另建 worktree 撰寫，當天送進 main，不要留成未提交的修改。

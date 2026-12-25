@@ -10,8 +10,8 @@ const kindNames:Record<string,string>={segment:'環節',theme:'題材',applicati
 // One reading shell for the industry map, themes, events and /next research.
 export const readerSections=[['map','/','產業地圖'],['chains','/next?view=chains','供應鏈'],['companies','/next?view=companies','公司'],
   ['themes','/themes','題材'],['events','/events','事件'],['watchlist','/next?view=watchlist','收藏']] as const;
-// The public snapshot carries research structure only: no event feed and no watchlist update checks.
-const visibleSections=PUBLIC_SNAPSHOT?readerSections.filter(([key])=>key!=='events'&&key!=='watchlist'):readerSections;
+// The public site has no watchlist update checks.
+const visibleSections=PUBLIC_SNAPSHOT?readerSections.filter(([key])=>key!=='watchlist'):readerSections;
 
 export function readerSection(pathname:string,params:URLSearchParams){
   if(pathname==='/')return 'map';
