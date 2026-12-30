@@ -15,22 +15,28 @@ python scripts/research_drill.py migrate [--commit <sha>]   # upgrade a restored
 python scripts/research_drill.py owner      # drill-only owner credential from the drill env file
 python scripts/research_drill.py run-job --job <uuid> [--stop-at before-activation]
 python scripts/research_drill.py offline-refresh --source twse-revenue
+python scripts/research_drill.py public-events --site <folder>       # that site with the drill's events, local only
+python scripts/research_drill.py public-events --disable <source>|all   # repeat it without a source; needs no container
 python scripts/research_drill.py down       # remove the drill containers and volumes only
 """
 import argparse
+import functools
 import json
 import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import socket
 import sys
 import tarfile
 import time
 import traceback
+from urllib.parse import urlsplit
 import urllib.request
 import uuid
 
+import public_site
 import research_lab as lab
 from research_lab import (ROOT, SECRET_KEYS, GIT_REPO, ASSET_DIR, sha256_file, db_inventory,
                           protected_snapshot, verify_protected)
@@ -128,6 +134,53 @@ def running_revision():
     if not api or not api.get('revision'):
         raise RuntimeError('No drill API with a revision label is running; restore a backup first')
     return api['revision']
+
+
+class LocalPages:
+    """Takes the place of wrangler and the public address: the latest "deployment" is a folder on this machine."""
+
+    def __init__(self, folder):
+        self.folder, self.current = Path(folder), {}
+
+    def deploy(self, folder, commit, message):
+        public_site.remove_tree(self.folder)
+        shutil.copytree(folder, self.folder)
+        identifier = str(uuid.uuid4())
+        self.current = {identifier: f'https://{identifier[:8]}.{public_site.PROJECT}.pages.dev'}
+        return {'id': identifier, 'url': self.current[identifier], 'environment': 'production'}
+
+    def deployments(self):
+        return self.current
+
+    def delete(self, identifier):
+        raise AssertionError('Replaced local deployments are already gone')
+
+    def fetch(self, url):
+        path = self.folder / urlsplit(url).path.lstrip('/')
+        return (200, path.read_bytes()) if path.is_file() else (404, b'')
+
+
+def public_events(site=None, disable=None):
+    """The production publishing steps on the drill database, ending in a local folder: no Cloudflare credentials,
+    no wrangler, nothing in the deployment directory. --site starts over; --disable needs no container."""
+    records = public_site.Records(REPORTS / 'public-events')
+    records.approvals = ROOT / 'data/public-event-sources.yaml'
+    pages = LocalPages(REPORTS / 'public-events/site')
+    publisher = public_site.Publisher(records, pages, fetch=pages.fetch, secrets=env_values().values(), redact=redact)
+    if site:
+        commit = running_revision()
+        base = public_site.describe_site(site, commit)
+        public_site.remove_tree(REPORTS / 'public-events')
+    with records.recorded('public-events --site' if site else 'public-events --disable', redact) as entry:
+        if site:
+            publisher.deploy_site(entry, base, functools.partial(lab.export_events, records, compose, commit[:12]))
+        else:
+            records.change_disabled(disable=disable)
+            publisher.withdraw(entry)
+    report = {**entry, 'site': str(pages.folder), 'worktree_dirty': worktree_dirty(),
+              'read_it': f'node frontend/scripts/serve-static.mjs --root "{pages.folder}" --port 3018'}
+    write_report('public-events', report)
+    return report
 
 
 def current_tag():
@@ -524,7 +577,7 @@ def down():
 
 
 ACTIONS = ['setup', 'check', 'build', 'restore', 'deploy-rehearsal', 'rollback-rehearsal', 'pg-check', 'rebuild-check',
-           'migrate', 'owner', 'run-job', 'online-refresh', 'offline-refresh', 'down']
+           'migrate', 'owner', 'run-job', 'online-refresh', 'offline-refresh', 'public-events', 'down']
 REQUIRED = {'restore': 'backup', 'build': 'commit', 'deploy-rehearsal': 'commit', 'pg-check': 'commit',
             'rebuild-check': 'commit', 'run-job': 'job', 'online-refresh': 'source', 'offline-refresh': 'source'}
 
@@ -544,6 +597,9 @@ def build_parser():
     parser.add_argument('--job')
     parser.add_argument('--stop-at')
     parser.add_argument('--source')
+    parser.add_argument('--site', help='public-events: a static site output; its copy with current events is written '
+                                       'to .work/research-drill/public-events/site')
+    parser.add_argument('--disable', metavar='SOURCE', help='public-events: repeat the last one without this source, or all')
     return parser
 
 
@@ -552,6 +608,8 @@ def main():
     args = parser.parse_args()
     if args.action in REQUIRED and not getattr(args, REQUIRED[args.action]):
         parser.error(f'{args.action} needs --{REQUIRED[args.action]}')
+    if args.action == 'public-events' and bool(args.site) == bool(args.disable):
+        parser.error('public-events needs either --site or --disable')
     actions = {'setup': lambda: (setup(args.sec_user_agent), {'setup': 'ok', 'env_file': str(ENV_FILE),
                                                               'sec_user_agent': 'SEC_USER_AGENT' in env_values()})[1],
                'check': lambda: check(current_tag()), 'build': lambda: build(args.commit),
@@ -561,7 +619,8 @@ def main():
                'pg-check': lambda: pg_check(args.commit, args.suite), 'rebuild-check': lambda: rebuild_check(args.commit),
                'migrate': lambda: migrate(args.commit), 'owner': owner, 'down': down,
                'run-job': lambda: run_job(args.job, args.stop_at),
-               'online-refresh': lambda: online_refresh(args.source), 'offline-refresh': lambda: offline_refresh(args.source)}
+               'online-refresh': lambda: online_refresh(args.source), 'offline-refresh': lambda: offline_refresh(args.source),
+               'public-events': lambda: public_events(args.site, args.disable)}
     try:
         result = actions[args.action]()
     except Exception:

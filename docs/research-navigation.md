@@ -12,6 +12,29 @@
 | 收藏 | 只有一份此裝置收藏，題材頁與研究頁共用。舊版題材清單在第一次使用時遷移一次，原本的儲存保留為備份 |
 | 事件 | 「官方與報導」（`/events`）與「傳聞觀察」（`/next?view=observations`）是同一個入口下的兩個分頁；傳聞仍有獨立入口 |
 
+## 公開版的差異
+
+[公開網站](public-snapshot.md) 使用同一個外框，差別如下：
+
+| 項目 | 公開版的行為 |
+|---|---|
+| 頁首 | 產業地圖、供應鏈、公司、題材、事件；沒有收藏 |
+| 事件 | 一個頁面、兩個分頁：「官方與報導」（`/events`）與「傳聞觀察」（`/events?view=observations`）。`/next?view=observations` 會轉到後者 |
+| 事件標題 | 直接開啟原文；沒有事件詳情頁，`/events/<id>` 回 404 |
+| 事件分類 | 分成「直接相關」與「內容提及」，連到站內的環節、題材與公司頁；返回後保留分頁、篩選、已載入的則數與閱讀位置 |
+| 篩選 | 依環節或題材篩選，記在網址的 `entity`；切換分頁時保留。每次顯示 30 則，「載入更多」再加 30 則，則數記在網址的 `shown` |
+| 研究頁 | 環節、題材與公司頁不列事件，也沒有指標與版本比較 |
+
+事件頁在下列情況有各自的說明，不會都顯示成「沒有事件」：
+
+| 情況 | 頁面顯示 |
+|---|---|
+| 讀取失敗、回應不是事件檔或格式版本不同 | 說明暫時無法讀取，並提供「重新讀取」；同一次瀏覽已讀到事件時，保留原本的內容 |
+| 維護者停用全部來源 | 說明事件暫停提供 |
+| 篩選後沒有事件 | 說明這個篩選在近 60 天沒有事件，並提供「清除篩選」 |
+| 超過 48 小時沒有更新 | 照常列出，加上可能過時的提示 |
+| 事件檔的研究版本與網站不同 | 照常列出，分類只顯示名稱、不連結 |
+
 ## 供應鏈
 
 | 頁面 | 內容 |
@@ -77,6 +100,7 @@
 
 | 範圍 | 測試 |
 |---|---|
+| 公開版 | `frontend/tests/static/events.spec.ts`、`behavior.spec.ts`、`crawl.spec.ts` |
 | 前端離線 | `frontend/tests/offline/navigation.spec.ts`、`research-atlas.spec.ts`、`research-chains.spec.ts`、`research-content.spec.ts`、`research-navigation.spec.ts`、`watchlist.spec.ts` |
 | live | `research-service`、`research-navigation`、`research-reader-entry`、`explorer` |
 | 後端 | `backend/tests/test_reader_gateway.py`；`test_research_v2.py` 的 trail 與供應鏈契約 |

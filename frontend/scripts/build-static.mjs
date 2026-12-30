@@ -11,7 +11,7 @@ const frontend=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const argument=name=>process.argv.includes(name)?process.argv[process.argv.indexOf(name)+1]:undefined;
 const snapshot=path.resolve(argument('--snapshot')||'');
 const build=path.join(frontend,'.static-build'),out=path.join(frontend,'out');
-// Routes that need a server or carry private data; the public build never contains them.
+// Routes that need a server or carry private data; the public build never contains them. public-app/ then adds the public /events.
 const EXCLUDED=['app/api','app/admin','app/coverage','app/sources','app/events','app/watchlist','app/technical-documents','app/compare','app/companies/[ticker]'];
 
 function fail(message){rmSync(out,{recursive:true,force:true});console.error(message);process.exit(1)}
@@ -34,9 +34,11 @@ mkdirSync(build,{recursive:true});
 for(const entry of readdirSync(build))if(entry!=='.next')rmSync(path.join(build,entry),{recursive:true,force:true});
 for(const entry of existsSync(path.join(build,'.next'))?readdirSync(path.join(build,'.next')):[])if(entry!=='cache')rmSync(path.join(build,'.next',entry),{recursive:true,force:true});
 rmSync(out,{recursive:true,force:true});
-for(const item of ['app','components','lib','public','tsconfig.json','package.json','next-env.d.ts'])
+for(const item of ['app','public-app','components','lib','public','tsconfig.json','package.json','next-env.d.ts'])
   if(existsSync(path.join(frontend,item)))cpSync(path.join(frontend,item),path.join(build,item),{recursive:true});
 for(const route of EXCLUDED)rmSync(path.join(build,route),{recursive:true,force:true});
+cpSync(path.join(build,'public-app'),path.join(build,'app'),{recursive:true});
+rmSync(path.join(build,'public-app'),{recursive:true,force:true});
 writeFileSync(path.join(build,'next.config.ts'),"import type {NextConfig} from 'next';\n// Public static snapshot: no server, no image optimizer.\nconst config:NextConfig={output:'export',poweredByHeader:false,images:{unoptimized:true}};\nexport default config;\n");
 run(process.execPath,[path.join(frontend,'node_modules/next/dist/bin/next'),'build'],{cwd:build,shell:false,env:{...process.env,NEXT_TELEMETRY_DISABLED:'1',
   NEXT_PUBLIC_SNAPSHOT_RELEASE:release,NEXT_PUBLIC_SNAPSHOT_PUBLISHED:manifest.published_at,STATIC_SNAPSHOT_DIR:snapshot}});
@@ -55,10 +57,17 @@ writeFileSync(path.join(out,'_headers'),`/*
   Cache-Control: public, max-age=31536000, immutable
 /snapshot/:release/assets/*
   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+/feed/*
+  Cache-Control: public, max-age=300
 `);
 
-for(const route of ['api','admin','coverage','sources','events','watchlist','technical-documents','compare'])
+for(const route of ['api','admin','coverage','sources','watchlist','technical-documents','compare'])
   if(existsSync(path.join(out,route))||existsSync(path.join(out,route+'.html')))fail(`Excluded route ${route} is in the public build.`);
+// The event page reads /feed/events.json, which each update adds to a copy of this output; events have no page of their own.
+if(!existsSync(path.join(out,'events.html')))fail('The public event page is missing.');
+const eventPages=existsSync(path.join(out,'events'))?readdirSync(path.join(out,'events'),{recursive:true}).filter(name=>String(name).endsWith('.html')):[];
+if(eventPages.length)fail('Event detail pages are in the public build: '+eventPages.join(', '));
+if(existsSync(path.join(out,'feed')))fail('The build must not contain an event file.');
 const findings=leakFindings(out,environmentSecrets(path.join(frontend,'..','.env.research')));
 if(findings.length)fail('Public build contains private content:\n'+findings.slice(0,50).join('\n'));
 if(!process.argv.includes('--no-crawl'))

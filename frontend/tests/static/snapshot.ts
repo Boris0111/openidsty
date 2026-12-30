@@ -21,17 +21,18 @@ export function pages(): Record<string, string[]> {
     themes: ['/themes', ...themes.map(theme => `/themes/${theme.theme}`)],
     directories: ['/next', '/next?mode=companies', ...['segments', 'applications', 'roles', 'products', 'companies', 'themes', 'concepts'].map(view => '/next?view=' + view)],
     ...Object.fromEntries(['application', 'company', 'product', 'role', 'concept', 'research', 'segment', 'theme'].map(kind => [kind, research(kind)])),
+    events: ['/events', '/events?view=observations'],
     tickers: Object.entries(resolve).filter(([, value]) => value.status === 200).map(([key]) => '/companies?' + new URLSearchParams({ticker: key})),
   };
 }
 
 const PROBLEMS = /公開版未收錄|目前無法|研究版本不一致|找不到這|無法開啟|請稍後重試/;
 
-/** Open a page and require it to read entirely from the snapshot: no API call, no missing file, no error text. */
+/** Open a page and require it to read entirely from the snapshot and the event file: no API call, no missing file, no error text. */
 export async function visit(page: Page, url: string) {
   const problems: string[] = [];
   page.on('request', request => {if (new URL(request.url()).pathname.startsWith('/api/')) problems.push('API request ' + request.url())});
-  page.on('response', response => {if (new URL(response.url()).pathname.startsWith('/snapshot/') && response.status() >= 400) problems.push(`${response.status()} ${response.url()}`)});
+  page.on('response', response => {if (/^\/(snapshot|feed)\//.test(new URL(response.url()).pathname) && response.status() >= 400) problems.push(`${response.status()} ${response.url()}`)});
   page.on('pageerror', error => problems.push('page error ' + error.message));
   await page.goto(url);
   await expect(page.getByText(/正在讀取|正在開啟/)).toHaveCount(0, {timeout: 15000});
@@ -40,7 +41,7 @@ export async function visit(page: Page, url: string) {
   await expect(page.locator('footer')).toContainText('不構成投資建議');
   await expect(page.locator('footer')).toContainText(new Date(manifest.published_at).toLocaleDateString('sv-SE', {timeZone: 'Asia/Taipei'}));
   const navigation = page.getByRole('navigation', {name: '主要導覽'});
-  await expect(navigation.getByRole('link', {name: '事件'})).toHaveCount(0);
+  await expect(navigation.getByRole('link', {name: '事件'})).toHaveCount(1);
   await expect(navigation.getByRole('link', {name: '收藏'})).toHaveCount(0);
   expect(problems).toEqual([]);
 }

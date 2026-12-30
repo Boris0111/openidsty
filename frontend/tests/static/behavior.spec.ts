@@ -108,7 +108,7 @@ test('a link to another release points back to the snapshot release', async ({pa
   await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
 });
 
-test('events, indicators, history and watchlist are absent; milestones and citations remain', async ({page}) => {
+test('research pages list no events, indicators, history or watchlist; milestones and citations remain', async ({page}) => {
   await visit(page, '/?layer=ai-server&segment=thermal');
   await expect(page.getByText('近期直接相關事件')).toHaveCount(0);
   await expect(page.getByRole('link', {name: '查看資料覆蓋'})).toHaveCount(0);
@@ -118,6 +118,8 @@ test('events, indicators, history and watchlist are absent; milestones and citat
   await visit(page, '/themes/liquid-cooling');
   await expect(page.getByRole('button', {name: /收藏/})).toHaveCount(0);
   await expect(page.locator('#versions, #indicators, #events, #candidates')).toHaveCount(0);
+  // 事件 is a site-wide page; research pages neither list events nor link to them.
+  await expect(page.locator('main a[href*="/events"], main .event-list')).toHaveCount(0);
   await page.getByRole('tab', {name: '里程碑與追蹤'}).click();
   await expect(page.getByText('整櫃液冷交付')).toBeVisible();
   await visit(page, '/next?focus=company-avc');
@@ -136,6 +138,6 @@ test('the chain diagram loads from the snapshot and tickers open company researc
 });
 
 test('private routes and API paths do not exist in the public build', async ({page}) => {
-  for (const path of ['/events', '/admin', '/coverage', '/sources', '/watchlist', '/api/v2/manifest', '/api/themes'])
+  for (const path of ['/events/1', '/events/1.html', '/admin', '/coverage', '/sources', '/watchlist', '/api/v2/manifest', '/api/themes'])
     expect((await page.goto(path))?.status(), path).toBe(404);
 });

@@ -15,7 +15,7 @@ export function useReadingState(){
   function change(values:Record<string,string|null>,replace=false){
     const next=new URLSearchParams(window.location.search);
     for(const [key,value] of Object.entries(values))if(value)next.set(key,value);else next.delete(key);
-    const url=window.location.pathname+'?'+next;
+    const url=window.location.pathname+(next.size?'?'+next:'');
     if(url!==window.location.pathname+window.location.search)window.history[replace?'replaceState':'pushState'](null,'',url);
   }
   return {params,change};

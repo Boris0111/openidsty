@@ -18,7 +18,7 @@ import {ResearchChainStrip,ResearchChainView,ResearchCompanyChains} from './Rese
 import {PUBLIC_SNAPSHOT,snapshotDate} from '@/lib/public-snapshot';
 
 const collections:Record<string,string>={company:'companies',segment:'segments',theme:'themes',role:'roles',concept:'concepts',application:'applications',research:'research'};
-// The public snapshot has no observations feed and no watchlist update checks.
+// The public site reads rumors on its event page and has no watchlist update checks.
 const serviceNames:Record<string,string>=PUBLIC_SNAPSHOT?{}:{observations:'傳聞觀察',watchlist:'此裝置收藏'};
 
 /** Addresses shared while products had their own page open the same product's entry, in the same release. */
@@ -30,8 +30,16 @@ function ProductRedirect({id}:{id:string}){
   return <div className="research-service"><div className="rs-content"><p role="status">正在開啟圖鑑詞條…</p></div></div>;
 }
 
+/** Rumor links shared from the private service open the same tab of the public event page. */
+function ObservationsRedirect(){
+  const router=useRouter();
+  useEffect(()=>{router.replace('/events?view=observations')},[router]);
+  return <div className="research-service"><div className="rs-content"><p role="status">正在開啟傳聞觀察…</p></div></div>;
+}
+
 export function ResearchExplorer(){
   const params=useSearchParams(),focus=params.get('focus')||'';
+  if(PUBLIC_SNAPSHOT&&params.get('view')==='observations')return <ObservationsRedirect/>;
   return !params.has('view')&&focus.startsWith('product-')?<ProductRedirect id={focus}/>:<ResearchReading/>;
 }
 
@@ -62,8 +70,9 @@ function ResearchReading() {
   const panel=useRef<HTMLElement>(null),previous=useRef<string|null>(null);
   const [copied,setCopied]=useState('');
   // Pinning the release only rewrites the address. A router navigation here can scroll the static build back to the top.
+  // After Back the address already belongs to the previous page while this one is still mounted; leave it alone.
   useEffect(()=>{
-    if(!queryRelease&&manifest.data){const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);window.history.replaceState(null,'','/next?'+next+window.location.hash)}
+    if(!queryRelease&&manifest.data&&window.location.pathname==='/next'){const next=new URLSearchParams(params);next.set('release_id',manifest.data.release_id);window.history.replaceState(null,'','/next?'+next+window.location.hash)}
   },[queryRelease,manifest.data,params]);
   useEffect(()=>{
     const selection=view?'view:'+view:focus||'chains';
@@ -89,6 +98,7 @@ function ResearchReading() {
   }
   useEffect(()=>{
     // Segments are read on the industry map (which lists their supply chains) and themes on their judgment pages.
+    if(window.location.pathname!=='/next')return; // The reader has already gone back.
     if(item?.kind==='segment'&&(from||item.legacy_return))router.replace(from||item.legacy_return!.url);
     if(item?.kind==='theme')router.replace('/themes/'+encodeURIComponent(item.id.replace(/^theme-/,'')));
   },[item,from,router]);

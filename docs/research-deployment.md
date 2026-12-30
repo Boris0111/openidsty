@@ -15,6 +15,9 @@
 | `deployments/home.json` | 部署目錄標記：絕對路徑 `path`、建立時間，以及第二份備份位置 `secondary` |
 | `deployments/ledger.jsonl` | 部署紀錄，只追加 |
 | `deployments/.lock` | 部署、回退、備份與其他正式操作共用的 lock |
+| `deployments/public-site.json`、`public-events.json`、`public-events-log.jsonl` | 公開網站的底稿登記、停用的事件來源與執行紀錄（[公開研究快照](public-snapshot.md)） |
+| `.env.public-site` | 公開網站的部署憑證，維護者自行建立。不在 Git 與備份內 |
+| `tools/wrangler/node_modules/` | 鎖定版本的部署工具，以 `npm ci` 安裝 |
 | `.work/research-lab/`、`public-snapshot/` | 操作報告與公開快照輸出 |
 | `.venv/` | 部署目錄自己的 Python。`research_lab.py` 只用標準函式庫，venv 只為隔離 |
 
@@ -34,18 +37,20 @@ python -m venv .venv
 
 Compose project 名稱固定為 `industryflow-research`，從任何目錄執行這份 compose，操作的都是同一組正式容器與 volume。所以防護放在腳本裡。
 
-會改變正式服務的動作有 `deploy`、`rollback`、`adopt`、`start`、`stop`、`scheduler-start`、`reader-start`、`reader-stop`、`seed-git`、`bootstrap`、`restore`、`backup`、`public-snapshot`。它們取得 lock 後檢查四項，任一不符就拒絕並列出全部原因，不改變任何狀態：
+會改變正式服務的動作有 `deploy`、`rollback`、`adopt`、`start`、`stop`、`scheduler-start`、`reader-start`、`reader-stop`、`seed-git`、`bootstrap`、`restore`、`backup`、`public-snapshot`、`public-site-deploy`、`public-events-update`。它們取得 lock 後檢查四項，任一不符就拒絕並列出全部原因，不改變任何狀態：
 
 1. `deployments/home.json` 存在，且路徑等於腳本所在的 checkout。沒有標記時，連 `deployments/` 與 lock 檔都不建立。
 2. `git status --porcelain` 為空：不允許未提交修改，也不允許未追蹤檔案；被 `.gitignore` 忽略的檔案不算。
 3. HEAD 等於部署紀錄中運行的提交。`deploy` 交接給目標版本的腳本後，改為要求等於目標提交。
 4. 每個運行中 app 容器的 revision label 與 image ID 都等於部署紀錄（`db` 不比對）。`adopt` 紀錄沒有 revision，只比 image ID。`rollback` 只回報這一項、不拒絕，因為它正是用來把容器換回已知版本。
 
+`public-events-update --disable` 是唯一的例外：只要求第 1 項與 lock，因為撤下公開的事件來源不能被正式服務的狀態擋住。
+
 `status`、`check` 是唯讀動作，列出所有不符之處但不拒絕。`check` 不會產生或補寫 `.env.research`。
 
 `setup` 只在需要產生祕密時查詢 Docker：volume `industryflow-research_pg-data` 已存在就拒絕，因為新祕密會和既有資料庫不符。
 
-lock 由作業系統持有（Windows 用 `msvcrt`、Linux 用 `fcntl`），程序結束或當掉時自動釋放，不會留下要手動刪除的 lock 檔。`deploy`、`rollback` 與其他動作拿不到 lock 就立刻拒絕；每日備份最多等 30 分鐘，留在工作排程單次 1 小時的上限內。
+lock 由作業系統持有（Windows 用 `msvcrt`、Linux 用 `fcntl`），程序結束或當掉時自動釋放，不會留下要手動刪除的 lock 檔。`deploy`、`rollback` 與其他動作拿不到 lock 就立刻拒絕；每日備份與 `public-events-update` 最多等 30 分鐘，留在工作排程單次 1 小時的上限內。
 
 **開發 checkout 的 tombstone**：正式祕密搬到部署目錄後，開發 checkout 留一個值不合格式的 `.env.research`：
 
@@ -193,7 +198,7 @@ initialize 失敗時，舊服務始終沒被替換：部署紀錄寫入 `outcome
    2. 以目標的 compose 與檢查規則 `validate`，再以目標 tag `up -d --no-deps` 替換運行中的服務；排程啟用時，先依上面的規則再檢查 Prefect，並重跑一次 `deploy` 註冊。
    3. smoke 檢查（資料庫應維持回退前的版本），寫入紀錄。
 
-**不執行 initialize**：這樣可以避開舊版 alembic 的「Can't locate revision」，也避免 `import_map` 以舊內容改寫 legacy 地圖表、追加不實的判讀版本，或因缺 `change_reason` 而失敗。代價是回退後 legacy 地圖表保留較新版本匯入的內容，所以**回退期間不產出公開快照**，免得混用新地圖資料與舊程式。
+**不執行 initialize**：這樣可以避開舊版 alembic 的「Can't locate revision」，也避免 `import_map` 以舊內容改寫 legacy 地圖表、追加不實的判讀版本，或因缺 `change_reason` 而失敗。代價是回退後 legacy 地圖表保留較新版本匯入的內容，所以**回退期間不產出公開快照，也不更新公開網站**，免得混用新地圖資料與舊程式。停用公開的事件來源不受此限。
 
 跨不過收縮遷移時，從回退邊界備份在演練環境還原、核對，再依 [research-backup](research-backup.md) 的事故程序處理；跨不過 Prefect 版本時，依其中的「事故時還原 `prefect` 資料庫」。不使用 alembic downgrade：多數遷移的 downgrade 刻意 raise，Prefect 的也未經驗證。
 
@@ -305,11 +310,28 @@ python scripts/research_drill.py deploy-rehearsal --commit <PR HEAD>
 python scripts/research_drill.py rollback-rehearsal                        # 回到 restore 的基準 image
 python scripts/research_drill.py pg-check --commit <PR HEAD> --suite all
 python scripts/research_drill.py rebuild-check --commit <PR HEAD>          # PR 改了研究內容的編譯或投影時
+python scripts/research_drill.py public-events --site <網站輸出>              # PR 改了公開事件或公開網站的發布流程時
 ```
 
 - **`deploy-rehearsal`**：與「部署」第 4–10 步相同的拒絕條件、建置、initialize、替換與 smoke（project 換成演練的，網址換成 8016／3016）。演練的目的就是部署尚未合併的提交，所以**不檢查**第一父鏈與部署目錄；收縮遷移要 `--allow-contract` 等拒絕條件照樣適用。報告 `.work/research-drill/deploy-rehearsal-<時間>.json` 列出每張變動表的列數與 md5 前後、遷移版本前後、`theme_assessment_versions` 的增減、提交與 `worktree_dirty`，以及 smoke 結果。
 - **`rollback-rehearsal`**：以「回退」的規則回到 restore 的基準 image（或 `--commit` 指定的提交），不執行 initialize。報告判定 `expand-only`（列出中間的擴充遷移），或 `refused` 並列出原因；跨越收縮遷移時，訊息指向演練還原時用的那份備份。 「restore 的基準」記在 `INDUSTRYFLOW_DRILL_HOME/last-restore.json`，連同演練 db 容器 ID；只有正在運行的就是那個 db 容器時才採用，否則要求 `--commit`，免得讀到別的 worktree 或更早一次還原的基準。
 - **`pg-check`、`rebuild-check`**：以該提交的 image 在演練的 `bootstrap` 服務執行。`industry_research_test` 建在演練的 DB cluster，`rebuild-check` 的資產只寫進演練的 volume，正式的 cluster 與 volume 都不碰。
+- **`public-events`**：以演練資料庫的事件，走一次與正式相同的匯出、組成、底稿比對、外洩掃描與核對。最後一步寫到 `.work/research-drill/public-events/site`，取代 Cloudflare。它不讀 `.env.public-site`、不呼叫 wrangler，也不寫入部署目錄。
+  - `--site`：`build:static` 的輸出，每次都從頭開始。先執行 `deploy-rehearsal`，讓演練 API 運行含這個功能的提交，再從演練 API 匯出快照並建置（見下方指令）。
+  - `--disable <來源|all>`：以上一次的結果演練停用，演練容器停止時也能執行。
+  - 結果的 `read_it` 是在本機瀏覽的指令。
+
+  ```powershell
+  docker exec industryflow-research-drill-api-1 python -m app.public_snapshot --out /tmp/public-snapshot
+  docker cp industryflow-research-drill-api-1:/tmp/public-snapshot/. public-snapshot
+  cd frontend
+  npm ci
+  npm run build:static -- --snapshot ../public-snapshot/<release_id>
+  cd ..
+  python scripts/research_drill.py public-events --site frontend/out
+  python scripts/research_drill.py public-events --disable semiengineering
+  ```
+
 - **`build --commit`**：只建 image，例如預先建好要演練回退的舊版本。
 - **從不同 worktree 操作**：db 容器屬於執行 `restore` 的那個 checkout，所以演練的 smoke 不比對 db 的 working_dir，只比對 app 服務。
 - **只有一個演練實例**：port 與 project 固定，一次只能演練一個 PR，`down` 會清掉上一個。報告存在各自 PR 的 worktree。
