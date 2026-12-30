@@ -98,6 +98,7 @@ function ResearchReading() {
   }
   useEffect(()=>{
     // Segments are read on the industry map (which lists their supply chains) and themes on their judgment pages.
+    if(window.location.pathname!=='/next')return; // The reader has already gone back.
     if(item?.kind==='segment'&&(from||item.legacy_return))router.replace(from||item.legacy_return!.url);
     if(item?.kind==='theme')router.replace('/themes/'+encodeURIComponent(item.id.replace(/^theme-/,'')));
   },[item,from,router]);

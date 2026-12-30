@@ -2,9 +2,10 @@
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import {dateLabel} from '@/lib/api';
+import {useApi,segmentUrl,dateLabel} from '@/lib/api';
 import {readTime} from '@/lib/display';
 import {SNAPSHOT_RELEASE} from '@/lib/public-snapshot';
+import type {SegmentLink} from '@/lib/types';
 import {EventTabs} from './EventTabs';
 import {useReadingState} from './ResearchEntry';
 import {searchHref} from './Shell';
@@ -39,13 +40,15 @@ function useFeed(){
   return {...state,retry:()=>setAttempt(value=>value+1)};
 }
 
-function EventLinks({label,links,linked}:{label:string;links:EventLink[];linked:boolean}){
+type Href=(link:EventLink)=>string;
+
+function EventLinks({label,links,href}:{label:string;links:EventLink[];href?:Href}){
   if(!links.length)return null;
-  return <div className="event-links"><span>{label}</span><ul>{links.map(link=><li key={link.id}>{linked
-    ?<Link href={searchHref(link.id,null)}><small>{kinds[link.kind]}</small>{link.name}</Link>:<span><small>{kinds[link.kind]}</small>{link.name}</span>}</li>)}</ul></div>;
+  return <div className="event-links"><span>{label}</span><ul>{links.map(link=><li key={link.id}>{href
+    ?<Link href={href(link)}><small>{kinds[link.kind]}</small>{link.name}</Link>:<span><small>{kinds[link.kind]}</small>{link.name}</span>}</li>)}</ul></div>;
 }
 
-function EventItems({events,linked,shown,show}:{events:PublicEvent[];linked:boolean;shown:number;show:(count:number)=>void}){
+function EventItems({events,href,shown,show}:{events:PublicEvent[];href?:Href;shown:number;show:(count:number)=>void}){
   const list=useRef<HTMLDivElement>(null),added=useRef(false);
   // The button leaves the page after the last batch; continue reading, by keyboard too, from the first added event.
   useEffect(()=>{if(added.current)list.current?.querySelectorAll<HTMLElement>('.event-title')[shown-PAGE]?.focus()},[shown]);
@@ -53,8 +56,8 @@ function EventItems({events,linked,shown,show}:{events:PublicEvent[];linked:bool
     <div className="event-date"><time dateTime={event.published_at}>{dates[event.date_semantics]||'日期'} {dateLabel(event.published_at,event.published_precision==='minute'?'minute':'day')}{!dates[event.date_semantics]&&'（性質未明）'}</time>
       <span><b className={event.source_nature==='rumor'?'candidate-badge':'source-status'}>{natures[event.source_nature]}</b></span></div>
     <div><a className="event-title" href={event.url} target="_blank" rel="noreferrer">{event.title}<span aria-hidden="true"> ↗</span></a><p>{event.source_name}</p>
-      <EventLinks label="直接相關" links={event.links.filter(link=>link.relevance==='direct')} linked={linked}/>
-      <EventLinks label="內容提及" links={event.links.filter(link=>link.relevance==='mention')} linked={linked}/></div>
+      <EventLinks label="直接相關" links={event.links.filter(link=>link.relevance==='direct')} href={href}/>
+      <EventLinks label="內容提及" links={event.links.filter(link=>link.relevance==='mention')} href={href}/></div>
   </article>)}</div>
   {events.length>shown&&<div className="pagination"><button onClick={()=>{added.current=true;show(shown+PAGE)}}>載入更多</button><span>已顯示 {shown}／{events.length} 則</span></div>}</>;
 }
@@ -62,6 +65,9 @@ function EventItems({events,linked,shown,show}:{events:PublicEvent[];linked:bool
 /** Recent events of the public site: titles and links only, with one list for both 官方與報導 and 傳聞觀察. */
 export function PublicEvents(){
   const params=useSearchParams(),{change}=useReadingState(),{feed,failed,retry}=useFeed();
+  const layers=new Map(useApi<SegmentLink[]>('/api/segments').data?.map(segment=>['segment-'+segment.id,segment]));
+  // Straight to the industry map: a redirect on the way could overtake a reader who goes back at once.
+  const href=(link:EventLink)=>{const segment=layers.get(link.id);return segment?segmentUrl(segment.id,segment.layer):searchHref(link.id,null)};
   const rumors=params.get('view')==='observations',entity=params.get('entity')||'',name=rumors?'傳聞觀察':'官方與報導';
   const saved=Number(params.get('shown')),shown=Number.isInteger(saved)&&saved>PAGE?saved:PAGE;
   const address=(view:string|null)=>{const query=new URLSearchParams({...(view?{view}:{}),...(entity?{entity}:{})});return '/events'+(query.size?'?'+query:'')};
@@ -87,7 +93,7 @@ export function PublicEvents(){
         {(['segment','theme'] as const).map(kind=><optgroup key={kind} label={kinds[kind]}>{[...options.values()].filter(link=>link.kind===kind)
           .sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')).map(link=><option key={link.id} value={link.id}>{link.name}</option>)}</optgroup>)}
       </select></label><span className="muted" role="status">{name}共 {events.length} 則</span></div>
-      {events.length?<EventItems key={name+entity} events={events} linked={feed.release_id===SNAPSHOT_RELEASE} shown={shown} show={count=>change({shown:String(count)},true)}/>
+      {events.length?<EventItems key={name+entity} events={events} href={feed.release_id===SNAPSHOT_RELEASE?href:undefined} shown={shown} show={count=>change({shown:String(count)},true)}/>
         :entity?<div className="empty"><p>這個篩選在近 60 天沒有「{name}」的事件。</p><button onClick={()=>change({entity:null,shown:null})}>清除篩選</button></div>
         :<p className="empty">近 60 天沒有收錄「{name}」的事件。</p>}
     </>}

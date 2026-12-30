@@ -46,6 +46,8 @@ for (const tab of tabs) {
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page).locator('.event-links').nth(0)).toHaveText('直接相關環節散熱題材液冷公司奇鋐');
     await expect(rows(page).locator('.event-links').nth(1)).toHaveText('內容提及公司台積電');
+    // Not through /next: its redirect could overtake a reader who goes back at once.
+    await expect(rows(page).locator('.event-links').getByRole('link', {name: '散熱'})).toHaveAttribute('href', '/?layer=ai-server&segment=thermal');
     for (const [name, url] of [['散熱', /segment=thermal/], ['液冷', /\/themes\/liquid-cooling/], ['奇鋐', /focus=company-avc/], ['台積電', /focus=company-tsmc/]] as const) {
       await rows(page).locator('.event-links').getByRole('link', {name}).click();
       await expect(page).toHaveURL(url);
