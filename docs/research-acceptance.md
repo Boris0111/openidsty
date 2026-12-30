@@ -572,7 +572,7 @@ PR #23 合併為 `dfe7da2623f9045533b9c972175bb3815bc7ff9f`，內容與通過 CI
 | 步驟（UTC） | 結果 |
 |---|---|
 | 建置 | 在部署目錄以 `dfe7da2` 重新建置。快照沿用 2026-12-24 匯出的同一版本。逐頁瀏覽 500 個通過、34 個略過，與正式 API 比對差異 0。輸出保存在 `public-snapshot/57e7abab-…-2-site` |
-| 憑證 | 維護者建立 Cloudflare token 並寫入 `.env.public-site`。權限只有 Cloudflare Pages 編輯，範圍是單一帳戶，沒有到期時間。建立時沒有限定單一專案的選項，因此同帳戶的其他 Pages 專案也在權限內 |
+| 憑證 | 維護者建立 Cloudflare token 並寫入 `.env.public-site`。建立前的摘要頁顯示：權限只有 Cloudflare Pages 編輯，範圍是單一帳戶，沒有到期時間。帳戶內的其他 Pages 專案也在權限內 |
 | 部署（03:00:46–03:01:45） | `public-site-deploy` 結果 `ok`，Cloudflare Pages 部署 `bf2e0bd7`。官方與報導 502 則、傳聞觀察 17 則，事件更新時間 01:07:26。未核准而略過的來源：`twse-announcements` 14 則、`tpex-announcements` 6 則、`tpca-news` 1 則 |
 | 公開網站抽查 | 以 1440px、390px 瀏覽首頁、環節、題材與事件頁；從事件開啟環節再返回，回到原本的捲動位置。原文連結另開分頁。沒有 `/api` 請求與外部請求，安全標頭、靜態檔的長期快取與事件檔的 5 分鐘快取都正確 |
 | 每日更新試跑（03:02:28） | 當天已由部署更新過，記為 `skipped`。**尚未驗證實際換檔**，要等台北時間隔天才能執行 |
