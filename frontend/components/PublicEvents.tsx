@@ -70,13 +70,18 @@ export function PublicEvents(){
   const href=(link:EventLink)=>{const segment=layers.get(link.id);return segment?segmentUrl(segment.id,segment.layer):searchHref(link.id,null)};
   const rumors=params.get('view')==='observations',entity=params.get('entity')||'',name=rumors?'傳聞觀察':'官方與報導';
   const saved=Number(params.get('shown')),shown=Number.isInteger(saved)&&saved>PAGE?saved:PAGE;
-  const address=(view:string|null)=>{const query=new URLSearchParams({...(view?{view}:{}),...(entity?{entity}:{})});return '/events'+(query.size?'?'+query:'')};
+  const address=(view:string|null,subject=entity)=>{const query=new URLSearchParams({...(view?{view}:{}),...(subject?{entity:subject}:{})});return '/events'+(query.size?'?'+query:'')};
+  // The tab links are redrawn a moment after the filter changes. Read the filter from the address, so a quick reader keeps it.
+  const open=(tab:'official'|'rumors')=>{
+    const url=address(tab==='rumors'?'observations':null,new URLSearchParams(window.location.search).get('entity')||'');
+    if(url!==window.location.pathname+window.location.search)window.history.pushState(null,'',url);
+  };
   const events=(feed?.[rumors?'observations':'reported']||[]).filter(event=>!entity||event.links.some(link=>link.id===entity));
   // Options come from both groups, so a filter still names its subject after switching tabs.
   const options=new Map([...feed?.reported||[],...feed?.observations||[]].flatMap(event=>event.links).filter(link=>link.kind!=='company').map(link=>[link.id,link]));
   const stale=feed?.as_of&&Date.now()-Date.parse(feed.as_of)>STALE_HOURS*3600000;
   return <div className="page-content"><div className="page-heading"><h1>近期產業事件</h1><p>近 60 天的產業消息，依日期由新到舊。標題連到原文，環節、題材與公司連到本站研究。</p></div>
-    <EventTabs current={rumors?'rumors':'official'} official={address(null)} rumors={address('observations')}/>
+    <EventTabs current={rumors?'rumors':'official'} official={address(null)} rumors={address('observations')} open={open}/>
     {failed?<div className="status-box error" role="alert"><p>事件暫時無法讀取，不代表沒有事件。其他研究頁面照常可讀。</p><button onClick={retry}>重新讀取</button></div>
     :!feed?<p role="status">正在讀取事件…</p>
     :feed.paused?<p className="status-box" role="status">事件目前暫停提供。產業地圖、供應鏈、公司與題材研究照常可讀。</p>
