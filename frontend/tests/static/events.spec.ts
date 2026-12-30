@@ -109,6 +109,35 @@ test('the filter stays on when the tab changes, by keyboard too', async ({page})
   await expect(rows(page).locator('.event-title')).toHaveText(['合成傳聞 01：液冷機櫃開始交付 ↗']);
 });
 
+test('choosing a filter and a tab at once keeps both, in either order', async ({page}) => {
+  // Both happen before the page is redrawn, as on a slow phone.
+  const atOnce = (order: ('filter' | 'tab')[], tab: string) => page.evaluate(([order, tab]) => {
+    const select = document.querySelector<HTMLSelectElement>('select[aria-label="環節或題材"]')!;
+    const link = [...document.querySelectorAll<HTMLAnchorElement>('.event-tabs a')].find(item => item.textContent === tab)!;
+    for (const step of order) {
+      if (step === 'tab') link.click();
+      else {
+        select.value = 'theme-liquid-cooling';
+        select.dispatchEvent(new Event('change', {bubbles: true}));
+      }
+    }
+  }, [order, tab] as const);
+  await visit(page, '/events');
+  await expect(rows(page)).toHaveCount(30);
+  await atOnce(['filter', 'tab'], '傳聞觀察');
+  await expect(page).toHaveURL('/events?view=observations&entity=theme-liquid-cooling');
+  await expect(filter(page)).toHaveValue('theme-liquid-cooling');
+  await expect(rows(page).locator('.event-title')).toHaveText(['合成傳聞 01：液冷機櫃開始交付 ↗']);
+  await page.goBack();
+  await expect(page).toHaveURL('/events?entity=theme-liquid-cooling');
+  await expect(page.getByRole('link', {name: '官方與報導'})).toHaveAttribute('aria-current', 'page');
+  await visit(page, '/events');
+  await expect(rows(page)).toHaveCount(30);
+  await atOnce(['tab', 'filter'], '傳聞觀察');
+  await expect(page).toHaveURL('/events?view=observations&entity=theme-liquid-cooling');
+  await expect(filter(page)).toHaveValue('theme-liquid-cooling');
+});
+
 test('the private rumor address opens the rumor tab, and Back leaves it', async ({page}) => {
   await visit(page, '/themes');
   await page.goto('/next?view=observations');
