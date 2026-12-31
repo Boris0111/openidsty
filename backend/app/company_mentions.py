@@ -1,4 +1,4 @@
-"""Which registered companies a text names. Deterministic: names, tickers and a reviewed exception list, no context guessing."""
+"""Which registered companies a text names. Deterministic: names, tickers and a reviewed exception list."""
 from collections import defaultdict
 from functools import lru_cache
 import re
@@ -7,7 +7,9 @@ import yaml
 from .config import DATA_DIR
 
 RULES_PATH = DATA_DIR / 'company-mention-rules.yaml'
-RULE_FIELDS = {'ignore': {'company', 'names', 'reason'}, 'not-phrases': {'phrases', 'reason'}, 'extra': {'company', 'names', 'reason'}}
+RULE_FIELDS = {'ignore': {'company', 'names', 'reason'}, 'not-phrases': {'phrases', 'reason'}, 'extra': {'company', 'names', 'reason'},
+               'needs-nearby': {'company', 'names', 'nearby', 'reason'}}
+NEARBY_CHARACTERS = 40
 
 
 class MentionRulesError(ValueError):
@@ -24,9 +26,9 @@ def load_rules(path=RULES_PATH, known=None):
             if not isinstance(entry, dict) or set(entry) != fields:
                 errors.append(f'{where}: 欄位必須是 {", ".join(sorted(fields))}')
                 continue
-            values = entry['phrases' if group == 'not-phrases' else 'names']
-            if not isinstance(values, list) or not values or not all(isinstance(value, str) and value.strip() for value in values):
-                errors.append(f'{where}: 名稱必須是非空文字的清單')
+            for values in (entry[field] for field in sorted(fields & {'names', 'phrases', 'nearby'})):
+                if not isinstance(values, list) or not values or not all(isinstance(value, str) and value.strip() for value in values):
+                    errors.append(f'{where}: 名稱必須是非空文字的清單')
             if not str(entry['reason'] or '').strip():
                 errors.append(f'{where}: 缺少 reason')
             if known is not None and 'company' in fields and entry['company'] not in known:
@@ -77,6 +79,9 @@ class CompanyMatcher:
         self.names = {name: next(iter(keys)) for name, keys in owners.items() if len(keys) == 1}  # an ambiguous name is no evidence
         self.tickers = tickers
         blocked = {form for entry in rules.get('not-phrases') or [] for phrase in entry['phrases'] for form in written_forms(normalized(phrase))}
+        # Like ignored names, these apply to the spelling whatever the key.
+        self.nearby = {form: [normalized(clue) for clue in entry['nearby']] for entry in rules.get('needs-nearby') or []
+                       for name in entry['names'] for form in written_forms(normalized(name))}
         self.starts = defaultdict(list)
         for term in {*self.names, *blocked}:
             # A name that is itself blocked stays blocked.
@@ -84,6 +89,12 @@ class CompanyMatcher:
         for terms in self.starts.values():
             terms.sort(key=lambda item: (-len(item[0]), item[0]))
         self.first = re.compile('[' + re.escape(''.join(sorted(self.starts))) + ']') if self.starts else None
+
+    def supported(self, term, text, start, end):
+        """A name that is mostly an ordinary word counts only beside one of its reviewed clues."""
+        clues = self.nearby.get(term)
+        return clues is None or any(clue in part for clue in clues
+                                    for part in (text[max(0, start - NEARBY_CHARACTERS):start], text[end:end + NEARBY_CHARACTERS]))
 
     def find(self, text):
         """{company key: the names and tickers found}, in order of first appearance."""
@@ -97,7 +108,7 @@ class CompanyMatcher:
                         or is_word(term[0]) and start and is_word(text[start - 1])
                         or is_word(term[-1]) and end < len(text) and is_word(text[end])):
                     continue
-                if key is not None:
+                if key is not None and self.supported(term, text, start, end):
                     found.setdefault(key, set()).add(term)
                 position = end
                 break

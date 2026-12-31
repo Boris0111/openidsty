@@ -53,6 +53,12 @@ def matcher(registry):
     ('美探針卡巨頭 FormFactor 獲唱多', {'company-form'}),
     ('高盛維持創意買進，創意 9 月營收創高', {'company-3443-tw'}),
     ('為支持創意發展而捐助文化創意', set()),
+    ('黃仁勳說，創意是推動創新重要引擎；AI 創意×無人機；與時裝品牌展開創意合作', set()),
+    ('營收' + '。' * 40 + '創意', set()),
+    ('MPS 則在資料中心電源供應占有一席之地', {'company-mpwr'}),
+    ('Sharing one GPU with MPS', set()),
+    ('華新麗華攜世紀能源、高力成立新公司；市場過度聯想', set()),
+    ('外資提高力成持股', {'company-6239-tw'}),
     ('聯想發表伺服器', {'company-0992-hk'}),
     ('令人聯想到泡沫', set()),
     ('三星顯示器重啟投資；三星集團人事；Samsung Display', set()),
@@ -89,6 +95,7 @@ def test_a_name_two_companies_share_is_no_evidence():
     ({'extra': [{'company': 'company-on', 'names': ['X'], 'reason': ' '}]}, '缺少 reason'),
     ({'not-phrases': [{'phrases': [], 'reason': 'r'}]}, '非空文字'),
     ({'not-phrases': [{'phrases': ['X'], 'reason': 'r', 'note': 'n'}]}, '欄位必須是'),
+    ({'needs-nearby': [{'company': 'company-on', 'names': ['X'], 'nearby': [], 'reason': 'r'}]}, '非空文字'),
     ({'ignored': []}, '未知的區段 ignored'),
 ])
 def test_invalid_rules_are_refused(tmp_path, change, message):
