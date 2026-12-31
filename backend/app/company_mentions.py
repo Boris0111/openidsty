@@ -8,7 +8,7 @@ from .config import DATA_DIR
 
 RULES_PATH = DATA_DIR / 'company-mention-rules.yaml'
 RULE_FIELDS = {'ignore': {'company', 'names', 'reason'}, 'not-phrases': {'phrases', 'reason'}, 'extra': {'company', 'names', 'reason'},
-               'needs-nearby': {'company', 'names', 'nearby', 'reason'}}
+               'needs-nearby': {'company', 'names', 'nearby', 'reason'}, 'unless-nearby': {'company', 'names', 'nearby', 'reason'}}
 NEARBY_CHARACTERS = 40
 
 
@@ -80,8 +80,9 @@ class CompanyMatcher:
         self.tickers = tickers
         blocked = {form for entry in rules.get('not-phrases') or [] for phrase in entry['phrases'] for form in written_forms(normalized(phrase))}
         # Like ignored names, these apply to the spelling whatever the key.
-        self.nearby = {form: [normalized(clue) for clue in entry['nearby']] for entry in rules.get('needs-nearby') or []
-                       for name in entry['names'] for form in written_forms(normalized(name))}
+        self.needed, self.excluding = ({form: [normalized(clue) for clue in entry['nearby']] for entry in rules.get(group) or []
+                                        for name in entry['names'] for form in written_forms(normalized(name))}
+                                       for group in ('needs-nearby', 'unless-nearby'))
         self.starts = defaultdict(list)
         for term in {*self.names, *blocked}:
             # A name that is itself blocked stays blocked.
@@ -91,10 +92,10 @@ class CompanyMatcher:
         self.first = re.compile('[' + re.escape(''.join(sorted(self.starts))) + ']') if self.starts else None
 
     def supported(self, term, text, start, end):
-        """A name that is mostly an ordinary word counts only beside one of its reviewed clues."""
-        clues = self.nearby.get(term)
-        return clues is None or any(clue in part for clue in clues
-                                    for part in (text[max(0, start - NEARBY_CHARACTERS):start], text[end:end + NEARBY_CHARACTERS]))
+        """Some names count only beside a reviewed clue, and some do not count beside one that points to another company."""
+        around = text[max(0, start - NEARBY_CHARACTERS):start], text[end:end + NEARBY_CHARACTERS]
+        near = lambda clues: any(clue in part for clue in clues for part in around)
+        return (term not in self.needed or near(self.needed[term])) and not near(self.excluding.get(term, ()))
 
     def find(self, text):
         """{company key: the names and tickers found}, in order of first appearance."""

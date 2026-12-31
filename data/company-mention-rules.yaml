@@ -83,6 +83,13 @@ needs-nearby:
     nearby: [電源, 供電, 芯源, 英飛凌, Infineon, power module, Power Module]
     reason: 另有多種技術縮寫意義；談電源時才是芯源系統
 
+# 前後 40 個字元內出現任一線索時，這個簡稱指的是別家公司，不算提及。
+unless-nearby:
+  - company: company-005930-ks
+    names: [三星, Samsung]
+    nearby: [MLCC, 積層陶瓷, 村田, Murata, 太陽誘電, Taiyo Yuden]
+    reason: 三星集團的 MLCC 業務屬於三星電機；全名「三星電子」不受影響
+
 # 只用於新聞比對的簡稱。不寫進公司別名，因為不適合當作研究與搜尋的身分。
 extra:
   - {company: company-005930-ks, names: [三星, Samsung], reason: 半導體新聞的慣用簡稱；集團其他公司由 not-phrases 排除}

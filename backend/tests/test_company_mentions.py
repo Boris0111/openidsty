@@ -59,6 +59,10 @@ def matcher(registry):
     ('Sharing one GPU with MPS', set()),
     ('華新麗華攜世紀能源、高力成立新公司；市場過度聯想', set()),
     ('外資提高力成持股', {'company-6239-tw'}),
+    ('MLCC 滲透 AI 伺服器仍處早期！大摩點名村田、三星、國巨成最大贏家', set()),
+    ('Samsung and Murata raise MLCC prices', set()),
+    ('三星電子談 MLCC 用量', {'company-005930-ks'}),
+    ('MLCC 漲價' + '。' * 40 + '三星擴產 HBM', {'company-005930-ks'}),
     ('聯想發表伺服器', {'company-0992-hk'}),
     ('令人聯想到泡沫', set()),
     ('三星顯示器重啟投資；三星集團人事；Samsung Display', set()),
@@ -96,6 +100,7 @@ def test_a_name_two_companies_share_is_no_evidence():
     ({'not-phrases': [{'phrases': [], 'reason': 'r'}]}, '非空文字'),
     ({'not-phrases': [{'phrases': ['X'], 'reason': 'r', 'note': 'n'}]}, '欄位必須是'),
     ({'needs-nearby': [{'company': 'company-on', 'names': ['X'], 'nearby': [], 'reason': 'r'}]}, '非空文字'),
+    ({'unless-nearby': [{'company': 'company-on', 'names': ['X'], 'reason': 'r'}]}, '欄位必須是'),
     ({'ignored': []}, '未知的區段 ignored'),
 ])
 def test_invalid_rules_are_refused(tmp_path, change, message):

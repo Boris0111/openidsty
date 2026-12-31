@@ -33,6 +33,7 @@ CIK 可由 [SEC 官方 ticker mapping](https://www.sec.gov/files/company_tickers
 | `ignore` | 不單獨作為依據的名稱，例如代號 `FORM`；該公司其他名稱不受影響 |
 | `not-phrases` | 先比對的排除詞，例如「算力成」、`SK ON` |
 | `needs-nearby` | 名稱多半是一般用語，前後 40 個字元內有列出的線索才算，例如「創意」要有「營收」 |
+| `unless-nearby` | 前後 40 個字元內有列出的線索時，簡稱指的是別家公司，例如談 MLCC 的「三星」 |
 | `extra` | 只用於新聞的簡稱，例如「三星」；不寫進公司別名 |
 
 修改清單或別名後，執行 `pytest backend/tests/test_company_mentions.py`，它會確認清單引用的公司存在，且每家公司仍找得到。既有事件要等下一次部署才會更新：`initialize` 會執行 `python -m app.source_links`。發布新別名後想立即更新舊事件，手動執行同一指令。
