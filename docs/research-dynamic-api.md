@@ -14,7 +14,7 @@
 
 每事件最多 100 個相關物件；截斷明示。來源性質和 direct／mention／background 不互相替代：官方發布中的公司提及仍是 mention；匿名供應消息即使指向公司，仍只在觀察入口，不會成為正式供應圖。
 
-既有事件可用 writer CLI `python -m app.source_links` 重新對應穩定 ID；每批最多 500，單次最多 100000，超過回 partial／last_id，以 `--after <last_id>` 續跑。重跑不新增事件、不改研究、不抓網站；新版 initializer 會執行這個索引維護，首次尚無研究 head 時略過。若發布後增加 legacy mapping，重跑此命令即可將既有事件對應到新版身分。未知／歧義公司不按名稱猜測。
+既有事件可用 writer CLI `python -m app.source_links` 重新對應穩定 ID；每批最多 500，單次最多 100000，超過回 partial／last_id，以 `--after <last_id>` 續跑。重跑不新增事件、不改研究、不抓網站；新版 initializer 會執行這個索引維護，首次尚無研究 head 時略過。若發布後增加公司、別名或 legacy mapping，重跑此命令即可將既有事件對應到新版身分。提及的公司依 [公司名稱比對規則](company-research.md#事件提及的公司) 重新判斷，`--compare` 可先唯讀比較；指向多家公司的名稱不採用。
 
 ## 驗證及界線
 

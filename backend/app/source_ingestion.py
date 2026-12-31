@@ -5,6 +5,7 @@ from datetime import datetime,timezone
 from sqlalchemy import text,select
 from .models import Company,Event,Source,EventSegment,EventTheme
 from .ingest import ingest_one
+from .company_mentions import CompanyMatcher,release_companies
 from .connectors import fetch_source
 
 
@@ -23,14 +24,24 @@ def nature(definition,event):
     return 'report'
 
 
-def link_events(session,definition,started,mapping,release,events=None):
+def company_matcher(session,release):
+    return CompanyMatcher(release_companies(session,release))
+
+
+def link_events(session,definition,started,mapping,release,events=None,matcher=None):
+    """Rewrites the links of these events; mentions come from the release's own company names, not the legacy table."""
     available=set(session.execute(text('SELECT entity_id FROM research.entity_snapshots WHERE release_id=:release'),{'release':release}).scalars())
+    matcher=matcher or company_matcher(session,release)
     if events is None:events=session.scalars(select(Event).where(Event.source_id==definition['id'],Event.fetched_at>=started).order_by(Event.id).limit(2001)).all()
     for event in events[:2000]:
         links=set();kind=nature(definition,event)
-        if mapping.get(event.ticker):links.add((mapping[event.ticker],'direct'))
-        for ticker in event.mentioned or []:
-            if mapping.get(ticker) and ticker!=event.ticker:links.add((mapping[ticker],'mention'))
+        subject=mapping.get(event.ticker)
+        if subject:links.add((subject,'direct'))
+        named={company for company in matcher.find(event.title+' '+event.body) if company!=subject}
+        links.update((company,'mention') for company in named)
+        # Coverage counts read the legacy tickers, so they follow the same result.
+        mentioned=sorted(ticker for ticker,company in mapping.items() if company in named)
+        if sorted(event.mentioned or [])!=mentioned:event.mentioned=mentioned
         for model,prefix,key in ((EventSegment,'segment-','segment_id'),(EventTheme,'theme-','theme_id')):
             for association in session.scalars(select(model).where(model.event_id==event.id)):
                 identifier=prefix+getattr(association,key)
