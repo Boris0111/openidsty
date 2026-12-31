@@ -30,7 +30,7 @@ CIK 可由 [SEC 官方 ticker mapping](https://www.sec.gov/files/company_tickers
 
 | 區段 | 用途 |
 |---|---|
-| `ignore` | 不單獨作為依據的名稱，例如「創意」；該公司其他名稱不受影響 |
+| `ignore` | 不單獨作為依據的名稱，例如代號 `FORM`；該公司其他名稱不受影響 |
 | `not-phrases` | 先比對的排除詞，例如「算力成」、`SK ON` |
 | `extra` | 只用於新聞的簡稱，例如「三星」；不寫進公司別名 |
 

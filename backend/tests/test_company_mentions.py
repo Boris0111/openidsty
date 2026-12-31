@@ -48,6 +48,17 @@ def matcher(registry):
     ('人工智慧與機器人；環球晶片需求；全台半導體；侯永清論台灣半導體布局', set()),
     ('越南電力吃緊；電路串聯電阻', set()),
     ('外資重申南電買進；環球晶遭下修；聯電擴產', {'company-8046-tw', 'company-6488-two', 'company-2303-tw'}),
+    # Found by reading the matches of the 2026-12-31 drill.
+    ('報告期間 2026-12-01;FORM 8-K。正文請閱讀來源文件。', set()),
+    ('美探針卡巨頭 FormFactor 獲唱多', {'company-form'}),
+    ('高盛維持創意買進，創意 9 月營收創高', {'company-3443-tw'}),
+    ('為支持創意發展而捐助文化創意', set()),
+    ('聯想發表伺服器', {'company-0992-hk'}),
+    ('令人聯想到泡沫', set()),
+    ('三星顯示器重啟投資；三星集團人事；Samsung Display', set()),
+    ('意昂(E.ON)；向迪思科購買設備；藍思科技；市值型配息勝高股息？', set()),
+    ('Building Coherent Multi-Die Systems；出售 Cree LED', set()),
+    ('西門子能源財報佳；西門子歌美颯風機；Siemens Energy', set()),
     # Registered companies outside every segment list, and group names.
     ('聯發科投資小晶片公司', {'company-2454-tw'}),
     ('三星有望重返 HBM 營收第一', {'company-005930-ks'}),

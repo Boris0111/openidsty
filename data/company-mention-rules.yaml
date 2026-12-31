@@ -4,8 +4,7 @@ version: company-mentions-2026-12-31-v1
 
 # 不單獨作為依據的名稱：同一寫法更常是一般用語或技術縮寫。該公司的其他名稱與代號不受影響。
 ignore:
-  - {company: company-3443-tw, names: [創意], reason: 一般用語；以創意電子、Global Unichip、GUC 比對}
-  - {company: company-0992-hk, names: [聯想], reason: 一般用語；以聯想集團、Lenovo 比對}
+  - {company: company-form, names: [FORM], reason: SEC 申報的內文固定寫「FORM 8-K」一類表格名稱；以 FormFactor 比對}
   - {company: company-5425-two, names: [台灣半導體, TSC], reason: 多半指台灣的半導體產業；TSC 另有其他縮寫意義}
   - {company: company-onto, names: [Onto], reason: 英文標題常用字；以 Onto Innovation 與代號 ONTO 比對}
   - {company: company-schneider, names: [APC], reason: 半導體文章多指先進製程控制}
@@ -19,6 +18,10 @@ not-phrases:
     reason: 「某某力」加「成為、成本、成長」，不是力成
   - phrases: [潛力旺, 活力旺, 精力旺, 買力旺, 力旺盛]
     reason: 一般用語，不是力旺
+  - phrases: [文化創意, 支持創意, 有創意, 富創意, 具創意, 無創意, 廣告創意, 數位創意, 設計創意, 創新創意, 創意產業, 創意設計, 創意思考, 創意思維, 創意總監, 創意工作, 創意內容, 創意人才, 創意人士, 創意者, 創意力, 創意性, 創意十足, 創意無限, 創意競賽, 創意大賽, 創意園區, 創意軟體, 創意應用, 創意生成, 創意表達, 創意領域, 創意活動]
+    reason: 一般用語，不是創意電子；財經新聞多以「創意」單獨稱呼該公司，所以不整個忽略
+  - phrases: [聯想到, 聯想起, 聯想空間, 令人聯想, 讓人聯想, 引人聯想, 引發聯想, 產生聯想, 不禁聯想, 容易聯想, 自由聯想, 無限聯想]
+    reason: 一般用語，不是聯想集團
   - phrases: [智慧與]
     reason: 「智慧」加「與」，不是慧與
   - phrases: [關聯電, 串聯電, 並聯電, 併聯電, 互聯電]
@@ -29,6 +32,10 @@ not-phrases:
     reason: 「環球」加「晶片」，不是環球晶
   - phrases: [台半導體]
     reason: 「全台半導體」一類用語，不是台半
+  - phrases: [迪思科, 藍思科]
+    reason: 迪思科與藍思科技是其他公司，不是思科
+  - phrases: [勝高股息, 勝高配息, 勝高報酬]
+    reason: 「勝」加「高股息」，不是勝高（SUMCO）
   - phrases: [新思維, 新思路, 新思考, 創新思]
     reason: 一般用語，不是新思
   - phrases: [超微細, 超微型, 超微縮, 超微粒]
@@ -39,10 +46,14 @@ not-phrases:
     reason: 跨詞相連，不是聯亞、華城、廣達、康舒、康寧、益華、建準、信邦
   - phrases: [世界先進製程, 世界先進封裝, 世界先進技術, 世界先進水準, 世界先進國家]
     reason: 形容詞用法，不是世界先進公司
-  - phrases: [三星 SDI, 三星SDI, 三星電機, 三星重工, 三星生物, 三星證券, 三星物產, 三星人壽, Samsung SDI, Samsung Electro-Mechanics, Samsung Heavy, Samsung Biologics, Samsung C&T]
+  - phrases: [三星 SDI, 三星SDI, 三星電機, 三星重工, 三星生物, 三星證券, 三星物產, 三星人壽, 三星顯示, 三星集團, Samsung SDI, Samsung Display, Samsung Group, Samsung Electro-Mechanics, Samsung Heavy, Samsung Biologics, Samsung C&T]
     reason: 三星集團的其他法律主體，不是三星電子
-  - phrases: [SK ON]
-    reason: 電池公司 SK On，不是安森美
+  - phrases: [西門子能源, 西門子歌美颯, 西門子醫療, Siemens Energy, Siemens Gamesa, Siemens Healthineers]
+    reason: 獨立的法律主體，不是西門子
+  - phrases: [SK ON, E.ON]
+    reason: 電池公司 SK On 與德國能源公司 E.ON，不是安森美
+  - phrases: [Cree LED]
+    reason: 已售出的 LED 事業，不是 Wolfspeed
   - phrases: [ON/OFF, ON-state, ON-resistance, ON state, ON resistance, DS(ON), RDS(ON), CE(ON), VCE(ON)]
     reason: 元件導通狀態與導通電阻，不是安森美代號
   - phrases: [MU-MIMO]
@@ -51,7 +62,7 @@ not-phrases:
     reason: 車用匯流排，不是林德代號
   - phrases: [H.264/AVC, MPEG-4 AVC]
     reason: 影像編碼，不是奇鋐
-  - phrases: [Coherent Optics, Coherent Optical, Coherent Light, Coherent Transceiver, Coherent Transceivers, Coherent Pluggable, Coherent Pluggables, Coherent Modem, Coherent DSP, Coherent Detection, Coherent-Lite, Cache Coherent, Cache-Coherent, Non-Coherent]
+  - phrases: [Coherent Optics, Coherent Optical, Coherent Light, Coherent Transceiver, Coherent Transceivers, Coherent Pluggable, Coherent Pluggables, Coherent Modem, Coherent DSP, Coherent Detection, Coherent-Lite, Coherent Multi-Die, Coherent Chiplet, Coherent Chiplets, Coherent Interconnect, Coherent Interconnects, Coherent Mesh, Coherent Memory, Coherent Fabric, Coherent Network, Coherent NoC, Coherent Hub, Coherent Link, Coherent Links, Cache Coherent, Cache-Coherent, Non-Coherent]
     reason: 同調光通訊或快取一致性，不是 Coherent 公司
   - phrases: [Sub-Micron, Micron-Scale, Micron-Level, Micron Scale]
     reason: 長度單位，不是美光
