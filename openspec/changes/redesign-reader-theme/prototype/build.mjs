@@ -1,0 +1,79 @@
+// 把公開快照、Atlas 的圖與文字、三個來源檔組成單一 HTML。只讀取輸入，不修改任何正式資料。
+// 用法：node build.mjs <ai-compute-atlas 目錄> <公開快照目錄> <輸出.html>
+import fs from 'node:fs'
+import path from 'node:path'
+import vm from 'node:vm'
+import { fileURLToPath } from 'node:url'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const [atlasDir, snapDir, out] = process.argv.slice(2)
+if (!out) throw new Error('用法：node build.mjs <atlas> <snapshot> <out.html>')
+const read = (...p) => fs.readFileSync(path.join(...p), 'utf8')
+const json = (...p) => JSON.parse(read(...p)).data
+
+// 1. Atlas：七個尺度與零件。營收、市占、產能估計不收。
+const ctx = { window: {}, document: {}, console }
+vm.createContext(ctx)
+vm.runInContext(read(atlasDir, 'data.js') + ';this.o={LEVELS,P,SRC}', ctx)
+const { LEVELS, P, SRC } = ctx.o
+const COMMERCIAL = /營收|市占|毛利|產能|美元|售價/
+const slugs = ['transistor', 'die', 'package', 'tray', 'rack', 'hall', 'campus']
+// 零件 → 產品的初步對照（inference，第 3 段逐筆核對）
+const MAP = {
+  metal: ['advanced-logic-wafer'], gaa: ['advanced-logic-wafer'], euv: ['lithography-system', 'photoresist'], sd: ['advanced-logic-wafer'], sheet: ['deposition-etch-tool'], bspr: ['advanced-logic-wafer'],
+  d2d: ['interface-ip'], phy: ['interface-ip', 'hbm-stack'], reticle: ['lithography-system'], tensor: ['ai-gpu-accelerator', 'custom-ai-asic'], sram: [], cio: ['interface-ip'],
+  hbm: ['hbm-stack'], cdie: ['ai-gpu-accelerator', 'advanced-logic-wafer'], iodie: ['interface-ip'], interposer: ['2p5d-interposer-package'], abf: ['abf-substrate', 'substrate-build-up-dielectric'], lid: ['cold-plate'],
+  nic: ['datacenter-network-adapter'], vera: ['processor-ip'], gpu: ['ai-gpu-accelerator'], loop: ['cold-plate', 'liquid-quick-disconnect'], vrm: ['power-module', 'pmic-voltage-regulator'], nvconn: ['high-speed-connector'],
+  ctray: ['ai-rack-system'], swtray: [], spine: ['cable-assembly', 'high-speed-connector'], nvl: ['ai-rack-system'], pshelf: ['power-shelf-psu', 'rack-battery-backup'], manifold: ['rack-manifold'],
+  optic: ['optical-transceiver', 'optical-dsp', 'inp-laser-chip'], tor: ['datacenter-switch', 'ethernet-switch-asic'], lpx: [], rowr: ['ai-rack-system'], busway: ['datacenter-busway'], cdu: ['liquid-to-liquid-cdu'],
+  hall: ['hyperscale-ai-capacity'], grid: ['datacenter-transformer', 'datacenter-switchgear'], gen: [], bess: [], chill: [], across: ['fiber-cable-assembly'],
+}
+const scales = LEVELS.map((l, i) => ({
+  id: slugs[i], fig: l.id, name: l.n, size: l.z, solves: l.q, wall: l.wall,
+  parts: l.p.map(id => {
+    const p = P[id]
+    return {
+      id, name: p.n, cat: p.c, spec: COMMERCIAL.test(p.s) ? '' : p.s, what: p.w, why: p.y,
+      specs: (p.k || []).filter(r => !COMMERCIAL.test(r.join(''))),
+      sources: (p.r || []).filter(k => SRC[k]).map(k => SRC[k].slice(0, 2)),
+      products: MAP[id].map(x => 'product-' + x),
+    }
+  }),
+}))
+
+// 2. 公開快照：供應鏈、產品、公司
+const atlas = json(snapDir, 'v2', 'atlas.json')
+const claims = list => (list || []).map(c => ({ s: c.statement, c: c.confidence, d: c.reviewed, e: c.evidence.map(e => ({ t: e.title, u: e.url, p: e.applicable_period || '' })) }))
+const load = dir => Object.fromEntries(fs.readdirSync(path.join(snapDir, 'v2', dir)).filter(f => f.endsWith('.json')).map(f => {
+  const d = json(snapDir, 'v2', dir, f)
+  return [d.id, { name: d.name, summary: d.summary, reviewed: d.reviewed, md: d.markdown, claims: claims(d.claims), gaps: d.content.gaps || [], aliases: d.content.aliases || [], chains: (d.chains || []).map(c => ({ id: c.id, products: c.products.map(p => p.id || p) })) }]
+}))
+const products = load('products')
+const companies = load('companies')
+const chainText = Object.fromEntries(fs.readdirSync(path.join(snapDir, 'v2', 'applications')).map(f => {
+  const d = json(snapDir, 'v2', 'applications', f), c = d.content
+  return [d.id, { conditions: c.adoption_conditions || [], bottlenecks: c.bottlenecks || [], limits: c.substitution_limits || [], gaps: c.gaps || [], reviewed: d.reviewed }]
+}))
+
+// 3. 供應鏈圖解：只用 10 種顏色，整批換成暗色金屬
+const SVG_COLORS = { '#267a97': '#8592a6', '#e3eef3': '#343c49', '#c14c38': '#eef1f5', '#fae9e4': '#59657a', '#f3f6f7': '#2a303b', '#16343a': '#eef1f5', '#526575': '#b4bcc9', '#203d46': '#eef1f5', '#a13b2b': '#ffffff', '#7d8f96': '#8592a6' }
+const FIGS = { 'application-ai-memory': 'hbm-stack', 'application-chip-integration': 'package-layers', 'application-ai-rack-power': 'power-conversion-chain', 'application-ai-rack-cooling': 'cooling-loop', 'application-ai-networking': 'network-tiers', 'application-server-assembly': 'laminate-to-board', 'application-chip-test': 'test-insertions' }
+const mapDir = path.resolve(here, '../../../../industry-map/assets')
+const figures = {}
+for (const [chain, name] of Object.entries(FIGS)) {
+  figures[chain] = ['desktop', 'mobile'].map(v => {
+    const svg = read(mapDir, `${name}-${v}.svg`).replace(/#[0-9a-f]{6}\b/gi, h => SVG_COLORS[h.toLowerCase()] || (console.warn('未對應的顏色', name, h), h)).replace(/fill="(white|#fff)"/g, 'fill="#2a303b"')
+    return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')
+  })
+}
+
+const data = { scales, layers: atlas.layers, index: atlas.companies, products, companies, chainText, figures }
+const safe = s => s.replace(/<\/(script)/gi, '<\\/$1')
+const html = read(here, 'shell.html')
+  .replace('/*STYLE*/', () => read(here, 'style.css'))
+  .replace('/*DATA*/', () => 'const DATA=' + safe(JSON.stringify(data)).replace(/</g, '\\u003c'))
+  .replace('/*FIGURES*/', () => safe(read(atlasDir, 'figures.js')))
+  .replace('/*APP*/', () => safe(read(here, 'app.js')))
+fs.mkdirSync(path.dirname(out), { recursive: true })
+fs.writeFileSync(out, html)
+console.log(out, Math.round(html.length / 1024) + ' KB', scales.reduce((n, s) => n + s.parts.length, 0) + ' 零件', Object.keys(products).length + ' 產品', Object.keys(companies).length + ' 公司')
