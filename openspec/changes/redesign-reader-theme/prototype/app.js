@@ -51,7 +51,7 @@ const N = scales.length, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)
 let scale = scales[2], part = null, pos = 2, raf = 0, timer = 0, playing = false
 const next = s => scales[scales.indexOf(s) + 1]
 const plain = t => esc(t.replace(/\s*[·•・‧⋅]\s*/g, '、'))
-const overview = s => `<h4>主要限制</h4><p class="wall">${esc(s.wall)}</p><h4>看圖的方法</h4><p>點圖上的標籤或零件，看它是什麼、為什麼重要，以及哪些公司在做。</p>${next(s) ? `<h4>所以需要下一層</h4><button class="next" type="button" data-scale="${next(s).id}"><b>${next(s).name}</b>${esc(next(s).solves)}</button>` : ''}`
+const overview = s => `<h4>主要限制</h4><p class="wall">${esc(s.wall)}</p>${next(s) ? `<h4>所以需要下一層</h4><button class="next" type="button" data-scale="${next(s).id}"><b>${next(s).name}</b>${esc(next(s).solves)}</button>` : ''}`
 const partText = p => {
   const list = p.products.filter(id => catalog[id])
   const chains = [...new Set(list.map(id => catalog[id].layer))]
@@ -67,7 +67,7 @@ const drawHome = () => {
   main.innerHTML = `<div class="hero"><div><h1>從電晶體到園區，<span class="w">看懂 AI 算力</span><span class="w">怎麼蓋起來</span></h1><p>七個尺度，一層裝進下一層。每一層解決一個問題，也帶來新的限制，因此需要下一層。</p></div></div>
   <section class="explore" aria-label="七個尺度的圖解"><div class="scales" role="group" aria-label="選擇尺度">${scales.map(s => `<button type="button" data-scale="${s.id}">${s.name}</button>`).join('')}</div>
   <div class="zoom"><button class="bt" id="play" type="button">播放</button><input id="range" type="range" min="0" max="${N - 1}" step="0.01" aria-label="在七個尺度之間縮放"></div>
-  <div class="split"><div class="figure"><div class="cap" id="cap"></div><div class="plate" id="plate"><div class="tags"></div><svg id="stage" viewBox="0 0 1000 760" role="img">${scales.map((s, i) => `<g id="g${i}">${ART[s.fig]}</g>`).reverse().join('')}<g id="hint"><rect fill="none" stroke="var(--ink)" stroke-width="4" stroke-dasharray="10 7" rx="6"/></g></svg><div class="tags"></div><svg class="wire" id="wire" aria-hidden="true"></svg></div></div>
+  <div class="split"><div class="figure"><div class="cap" id="cap"></div><div class="plate" id="plate"><div class="tags"></div><svg id="stage" viewBox="0 0 1000 760" role="img">${scales.map((s, i) => `<g id="g${i}">${ART[s.fig]}</g>`).reverse().join('')}<g id="hint"><rect fill="none" stroke="var(--ink)" stroke-width="4" stroke-dasharray="10 7" rx="6"/></g></svg><div class="tags"></div><svg class="wire" id="wire" aria-hidden="true"></svg></div><p class="tip">點標籤或零件，可看說明與相關公司。</p></div>
   <div class="aside"><section class="card" id="over"></section><section class="card" id="tell" aria-live="polite" aria-label="零件說明"></section></div></div></section>
   <section class="onward"><div><h2>從硬體接到產業：12 條供應鏈</h2><ol>${layers.map(l => `<li><a href="#${l.id}"><b>${esc(l.name)}</b>${esc(l.question)}</a></li>`).join('')}</ol></div></section>`
   $('#range').oninput = e => { stop(); const t = +e.target.value, i = Math.round(t); if (scales[i] !== scale) { settle(i); keep() } render(t) }
