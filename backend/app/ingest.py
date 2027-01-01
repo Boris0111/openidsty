@@ -8,26 +8,15 @@ from .models import Source, Company, Event, Financial, IngestionRun, now
 from .connectors import OfficialHttp, source_definitions, fetch_source
 from .registry import retire_missing
 from .classify import classify_event, rules
+from .company_mentions import cached_matcher
 from .event_dates import normalize_dates
 from .industry_connectors import canonical_url
 from .source_diagnostics import failure_details
 
 def mentioned_companies(text,companies,primary):
-    found=[]
-    for c in companies:
-        if c.ticker==primary:
-            continue
-        for alias in c.aliases:
-            if not alias:
-                continue
-            # Chinese has no \b word boundary. ASCII aliases need lexical guards.
-            pattern=re.escape(alias)
-            if re.fullmatch(r'[\x00-\x7f]+',alias):
-                pattern=r'(?<![A-Za-z0-9])'+pattern+r'(?![A-Za-z0-9])'
-            if re.search(pattern,text,re.I):
-                found.append(c.ticker)
-                break
-    return found
+    """Legacy company table only; the research service links every registered company in source_ingestion.link_events."""
+    matcher=cached_matcher(tuple((c.ticker,tuple(a for a in c.aliases or [] if a and a!=c.ticker),(c.ticker,)) for c in companies))
+    return [ticker for ticker in matcher.find(text) if ticker!=primary]
 
 def register_sources(session):
     definitions=source_definitions(list(session.scalars(select(Company))))

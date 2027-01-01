@@ -1,0 +1,96 @@
+# 事件「內容提及」的公司比對例外。公司名稱、別名與代號維護在 industry-map/companies/，這裡只放比對時才需要的規則。
+# 比對方式與維護流程見 docs/company-research.md「事件提及的公司」。每一項都要寫 reason。
+version: company-mentions-2026-12-31-v1
+
+# 不單獨作為依據的名稱：同一寫法更常是一般用語或技術縮寫。該公司的其他名稱與代號不受影響。
+ignore:
+  - {company: company-form, names: [FORM], reason: SEC 申報的內文固定寫「FORM 8-K」一類表格名稱；以 FormFactor 比對}
+  - {company: company-5425-two, names: [台灣半導體, TSC], reason: 多半指台灣的半導體產業；TSC 另有其他縮寫意義}
+  - {company: company-onto, names: [Onto], reason: 英文標題常用字；以 Onto Innovation 與代號 ONTO 比對}
+  - {company: company-schneider, names: [APC], reason: 半導體文章多指先進製程控制}
+  - {company: company-mksi, names: [ESI], reason: 另有多種技術縮寫意義}
+  - {company: company-5347-two, names: [VIS], reason: 多指可見光波段}
+
+# 先比對的排除詞：出現時整段視為一般用語或其他主體，其中的公司名稱不算提及。
+not-phrases:
+  - phrases: [算力成, 電力成, 能力成, 努力成, 動力成, 主力成, 人力成, 勞力成, 壓力成, 潛力成, 助力成, 火力成, 風力成, 水力成, 阻力成, 實力成, 勢力成, 權力成, 引力成, 張力成, 吸引力成, 競爭力成, 生產力成, 高力成立, 高力成長, 高力成為]
+    reason: 「某某力」或高力公司加「成立、成為、成本、成長」，不是力成
+  - phrases: [潛力旺, 活力旺, 精力旺, 買力旺, 力旺盛]
+    reason: 一般用語，不是力旺
+  - phrases: [文化創意, 創意產業, 創意設計, 創意園區, 創意軟體]
+    reason: 可能與營收、股價一起出現的一般用語，不是創意電子；其餘由 needs-nearby 判斷
+  - phrases: [聯想到, 聯想起, 聯想空間, 令人聯想, 讓人聯想, 引人聯想, 引發聯想, 產生聯想, 不禁聯想, 容易聯想, 自由聯想, 無限聯想, 過度聯想]
+    reason: 一般用語，不是聯想集團
+  - phrases: [智慧與]
+    reason: 「智慧」加「與」，不是慧與
+  - phrases: [關聯電, 串聯電, 並聯電, 併聯電, 互聯電]
+    reason: 電路與連接用語，不是聯電
+  - phrases: [台南電, 越南電, 雲南電, 海南電, 河南電, 湖南電, 東南電, 西南電, 中國南電, 南電網, 南電北]
+    reason: 地名加電力，不是南電
+  - phrases: [環球晶片]
+    reason: 「環球」加「晶片」，不是環球晶
+  - phrases: [台半導體]
+    reason: 「全台半導體」一類用語，不是台半
+  - phrases: [迪思科, 藍思科]
+    reason: 迪思科與藍思科技是其他公司，不是思科
+  - phrases: [勝高股息, 勝高配息, 勝高報酬]
+    reason: 「勝」加「高股息」，不是勝高（SUMCO）
+  - phrases: [新思維, 新思路, 新思考, 創新思]
+    reason: 一般用語，不是新思
+  - phrases: [超微細, 超微型, 超微縮, 超微粒]
+    reason: 尺寸用語，不是超微
+  - phrases: [歐美光]
+    reason: 「歐美」加「光」，不是美光
+  - phrases: [聯亞洲, 中華城, 推廣達, 健康舒, 健康寧, 利益華, 建準則, 誠信邦]
+    reason: 跨詞相連，不是聯亞、華城、廣達、康舒、康寧、益華、建準、信邦
+  - phrases: [世界先進製程, 世界先進封裝, 世界先進技術, 世界先進水準, 世界先進國家]
+    reason: 形容詞用法，不是世界先進公司
+  - phrases: [三星 SDI, 三星SDI, 三星電機, 三星重工, 三星生物, 三星證券, 三星物產, 三星人壽, 三星顯示, 三星集團, Samsung SDI, Samsung Display, Samsung Group, Samsung Electro-Mechanics, Samsung Heavy, Samsung Biologics, Samsung C&T]
+    reason: 三星集團的其他法律主體，不是三星電子
+  - phrases: [西門子能源, 西門子歌美颯, 西門子醫療, Siemens Energy, Siemens Gamesa, Siemens Healthineers]
+    reason: 獨立的法律主體，不是西門子
+  - phrases: [SK ON, E.ON]
+    reason: 電池公司 SK On 與德國能源公司 E.ON，不是安森美
+  - phrases: [Cree LED]
+    reason: 已售出的 LED 事業，不是 Wolfspeed
+  - phrases: [ON/OFF, ON-state, ON-resistance, ON state, ON resistance, DS(ON), RDS(ON), CE(ON), VCE(ON)]
+    reason: 元件導通狀態與導通電阻，不是安森美代號
+  - phrases: [MU-MIMO]
+    reason: 無線技術，不是美光代號
+  - phrases: [LIN bus, LIN Bus, LIN 匯流排, CAN/LIN]
+    reason: 車用匯流排，不是林德代號
+  - phrases: [H.264/AVC, MPEG-4 AVC]
+    reason: 影像編碼，不是奇鋐
+  - phrases: [Coherent Optics, Coherent Optical, Coherent Light, Coherent Transceiver, Coherent Transceivers, Coherent Pluggable, Coherent Pluggables, Coherent Modem, Coherent DSP, Coherent Detection, Coherent-Lite, Coherent Multi-Die, Coherent Chiplet, Coherent Chiplets, Coherent Interconnect, Coherent Interconnects, Coherent Mesh, Coherent Memory, Coherent Fabric, Coherent Network, Coherent NoC, Coherent Hub, Coherent Link, Coherent Links, Cache Coherent, Cache-Coherent, Non-Coherent]
+    reason: 同調光通訊或快取一致性，不是 Coherent 公司
+  - phrases: [Sub-Micron, Micron-Scale, Micron-Level, Micron Scale]
+    reason: 長度單位，不是美光
+  - phrases: [Robot Arm, Robotic Arm]
+    reason: 機械手臂，不是安謀
+  - phrases: [Meta-Learning, Meta-Analysis, Meta-Optics, Meta-Surface]
+    reason: 字首用法，不是 Meta 公司
+  - phrases: [Taiwan Semiconductor Industry]
+    reason: 指產業，不是台積電
+
+# 名稱本身多半是一般用語，前後 40 個字元內出現任一線索才算提及。
+needs-nearby:
+  - company: company-3443-tw
+    names: [創意]
+    nearby: [目標價, 營收, 獲利, 毛利, EPS, 買進, 優於大盤, 加碼, 評等, 股價, 漲停, 跌停, 法說, ASIC, 委託設計, 設計服務, 矽智財, 世芯, 智原, 創意電子, '3443']
+    reason: 財經新聞多以「創意」單獨稱呼創意電子，但一般文章的「創意」多半不是公司
+  - company: company-mpwr
+    names: [MPS]
+    nearby: [電源, 供電, 芯源, 英飛凌, Infineon, power module, Power Module]
+    reason: 另有多種技術縮寫意義；談電源時才是芯源系統
+
+# 前後 40 個字元內出現任一線索時，這個簡稱指的是別家公司，不算提及。
+unless-nearby:
+  - company: company-005930-ks
+    names: [三星, Samsung]
+    nearby: [MLCC, 積層陶瓷, 村田, Murata, 太陽誘電, Taiyo Yuden]
+    reason: 三星集團的 MLCC 業務屬於三星電機；全名「三星電子」不受影響
+
+# 只用於新聞比對的簡稱。不寫進公司別名，因為不適合當作研究與搜尋的身分。
+extra:
+  - {company: company-005930-ks, names: [三星, Samsung], reason: 半導體新聞的慣用簡稱；集團其他公司由 not-phrases 排除}
+  - {company: company-000660-ks, names: [海力士, SK Hynix], reason: 慣用簡稱與大小寫寫法}

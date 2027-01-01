@@ -8,7 +8,7 @@ from app.source_http import SourceHttp,SourceDeferred,RetryExhausted,RequestBudg
 from app.source_updates import queue,process,get_job,interval
 from app.source_ingestion import nature
 from app.research_http import ResearchError
-from app.models import Event
+from app.models import Event,EventSegment
 from test_research_auth import owner,login,ORIGIN
 
 UTC=timezone.utc
@@ -357,3 +357,49 @@ def test_existing_event_reindex_is_bounded_repeatable_and_never_fetches(source_c
         assert result['indexed']==1 and result['last_id']==identifier
     with engine.connect() as connection:
         assert connection.execute(text('SELECT entity_id,relevance,source_nature FROM research.event_entity_links WHERE event_id=:id'),{'id':identifier}).all()==[(company,'direct','rumor')]
+
+
+def test_reindex_replaces_wrong_mentions_and_reaches_companies_without_a_legacy_ticker(source_context):
+    from app.source_links import reindex,compare
+    from sqlalchemy.orm import Session
+    _,engine,subject,_,make,_=source_context
+    source,_=make(adapter='rss',host='public.example')
+    token=uuid.uuid4().hex[:10];listed,unlisted='company-listed-'+token,'company-unlisted-'+token
+    named={listed:('安森美'+token,['Onsemi'+token],'ON'+token.upper()),unlisted:('聯發科'+token,['MediaTek'+token],'2454'+token+'.TW')}
+    release=uuid.uuid4()
+    with engine.begin() as connection:
+        old=connection.execute(text('SELECT release_id FROM research.release_head')).scalar_one()
+        connection.execute(text("INSERT INTO research.research_releases(release_id,git_commit,schema_version,content_hash,status,reason) VALUES(:id,:git,'research-v1',:hash,'preparing','Synthetic company names')"),{'id':release,'git':uuid.uuid4().hex+'0'*8,'hash':uuid.uuid4().hex*2})
+        connection.execute(text("INSERT INTO research.entity_snapshots SELECT :new,entity_id,kind,name,summary,markdown,data,semantic_hash,reviewed FROM research.entity_snapshots WHERE release_id=:old"),{'new':release,'old':old})
+        connection.execute(text("INSERT INTO research.legacy_mappings SELECT :new,kind,legacy_key,entity_id FROM research.legacy_mappings WHERE release_id=:old"),{'new':release,'old':old})
+        for company,(name,aliases,ticker) in named.items():
+            connection.execute(text("INSERT INTO research.entities VALUES(:id,'company')"),{'id':company})
+            connection.execute(text('''INSERT INTO research.entity_snapshots(release_id,entity_id,kind,name,summary,markdown,data,semantic_hash)
+                VALUES(:release,:id,'company',:name,'Synthetic only','Synthetic only',CAST(:data AS jsonb),:hash)'''),
+                {'release':release,'id':company,'name':name,'data':json.dumps({'aliases':aliases,'listings':[{'ticker':ticker}]}),'hash':'b'*64})
+        topic='mention-test-'+token
+        connection.execute(text("INSERT INTO public.segments(id,layer,name,position,data,prose) VALUES(:id,'ai-server','Synthetic segment',1,'{}','')"),{'id':topic})
+        connection.execute(text("INSERT INTO research.entities VALUES(:id,'segment')"),{'id':'segment-'+topic})
+        connection.execute(text('''INSERT INTO research.entity_snapshots(release_id,entity_id,kind,name,summary,markdown,data,semantic_hash)
+            VALUES(:release,:id,'segment','Synthetic segment','Synthetic only','Synthetic only','{}',:hash)'''),{'release':release,'id':'segment-'+topic,'hash':'c'*64})
+        connection.execute(text("INSERT INTO research.legacy_mappings VALUES(:release,'company',:ticker,:company)"),{'release':release,'ticker':named[listed][2],'company':listed})
+        connection.execute(text("UPDATE research.research_releases SET status='published',published_at=now() WHERE release_id=:id"),{'id':release})
+        connection.execute(text('UPDATE research.release_head SET release_id=:id WHERE singleton'),{'id':release})
+    published=datetime(2026,12,1,tzinfo=UTC)
+    with Session(engine) as session:
+        # The stored mention is the old rule's: a lower-case word taken for the ticker.
+        item=Event(source_id=source['id'],external_id=uuid.uuid4().hex,ticker='2330.TW',title='聯發科'+token+' relies on'+token,body='Synthetic TW issuer; Synthetic company',
+            kind='news',url=source['url'],raw={},mentioned=[named[listed][2]],published_at=published)
+        session.add(item);session.flush();session.add(EventSegment(event_id=item.id,segment_id=topic,relevance='direct',evidence=[]));session.commit();identifier=item.id;fetched=item.fetched_at
+        session.execute(text("INSERT INTO research.event_entity_links(event_id,entity_id,relevance,source_nature) VALUES(:event,:entity,'mention','report')"),{'event':identifier,'entity':listed});session.commit()
+    links=text('SELECT entity_id,relevance FROM research.event_entity_links WHERE event_id=:id')
+    report={row['id']:row for row in compare(engine)['companies']}
+    assert (report[listed]['before'],report[listed]['after'],report[listed]['removed'])==(1,0,1)
+    assert (report[unlisted]['before'],report[unlisted]['after'],report[unlisted]['added_samples'])==(0,1,['聯發科'+token+' relies on'+token])
+    with engine.connect() as connection:assert connection.execute(links,{'id':identifier}).all()==[(listed,'mention')]  # Comparing wrote nothing.
+    for _ in range(2):
+        assert reindex(engine,after=identifier-1,limit=1)['indexed']==1
+        with engine.connect() as connection:
+            # The subject is named in the text too, and stays the subject only.
+            assert set(connection.execute(links,{'id':identifier}).all())=={(subject,'direct'),('segment-'+topic,'direct'),(unlisted,'mention')}
+            assert connection.execute(text('SELECT mentioned::text,published_at,ticker,fetched_at FROM public.events WHERE id=:id'),{'id':identifier}).one()==('[]',published,'2330.TW',fetched)
