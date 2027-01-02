@@ -214,7 +214,7 @@ def test_validation_preview_and_diagrams_share_one_compile(draft_context, compil
     assert first.status_code == 200 and first.json() == second.json()  # The shared bundle is not mutated.
     other = client.get(url + '/preview', params={'entity_id': 'concept-liquid-cooling-loop', 'revision': 1}).json()
     diagrams = [asset['url'] for asset in first.json()['data']['assets']] + [other['data']['assets'][0]['url']]
-    assert len(diagrams) == 3
+    assert len(diagrams) == 5  # HBM wide and narrow, each light and dark, plus one cooling drawing.
     for diagram in diagrams:
         response = client.get(diagram.removeprefix('http://localhost:3010'))
         assert response.status_code == 200 and response.headers['content-type'].startswith('image/')

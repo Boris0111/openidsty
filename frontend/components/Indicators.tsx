@@ -13,7 +13,7 @@ function Trend({rows}:{rows:Observation[]}){
   const values=rows.map(r=>Number(r.value)),low=Math.min(...values),high=Math.max(...values);
   const days=rows.map(r=>Date.parse(r.period_end)),start=days[0],end=days.at(-1)!;
   const points=rows.map((r,i)=>({x:20+(days[i]-start)/(end-start||1)*560,y:120-(values[i]-low)/(high-low||1)*95,r}));
-  return <svg className="indicator-trend" viewBox="0 0 600 155" role="img" aria-label="同口徑歷史趨勢，精確數值與期別見下方表格"><polyline points={points.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#2563EB" strokeWidth="3"/>{points.map(p=><circle key={p.r.identity} cx={p.x} cy={p.y} r="4" fill="#2563EB"><title>{p.r.original_period}：{p.r.value}</title></circle>)}<text x="20" y="148">{rows[0].period_end}</text><text x="580" y="148" textAnchor="end">{rows.at(-1)!.period_end}</text></svg>;
+  return <div className="indicator-trend"><svg viewBox="0 0 600 130" role="img" aria-label="同口徑歷史趨勢，精確數值與期別見下方表格"><polyline points={points.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="var(--link)" strokeWidth="3"/>{points.map(p=><circle key={p.r.identity} cx={p.x} cy={p.y} r="4" fill="var(--link)"><title>{p.r.original_period}：{p.r.value}</title></circle>)}</svg><p><span>{rows[0].period_end}</span><span>{rows.at(-1)!.period_end}</span></p></div>;
 }
 
 export function IndicatorsPanel({data}:{data:IndicatorsResponse}){

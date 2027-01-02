@@ -2,99 +2,197 @@ schema-version: research-v1
 assets:
 - id: asset-cooling-loop-desktop
   path: assets/cooling-loop-desktop.svg
-  sha256: 6d27330922c54175fced728cd4c9e9f4d4952a96ad67870cc2193e6dfdfab7f9
+  sha256: 6ea256475d9984387f03457bc9d6db748ea4a77f8df4e0f5dfcbc3da23aeefed
   media-type: image/svg+xml
   alt: 冷板將晶片熱量交給二次側冷卻液，CDU 與設施水路交換熱量，兩側液體分離。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-cooling-loop-desktop-dark
+  path: assets/cooling-loop-desktop-dark.svg
+  sha256: b19b269eaa69d27c11724186b1e1ef9eefd938fed2d92fdaf9f3a22e984db9d7
+  media-type: image/svg+xml
+  alt: 冷板將晶片熱量交給二次側冷卻液，CDU 與設施水路交換熱量，兩側液體分離。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-cooling-loop-mobile
   path: assets/cooling-loop-mobile.svg
-  sha256: a1e0968d2d8652d97d515265689692bdf572b50b41f8436f03ac5200c5f65cbc
+  sha256: ae05b7911b9a92c73d52f128d9d1926c9defc854c13040c67c47ea2f7cc3085c
   media-type: image/svg+xml
   alt: 直式圖解，冷板、液對液 CDU 與設施水路的兩個回路。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-cooling-loop-mobile-dark
+  path: assets/cooling-loop-mobile-dark.svg
+  sha256: 739f3cb57e37304f35e617ec223b830aacd14d3226fa10ca741e8a87527ced3f
+  media-type: image/svg+xml
+  alt: 直式圖解，冷板、液對液 CDU 與設施水路的兩個回路。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-package-layers-desktop
   path: assets/package-layers-desktop.svg
-  sha256: 26870e3f9eddc49b115c538ae3eab647bd442f942a80050b47b5de24bc165cab
+  sha256: 1c090273ce07c07b4eb6243fc618710e6654b6f7c5cf660219f48c4ed765e183
   media-type: image/svg+xml
   alt: 越靠近晶片，連線越密、距離越短。中介層讓晶片與 HBM 之間有大量短距離連線；封裝載板把這些訊號與供電整理後接到系統電路板。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-package-layers-desktop-dark
+  path: assets/package-layers-desktop-dark.svg
+  sha256: 2bbc827beb098410c047d842b38982fabcdce54a1b85bf3cb93a38198717eed0
+  media-type: image/svg+xml
+  alt: 越靠近晶片，連線越密、距離越短。中介層讓晶片與 HBM 之間有大量短距離連線；封裝載板把這些訊號與供電整理後接到系統電路板。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-package-layers-mobile
   path: assets/package-layers-mobile.svg
-  sha256: 269e270bf050d5c0960bccdf3ac43de90f568696dfda18c9fa61e0efeeb709e6
+  sha256: 29c7ccfb91c5341e4b8f932cb1653e30434fa264821ad8916b28de8e37e648af
   media-type: image/svg+xml
   alt: 直式圖解：越靠近晶片，連線越密、距離越短。中介層讓晶片與 HBM 之間有大量短距離連線；封裝載板把這些訊號與供電整理後接到系統電路板。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-package-layers-mobile-dark
+  path: assets/package-layers-mobile-dark.svg
+  sha256: 56ff13fda38cdc6bfaf726beb9d62886f1c2f835304e9df431c664621a7541e6
+  media-type: image/svg+xml
+  alt: 直式圖解：越靠近晶片，連線越密、距離越短。中介層讓晶片與 HBM 之間有大量短距離連線；封裝載板把這些訊號與供電整理後接到系統電路板。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-hbm-stack-desktop
   path: assets/hbm-stack-desktop.svg
-  sha256: af476c28dedc40565af24a6f6d8687142b188ecc1ec046bce9b0f14d208dc095
+  sha256: 05db35e70365c0a5f761423fc4ac77528771f484e82d7d809346791c40189425
   media-type: image/svg+xml
   alt: HBM 把多層 DRAM 疊在一顆邏輯 base die 上，再和加速器一起封裝，換取很高的頻寬。伺服器 DRAM 模組則插在主機板上，提供 CPU 的主記憶體容量。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-hbm-stack-desktop-dark
+  path: assets/hbm-stack-desktop-dark.svg
+  sha256: 6159379eef312dc18bc5a239801c7be3a09f98a43d8b9850f59e43e296624e8c
+  media-type: image/svg+xml
+  alt: HBM 把多層 DRAM 疊在一顆邏輯 base die 上，再和加速器一起封裝，換取很高的頻寬。伺服器 DRAM 模組則插在主機板上，提供 CPU 的主記憶體容量。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-hbm-stack-mobile
   path: assets/hbm-stack-mobile.svg
-  sha256: 9fe54915d6865aba590996cab625f23a4d807d15df1721fd9f1729b01663bed7
+  sha256: c0d5dbf579282cd08e3ead95175f9c2bac48194374058e3e09eb59ec23b42f9a
   media-type: image/svg+xml
   alt: 直式圖解：HBM 把多層 DRAM 疊在一顆邏輯 base die 上，再和加速器一起封裝，換取很高的頻寬。伺服器 DRAM 模組則插在主機板上，提供 CPU 的主記憶體容量。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-hbm-stack-mobile-dark
+  path: assets/hbm-stack-mobile-dark.svg
+  sha256: a23ca3d1fe846660e0b630b598615f6e157406154ec05f07b6b838a99f152eca
+  media-type: image/svg+xml
+  alt: 直式圖解：HBM 把多層 DRAM 疊在一顆邏輯 base die 上，再和加速器一起封裝，換取很高的頻寬。伺服器 DRAM 模組則插在主機板上，提供 CPU 的主記憶體容量。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-network-tiers-desktop
   path: assets/network-tiers-desktop.svg
-  sha256: ac38a7ea57916b7dfd95571acf5891cb039b2f7df7c00e9f8361a6f8e6d17327
+  sha256: f91782dae00134573d04631ec706f8ed44b034cd126dde679b211cbb64825f94
   media-type: image/svg+xml
   alt: 距離越短越常用銅纜與主動電纜，距離拉長後改用光模組。交換晶片、DSP、光元件與模組在不同層分工。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-network-tiers-desktop-dark
+  path: assets/network-tiers-desktop-dark.svg
+  sha256: e7fdf46df3070f9767aa36f4f4974537f44a5483eb7764e50459ded85c616638
+  media-type: image/svg+xml
+  alt: 距離越短越常用銅纜與主動電纜，距離拉長後改用光模組。交換晶片、DSP、光元件與模組在不同層分工。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-network-tiers-mobile
   path: assets/network-tiers-mobile.svg
-  sha256: c7a5a0ff0eb3e3749e54107659a0490cbc130c17a9d265fafe1a3a66f860afe8
+  sha256: fd14c2f749e59f5793136b94816bc69207d85130af5dce426a6324572f5f1775
   media-type: image/svg+xml
   alt: 直式圖解：距離越短越常用銅纜與主動電纜，距離拉長後改用光模組。交換晶片、DSP、光元件與模組在不同層分工。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-network-tiers-mobile-dark
+  path: assets/network-tiers-mobile-dark.svg
+  sha256: 83db3735a53665f692a3eb00730414916f0fb3a6d315f8eff7fbca35f3340761
+  media-type: image/svg+xml
+  alt: 直式圖解：距離越短越常用銅纜與主動電纜，距離拉長後改用光模組。交換晶片、DSP、光元件與模組在不同層分工。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-power-conversion-chain-desktop
   path: assets/power-conversion-chain-desktop.svg
-  sha256: 5d5daf2b9d75497edd61c853fe87a75fad9eb12d6751fd2c9b4bbc823e612625
+  sha256: 92a77b30c8e9ff870ceb9ace60e590685098012b737a3fb781cd0053a118e187
   media-type: image/svg+xml
   alt: 每一級轉換把電壓換到下一段需要的範圍。電源架或 PSU 處理系統供電，板端電壓調節把母線電壓降到晶片可用的低電壓高電流。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-power-conversion-chain-desktop-dark
+  path: assets/power-conversion-chain-desktop-dark.svg
+  sha256: 2a1e5c5fe80b63adb184832c52c3af741bdb6f620ee2ff15815d0fdc9a72c5d9
+  media-type: image/svg+xml
+  alt: 每一級轉換把電壓換到下一段需要的範圍。電源架或 PSU 處理系統供電，板端電壓調節把母線電壓降到晶片可用的低電壓高電流。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-power-conversion-chain-mobile
   path: assets/power-conversion-chain-mobile.svg
-  sha256: d0e1f0f378eb23fb66a77978f93d2c3430124f3ace33675a4b6172af1bb95548
+  sha256: c31a205a5f31dca0cd51543db74b3f4d7f44d25f3a64e743ad1b076d3098af07
   media-type: image/svg+xml
   alt: 直式圖解：每一級轉換把電壓換到下一段需要的範圍。電源架或 PSU 處理系統供電，板端電壓調節把母線電壓降到晶片可用的低電壓高電流。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-power-conversion-chain-mobile-dark
+  path: assets/power-conversion-chain-mobile-dark.svg
+  sha256: fef85593e1bb0ec6662e740cee669b551bbf2e5f8fb3a2ff09df4dd95e0080c8
+  media-type: image/svg+xml
+  alt: 直式圖解：每一級轉換把電壓換到下一段需要的範圍。電源架或 PSU 處理系統供電，板端電壓調節把母線電壓降到晶片可用的低電壓高電流。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-laminate-to-board-desktop
   path: assets/laminate-to-board-desktop.svg
-  sha256: d8681b6dd42fca4e626a02fecddf4d405d0c2b145e6e7c88ec49ccb7619f4eef
+  sha256: 2732c362ad1df459b8c60a6e3f7a19f8951357e7116ee8bd847333418cd7a9ed
   media-type: image/svg+xml
   alt: 高速訊號的損耗同時受板材與加工影響。CCL 廠提供材料，PCB 廠負責層疊、對位與鑽孔，兩者需共同符合阻抗與可靠度要求。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-laminate-to-board-desktop-dark
+  path: assets/laminate-to-board-desktop-dark.svg
+  sha256: fe0c616d4c03ba18f721f0e8ebd1c1f8c954cab27f974ff19bfc01444dacc28e
+  media-type: image/svg+xml
+  alt: 高速訊號的損耗同時受板材與加工影響。CCL 廠提供材料，PCB 廠負責層疊、對位與鑽孔，兩者需共同符合阻抗與可靠度要求。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-laminate-to-board-mobile
   path: assets/laminate-to-board-mobile.svg
-  sha256: 7c53c01e336d577645b753bcf5cf98d25e54ad5020023e1c0304a2bf6783bd6e
+  sha256: e3f85e89eb667258ca86fe2f77b948da5b22fd0036c4f4d21b12812a93030d8a
   media-type: image/svg+xml
   alt: 直式圖解：高速訊號的損耗同時受板材與加工影響。CCL 廠提供材料，PCB 廠負責層疊、對位與鑽孔，兩者需共同符合阻抗與可靠度要求。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-laminate-to-board-mobile-dark
+  path: assets/laminate-to-board-mobile-dark.svg
+  sha256: 5950225a32738c8bfa765fd91aafac62c1aebf8dc6893ff2468c5b931e55ad8f
+  media-type: image/svg+xml
+  alt: 直式圖解：高速訊號的損耗同時受板材與加工影響。CCL 廠提供材料，PCB 廠負責層疊、對位與鑽孔，兩者需共同符合阻抗與可靠度要求。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-test-insertions-desktop
   path: assets/test-insertions-desktop.svg
-  sha256: 8cad2466ee4a7d92223d3cb50ebfc77294ce08e2a3c4c759958f88ef407d4a4f
+  sha256: 3c75dec9566cd71a7996f513c6ddef437929591697850b540ca2076c5997e665
   media-type: image/svg+xml
   alt: 晶圓測試在封裝前篩出不良 die；成品測試確認封裝後功能；系統層測試在接近實際使用的環境補找供電、熱與韌體相關失效。
   license: Original project illustration
   attribution: IndustryFlow, 2026
+- id: asset-test-insertions-desktop-dark
+  path: assets/test-insertions-desktop-dark.svg
+  sha256: 1d7b311b99df029b339f0417d3c82ff95368d5477659de278384f46be3d03c98
+  media-type: image/svg+xml
+  alt: 晶圓測試在封裝前篩出不良 die；成品測試確認封裝後功能；系統層測試在接近實際使用的環境補找供電、熱與韌體相關失效。（深色版）
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
 - id: asset-test-insertions-mobile
   path: assets/test-insertions-mobile.svg
-  sha256: 457bf996ffb3a8a2ea1c2c7fafe7eacfa41ecb23bf6b0a15cad7459f5dada8a0
+  sha256: b067cf09cf58754fb3d0b79664bf57f17a6f791b81f8878cb6c419d115b955a9
   media-type: image/svg+xml
   alt: 直式圖解：晶圓測試在封裝前篩出不良 die；成品測試確認封裝後功能；系統層測試在接近實際使用的環境補找供電、熱與韌體相關失效。
+  license: Original project illustration
+  attribution: IndustryFlow, 2026
+- id: asset-test-insertions-mobile-dark
+  path: assets/test-insertions-mobile-dark.svg
+  sha256: 4751225062947031fa15bce7b5307bf7c2fb4093f9365afdd352638855aec5b5
+  media-type: image/svg+xml
+  alt: 直式圖解：晶圓測試在封裝前篩出不良 die；成品測試確認封裝後功能；系統層測試在接近實際使用的環境補找供電、熱與韌體相關失效。（深色版）
   license: Original project illustration
   attribution: IndustryFlow, 2026

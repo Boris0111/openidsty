@@ -18,7 +18,9 @@ related-ids:
 - product-power-transistor
 diagram-assets:
 - asset-power-conversion-chain-desktop
+- asset-power-conversion-chain-desktop-dark
 - asset-power-conversion-chain-mobile
+- asset-power-conversion-chain-mobile-dark
 comparisons:
 - left: product-power-shelf-psu
   right: product-pmic-voltage-regulator

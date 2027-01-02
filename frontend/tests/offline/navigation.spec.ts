@@ -1,6 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {installOfflineApi} from './fixture-data';
-import {expectNoHorizontalOverflow} from './layout';
+import {expectNoHorizontalOverflow, openSearch} from './layout';
 
 test('tracked public routes work without a backend', async ({page, request}) => {
   const unexpected = await installOfflineApi(page), errors: string[] = [];
@@ -10,7 +10,7 @@ test('tracked public routes work without a backend', async ({page, request}) => 
   await page.goto('/');
   await expect(page.locator('#segment-reading').getByRole('heading', {name: '運算晶片', exact: true})).toBeVisible();
   const nav = page.getByRole('navigation', {name: '主要導覽'});
-  await expect(nav.getByRole('link')).toHaveText(['產業地圖', '供應鏈', '公司', '題材', '事件', '收藏']);
+  await expect(nav.getByRole('link')).toHaveText([/^產業地圖/, /^供應鏈/, /^公司/, /^題材/, /^事件/, /^收藏/]);
   await expect(nav.getByRole('link', {name: '產業地圖'})).toHaveAttribute('aria-current', 'page');
   await nav.getByRole('link', {name: '題材', exact: true}).click();
   await expect(nav.getByRole('link', {name: '題材', exact: true})).toHaveAttribute('aria-current', 'page');
@@ -48,7 +48,7 @@ test('mobile selection and keyboard search remain readable', async ({page}) => {
   // The segment panel opens its supply chains, which keep this map selection as their way back.
   const chain = page.getByRole('region', {name: '這個環節的供應鏈'}).getByRole('link', {name: /離線液冷供應鏈/});
   await expect(chain).toHaveAttribute('href', /focus=application-offline-cooling&release_id=00000000-0000-4000-8000-000000000001&from=%2F%3Flayer%3Dai-server%26segment%3Dthermal/);
-  const search = page.getByRole('textbox', {name: '搜尋公司、產品、環節或題材'});
+  const search = await openSearch(page);
   await search.fill('散熱'); await expect(page.locator('.search-results a').first()).toHaveAttribute('href', '/next?focus=segment-thermal');
   await search.fill('液冷'); await expect(page.locator('.search-results a').first()).toContainText('液冷');
   await search.press('ArrowDown'); await page.keyboard.press('Enter');

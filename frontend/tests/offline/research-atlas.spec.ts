@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
-import {expectNoHorizontalOverflow} from './layout';
+import {expectNoHorizontalOverflow, openSearch} from './layout';
 import {atlasRoutes,oldAtlas,release} from './atlas-fixture';
 
 const nav=(page:Page)=>page.getByRole('navigation',{name:'供應鏈層級'});
@@ -174,8 +174,8 @@ test('舊產品網址、站內產品連結與頁首搜尋都開啟詞條，返�
     await page.goto('/next?focus=product-hbm&release_id='+release+'&edge=old#claim-old');
     await expect(page).toHaveURL('/next?entry=product-hbm&release_id='+release+'#entry-product-hbm');await opened('product-hbm');
     // From the overview itself, the header search moves to another entry.
-    const search=page.getByLabel('搜尋公司、產品、環節或題材');await search.fill('SSD');await page.locator('#search-results a').click();
-    await expect(page).toHaveURL(/entry=product-ssd-controller/);await opened('product-ssd-controller');await expect(search).toHaveValue('');
+    const search=await openSearch(page);await search.fill('SSD');await page.locator('#search-results a').click();
+    await expect(page).toHaveURL(/entry=product-ssd-controller/);await opened('product-ssd-controller');await expect(await openSearch(page)).toHaveValue('');await page.keyboard.press('Escape');
     await page.goBack();await expect(page.locator('#entry-product-hbm')).toHaveAttribute('open','');
     await page.goBack();await expect(page.locator('h1')).toHaveText('合成韓廠');
   }

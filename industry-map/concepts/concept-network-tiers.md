@@ -19,7 +19,9 @@ related-ids:
 - product-optical-dsp
 diagram-assets:
 - asset-network-tiers-desktop
+- asset-network-tiers-desktop-dark
 - asset-network-tiers-mobile
+- asset-network-tiers-mobile-dark
 comparisons:
 - left: product-active-electrical-cable
   right: product-optical-transceiver

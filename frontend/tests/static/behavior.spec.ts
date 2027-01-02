@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+import {openSearch} from '../offline/layout';
 import {FIXTURE_RELEASE, manifest, visit} from './snapshot';
 
 // Behaviour of the public build on the synthetic snapshot; a real snapshot is covered by crawl.spec.ts and snapshot-parity.
@@ -75,11 +76,10 @@ test('the header search and a link after an earlier visit both land on the entry
     await expect(summary).toBeInViewport();
   };
   await visit(page, '/next');
-  const search = page.getByLabel('搜尋公司、產品、環節或題材');
-  await search.fill('冷板');
+  await (await openSearch(page)).fill('冷板');
   await page.locator('#search-results a[href*="entry=product-cold-plate"]').click();
   await landed();
-  await search.fill('奇鋐');
+  await (await openSearch(page)).fill('奇鋐');
   await page.locator('#search-results a').first().click();
   await expect(page.getByRole('heading', {level: 1})).toHaveText('奇鋐');
   await page.locator('.rs-prose').getByRole('link', {name: '冷板', exact: true}).click();

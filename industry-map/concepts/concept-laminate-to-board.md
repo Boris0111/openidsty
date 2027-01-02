@@ -15,7 +15,9 @@ related-ids:
 - product-server-multilayer-pcb
 diagram-assets:
 - asset-laminate-to-board-desktop
+- asset-laminate-to-board-desktop-dark
 - asset-laminate-to-board-mobile
+- asset-laminate-to-board-mobile-dark
 comparisons:
 - left: product-high-speed-ccl
   right: product-server-multilayer-pcb

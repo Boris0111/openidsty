@@ -1,0 +1,6 @@
+@import "@fontsource-variable/noto-sans-tc/wght.css" (min-width: 940px);
+/* Self-hosted fonts: no request leaves the site. Chinese uses Noto Sans TC from 940px up; narrower screens keep the system font, because a first visit would fetch 0.5–1.4 MB of it.
+   Punctuation that Chinese text shares with Latin (— … “ ”) is left to the Chinese font. Greek comes from Inter: one μ otherwise pulls a 2.5 MB Noto file. */
+@font-face{font-family:"Inter Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2013,U+2212,U+20AC,U+2122}
+@font-face{font-family:"Space Grotesk Variable";font-style:normal;font-display:swap;font-weight:300 700;src:url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2013,U+2212,U+20AC,U+2122}
+@font-face{font-family:"Inter Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url("@fontsource-variable/inter/files/inter-greek-wght-normal.woff2") format("woff2-variations");unicode-range:U+374-376,U+37A-37F,U+384-38A,U+38C,U+38E-3A1,U+3A3-3D7,U+3DC-3DD,U+3F0-3F6,U+3F9-3FA,U+3FC-3FF}

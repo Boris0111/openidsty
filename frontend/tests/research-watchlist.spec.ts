@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
+import {openSections} from './offline/layout';
 test.skip(!process.env.RESEARCH_E2E,'Use only the isolated research preview');
 
 for(const mobile of [false,true])test(`真實研究收藏：重查不產生假更新，研究與事件分開，公司不追蹤數值${mobile?'（手機）':'（桌機）'}`,async({page})=>{
@@ -10,7 +11,7 @@ for(const mobile of [false,true])test(`真實研究收藏：重查不產生假�
   const release=new URL(page.url()).searchParams.get('release_id');
   expect(JSON.parse(bodies[0])).toEqual({release_id:release,items:[{kind:'company',id:'company-vertiv'}]});
   await page.goto('/next?focus=company-auras');await page.getByRole('button',{name:'加入收藏'}).click();await expect(page.getByText('已加入收藏',{exact:true})).toBeVisible();
-  await page.getByRole('navigation',{name:'主要導覽'}).getByRole('link',{name:'收藏',exact:true}).click();
+  await (await openSections(page)).getByRole('link',{name:'收藏',exact:true}).click();
   const vertiv=page.locator('.rs-watch-card').filter({hasText:'Vertiv'});
   for(const text of ['研究無變更','沒有新事件'])await expect(vertiv).toContainText(text);await expect(vertiv).not.toContainText('數值');
   const auras=page.locator('.rs-watch-card').filter({hasText:'雙鴻'});

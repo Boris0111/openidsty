@@ -1,4 +1,5 @@
 import {test,expect,Page,Locator} from '@playwright/test';
+import {openSearch} from './offline/layout';
 
 async function readyGraph(graph:Locator){
   await expect(graph).toBeVisible();
@@ -98,11 +99,11 @@ test('mobile readable list, immediate reading, local map, fullscreen and keyboar
   const modal=page.getByRole('dialog',{name:'全螢幕完整產業圖'});await expect(modal).toBeVisible();await readyGraph(modal.getByTestId('network'));
   await page.screenshot({path:'test-results/mobile-fullscreen.png'});
   await modal.getByRole('button',{name:'運算晶片',exact:true}).click();await expect(modal).toBeHidden();await expect(heading(page,'運算晶片')).toBeVisible();
-  const search=page.getByRole('textbox',{name:'搜尋公司、產品、環節或題材'});await search.fill('臺積電');
+  let search=await openSearch(page);await search.fill('臺積電');
   await expect(page.locator('.search-results a').first()).toContainText('台積電');await search.press('ArrowDown');await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/focus=company-tsmc/);await expect(page.locator('.rs-detail > h2')).toHaveText('台積電');
-  await search.fill('液冷');await page.locator('.search-results a[href="/themes/liquid-cooling"]').click();await expect(page).toHaveURL(/themes\/liquid-cooling/);
-  await search.fill('不存在的搜尋');await expect(page.getByText('找不到結果，請試公司代號、產品或環節名稱。')).toBeVisible();await search.press('Escape');await expect(page.locator('.search-results')).toHaveCount(0);
+  search=await openSearch(page);await search.fill('液冷');await page.locator('.search-results a[href="/themes/liquid-cooling"]').click();await expect(page).toHaveURL(/themes\/liquid-cooling/);
+  search=await openSearch(page);await search.fill('不存在的搜尋');await expect(page.getByText('找不到結果，請試公司代號、產品或環節名稱。')).toBeVisible();await search.press('Escape');await expect(page.locator('.search-results')).toHaveCount(0);
 });
 
 test('old company and comparison URLs open the new research pages',async({page})=>{

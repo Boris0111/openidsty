@@ -34,12 +34,12 @@ export function ResearchEntry({entry,open,onToggle,href}:{entry:AtlasEntry;open:
       <span className="rs-entry-name"><strong>{entry.name}</strong>{entry.name_en&&<span lang="en">{entry.name_en}</span>}</span>
       <span className="rs-entry-summary">{entry.summary}</span>
     </summary>
-    <div className="rs-entry-body">
+    <div className="rs-entry-body"><div className="rs-entry-text">
       {entry.plain&&<section><h5>白話解釋</h5><p>{entry.plain}</p></section>}
       {entry.definition&&<section><h5>定義</h5><p>{entry.definition}</p></section>}
       {entry.why&&<section><h5>為什麼重要</h5><p>{entry.why}</p></section>}
       {entry.watch.length>0&&<section><h5>觀察重點</h5><ul>{entry.watch.map(item=><li key={item}>{item}</li>)}</ul></section>}
-      {entry.companies.length>0&&<section><h5>代表公司</h5><ul className="rs-entry-companies company-buttons">{entry.companies.map(company=><li key={company.id}>
+      </div>{entry.companies.length>0&&<section className="rs-entry-aside"><h5>代表公司</h5><ul className="rs-entry-companies company-buttons">{entry.companies.map(company=><li key={company.id}>
         <CompanyButton href={href(company.id)} name={company.name} role={company.role}/></li>)}</ul></section>}
     </div>
   </details>;

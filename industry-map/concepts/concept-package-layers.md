@@ -18,7 +18,9 @@ related-ids:
 - product-hbm-stack
 diagram-assets:
 - asset-package-layers-desktop
+- asset-package-layers-desktop-dark
 - asset-package-layers-mobile
+- asset-package-layers-mobile-dark
 comparisons:
 - left: product-2p5d-interposer-package
   right: product-abf-substrate
