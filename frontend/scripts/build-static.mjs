@@ -6,6 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {environmentSecrets,leakFindings} from './snapshot-leaks.mjs';
 import {missingReferences} from './snapshot-references.mjs';
+import {flattenSegmentFiles} from './segment-files.mjs';
 
 const frontend=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const argument=name=>process.argv.includes(name)?process.argv[process.argv.indexOf(name)+1]:undefined;
@@ -43,6 +44,7 @@ writeFileSync(path.join(build,'next.config.ts'),"import type {NextConfig} from '
 run(process.execPath,[path.join(frontend,'node_modules/next/dist/bin/next'),'build'],{cwd:build,shell:false,env:{...process.env,NEXT_TELEMETRY_DISABLED:'1',
   NEXT_PUBLIC_SNAPSHOT_RELEASE:release,NEXT_PUBLIC_SNAPSHOT_PUBLISHED:manifest.published_at,STATIC_SNAPSHOT_DIR:snapshot}});
 cpSync(path.join(build,'out'),out,{recursive:true});
+try{flattenSegmentFiles(out)}catch(error){fail(error.message)}
 cpSync(snapshot,path.join(out,'snapshot',release),{recursive:true});
 // Cloudflare Pages allows one splat per rule, so the release segment of the asset rule is a named placeholder.
 writeFileSync(path.join(out,'_headers'),`/*

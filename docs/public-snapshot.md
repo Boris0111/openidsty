@@ -256,6 +256,7 @@ Unregister-ScheduledTask -TaskName "IndustryFlow Public Events Update"
 - **建置與驗證**：
   - `frontend/scripts/build-static.mjs`
   - `frontend/scripts/snapshot-references.mjs`：必要檔案、圖解與引用是否齊全。
+  - `frontend/scripts/segment-files.mjs`：把 Next.js 在 Windows 放進子資料夾的預先讀取檔，移回瀏覽器要求的檔名（[vercel/next.js#85374](https://github.com/vercel/next.js/issues/85374)）。檔名本來就正確時不做任何事，上游修正後可以移除。
   - `frontend/scripts/serve-static.mjs`：本機瀏覽輸出；`--feed <資料夾>` 疊上事件檔。
   - `frontend/tests/static/`
   - `frontend/scripts/snapshot-parity.mjs`
