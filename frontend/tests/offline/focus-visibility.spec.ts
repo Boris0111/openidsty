@@ -70,3 +70,21 @@ for (const height of [900, 700]) test(`地圖面板比視窗高時，面板內�
     expect(hidden).toEqual([]);
   }
 });
+
+test('鍵盤移動焦點時頁面直接到位，捲動途中換方向也看得到焦點', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'no-preference'}); await page.setViewportSize({width: 390, height: 844});
+  await installOfflineApi(page); await page.goto('/');
+  await expect(page.locator('.relation-index > summary')).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('smooth');
+  await page.locator('.industry-switch button').last().focus();
+  // Each stop must already be at its final position two frames after the key press.
+  const settled = () => page.evaluate(() => new Promise<number>(done => requestAnimationFrame(() => requestAnimationFrame(() => done(Math.round(scrollY))))));
+  let scrolled = 0, before = await settled();
+  for (let step = 0; step < 40 && scrolled < 3; step++) {
+    await page.keyboard.press('Tab'); const at = await settled();
+    if (at === before) continue;
+    await page.waitForTimeout(500); expect(await settled()).toBe(at);
+    scrolled++; before = at;
+  }
+  expect(scrolled).toBe(3);
+});

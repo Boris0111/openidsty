@@ -1,6 +1,8 @@
 :root{--text:"Inter Variable","Noto Sans TC Variable","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--head:"Space Grotesk Variable","Inter Variable","Noto Sans TC Variable","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--bar:60px;--page:1400px;--pad:clamp(16px,3vw,44px)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+/* Turning back during a smooth scroll leaves the focused element off screen, so keyboard focus scrolls at once. */
+html:has(:focus-visible){scroll-behavior:auto}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.75;overflow-wrap:break-word}
 a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline}
