@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {expect, type Page} from '@playwright/test';
+import {openSections} from '../offline/layout';
 
 export const FIXTURE_RELEASE = '00000000-0000-4000-8000-000000000001';
 const folder = process.env.STATIC_SNAPSHOT_DIR || path.join(__dirname, '../../.static-fixture', FIXTURE_RELEASE);
@@ -40,8 +41,11 @@ export async function visit(page: Page, url: string) {
   await expect(page.locator('main')).not.toContainText(PROBLEMS);
   await expect(page.locator('footer')).toContainText('不構成投資建議');
   await expect(page.locator('footer')).toContainText(new Date(manifest.published_at).toLocaleDateString('sv-SE', {timeZone: 'Asia/Taipei'}));
-  const navigation = page.getByRole('navigation', {name: '主要導覽'});
+  const navigation = await openSections(page);
   await expect(navigation.getByRole('link', {name: '事件'})).toHaveCount(1);
   await expect(navigation.getByRole('link', {name: '收藏'})).toHaveCount(0);
+  // Leave the page as a reader finds it, with the phone menu closed.
+  const menu = page.getByRole('button', {name: /^主要分區選單/});
+  if (await menu.isVisible()) await menu.click();
   expect(problems).toEqual([]);
 }

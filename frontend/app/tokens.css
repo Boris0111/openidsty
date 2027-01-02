@@ -1,0 +1,38 @@
+/* 全站唯一的色碼來源。其他 CSS 與元件只能引用這裡的變數，不得直接寫顏色；
+   tests/theme-tokens.node.cjs 會檢查。用途與新增規則見 docs/frontend.md。 */
+:root{
+  color-scheme:light dark;
+
+  --bg:#FFFFFF;          /* 頁面與長文底色 */
+  --zone:#EEF2FF;        /* 分區、引文、表頭與滑過狀態的淺色塊 */
+  --card:#FFFFFF;        /* 卡片、圖表畫布、輸入框與浮層 */
+  --ink:#0B0D14;         /* 正文與標題 */
+  --mut:#525A70;         /* 次要說明 */
+  --link:#1F4FE0;        /* 連結、選取框線與強調文字 */
+  --brand:#1240E0;       /* 主要按鈕與目前位置的底色，只放 --on-brand */
+  --on-brand:#FFFFFF;
+  --alert:#C8371F;       /* 警示與需求回饋，必須同時有文字 */
+  --focus:#B85300;       /* 鍵盤焦點框 */
+  --st:#66708C;          /* 輸入框邊界、關係線 */
+  --line:#CFD7EE;        /* 純裝飾分隔線，不可作為唯一的狀態提示 */
+  --shadow:#050A2838;
+  --backdrop:#050A2899;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0A0D18;
+    --zone:#131A31;
+    --card:#0F1528;
+    --ink:#EEF1FB;
+    --mut:#A6AEC8;
+    --link:#7D9BFF;
+    --brand:#1A3FC4;
+    --on-brand:#FFFFFF;
+    --alert:#F0806A;
+    --focus:#F09A55;
+    --st:#8D97B5;
+    --line:#2B3557;
+    --shadow:#00000080;
+    --backdrop:#00000099;
+  }
+}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type {ChainIndexItem,ChainMembership,ResearchChain} from '@/lib/research-api';
 import {REST_LABEL} from '@/lib/research-atlas';
 import {RepresentativeNote,ResearchEntry,useReadingState} from './ResearchEntry';
-import {ResearchIllustrations} from './ResearchIllustrations';
+import {AssetPicture,drawings,ResearchIllustrations} from './ResearchIllustrations';
 
 // Every application is read with the same layout the liquid-cooling flow introduced: question, picture or steps,
 // product entries by step, then the remaining products of the chain.
@@ -53,9 +53,9 @@ export function ResearchCompanyChains({chains,href}:{chains:ChainMembership[];hr
 }
 
 export function ChainCard({chain,href}:{chain:ChainIndexItem;href:string}){
-  const picture=chain.assets.find(asset=>asset.id.endsWith('-desktop'))||chain.assets[0];
+  const picture=drawings(chain.assets).find(asset=>asset.id.endsWith('-desktop'))||drawings(chain.assets)[0];
   return <Link className="rs-chain-card" href={href}>
-    {picture?<img src={picture.url} alt="" loading="lazy"/>:<span className="rs-chain-card-steps" aria-hidden="true">{chain.steps.join(' → ')}</span>}
+    {picture?<AssetPicture assets={chain.assets} asset={picture} alt="" narrow={false}/>:<span className="rs-chain-card-steps" aria-hidden="true">{chain.steps.join(' → ')}</span>}
     <small>{chain.segments.map(segment=>segment.name).join('、')}</small><strong>{chain.name}</strong><span>{chain.question||chain.summary}</span>
   </Link>;
 }

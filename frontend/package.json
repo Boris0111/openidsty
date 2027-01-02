@@ -9,11 +9,14 @@
     "test:e2e:static": "playwright test --config playwright.static.config.ts",
     "start": "next start --hostname 0.0.0.0 --port 3010",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --test tests/research-cache.node.cjs tests/snapshot-routes.node.cjs tests/snapshot-leaks.node.cjs tests/editor-latency.node.cjs",
+    "test:unit": "node --test tests/research-cache.node.cjs tests/snapshot-routes.node.cjs tests/snapshot-leaks.node.cjs tests/editor-latency.node.cjs tests/theme-tokens.node.cjs",
     "test:e2e": "playwright test",
     "test:e2e:offline": "playwright test --config playwright.offline.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "6.0.2",
+    "@fontsource-variable/noto-sans-tc": "6.0.2",
+    "@fontsource-variable/space-grotesk": "6.0.2",
     "cytoscape": "3.34.3",
     "next": "16.4.3",
     "react": "19.3.0",
