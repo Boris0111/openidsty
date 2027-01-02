@@ -28,7 +28,24 @@ Node.js 24，在 frontend 執行 `npm ci`、`npm run dev`，proxy 預設 http://
 
 離線 E2E 的斷言要等到結果穩定：畫面用 `expect(locator)`，請求數或計算值用 `expect.poll`，不要在 resize、導覽或快轉時鐘之後立刻寫單次的 `expect(await …)`。溢出檢查一律呼叫 `tests/offline/layout.ts` 的 `expectNoHorizontalOverflow`。導覽之後要先等新內容出現，再進行下一步操作。CI 刻意不設 Playwright retries：重試會把偶發失敗和真正的回歸一起蓋掉，偶發失敗要在測試裡修。
 
-配色：紙白 #F7F8FA、深墨 #182C3A、互動藍 #2563EB、題材青 #0D9488、線條灰 #CBD5E1；正文 16px、主標題 28–32px、主要圖標籤至少 14px。系統繁中字體不依賴外部 font CDN。圖形提供結構，閱讀內容提供研究依據。
+配色與字體自 redesign-reader-theme 起改用 AI Compute Atlas 的視覺，並跟隨系統的深淺模式。圖形提供結構，閱讀內容提供研究依據。
+
+- **顏色只寫在 `frontend/app/tokens.css`**，淺色與深色各一組，以 `prefers-color-scheme` 切換。其他 CSS 與元件只用變數，寫死色碼時 `npm run test:unit` 會失敗。
+
+  | 變數 | 用途 |
+  |---|---|
+  | `--bg`、`--zone`、`--card` | 頁面底色、分區底色、卡片與表單底色 |
+  | `--ink`、`--mut` | 正文、次要文字 |
+  | `--link`、`--brand`、`--on-brand` | 連結、主要按鈕與已選項目的底色、其上的文字 |
+  | `--alert`、`--focus` | 錯誤與警告、鍵盤焦點與圖上選取 |
+  | `--st`、`--line` | 可操作元件與關係線的邊界、只作分隔的細線 |
+  | `--shadow`、`--backdrop` | 浮層陰影、對話框後方的遮罩 |
+
+- **新增顏色前**先確認現有變數不適用；確定要加時，淺色與深色都要給值，並在 `frontend/tests/theme-tokens.node.cjs` 加入它與底色的對比要求（文字 4.5:1，邊界與狀態 3:1）。還沒有畫面使用的變數不先加入。
+- **關係圖**由 `frontend/lib/theme.ts` 讀取同一組變數，切換深淺時只換顏色，不重排也不清除選取。關係類型以線型、箭頭與文字區分，不能只靠顏色。
+- **圖解**的深淺兩份與類別色規則見 `industry-map/README.md`「圖解資產」。
+- **字體**：標題用 Space Grotesk，內文用 Inter，中文用 Noto Sans TC，版本固定並由網站自行提供，授權文字在 `frontend/public/licenses/`。視窗窄於 940px 時中文改用裝置內建字體，因為 Noto Sans TC 每頁要多下載 0.5–1.4 MB。字體載入失敗時使用系統字體，版面不變。
+- **字級**：正文至少 16px，其他文字至少 13px，圖內文字縮小顯示後也適用。
 
 題材頁的「數據與追蹤」提供指標與商業化核對。至少兩筆同口徑觀測才連線；單笔顯示原期別，修訂與來源可展開。direct 僅為具名產品；proxy 是公司總營收。核對與預期時間分開，來源失敗或數值上升不改題材狀態。
 
