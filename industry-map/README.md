@@ -149,6 +149,8 @@ research 為跨物件研究頁，另填 `related-ids`（至少一筆），散文
 
 `research-assets.yaml` 為 `schema-version: research-v1`、assets 陣列；每筆 id 為 `asset-<kebab-case>`、path 為 `assets/` 內相對路徑、sha256 為實際 bytes 的 64 位小寫 hex、media-type 為 image/png、image/jpeg、image/webp 或 image/svg+xml、alt（中文圖意）、license、attribution（各非空文字）。只加入原創或有使用權資產。單檔上限 10 MiB，拒絕 symlink、越界路徑及不符格式；SVG 禁止 script、事件屬性、foreignObject、DTD／entity 及外部引用。資產引用在發布後以 hash 定址，修改圖必須產生新的 hash。
 
+SVG 圖解分寬螢幕、窄螢幕與深淺兩色，共四份，網站依螢幕寬度與系統深淺選一份顯示。id 分別以 `-desktop`、`-mobile` 結尾，深色版再加 `-dark`；四份都要列在概念檔的 `diagram-assets`。只編輯淺色版，改完執行 `python scripts/dark_diagrams.py`，它會重新產生深色版並更新兩份的 sha256。顏色只使用該工具對照表 `COLOURS` 列出的值與其淡色；重點框依零件類別選色，框內必須有文字，文字本身不用類別色。圖在頁面上會縮小，所以圖內文字寬版至少 14px、窄版至少 15px，顯示時才不低於 13px；第一個圖形必須是填滿整張圖的底色。
+
 ### 維護與相容流程
 
 新增公司前先搜尋 ID、legacy keys、listing 與官方識別；無法確認同一法律主體時保留獨立身分，不按近似名合併。新研究的 aliases／CIK 只維護 `companies/`；`data/company-research.yaml` 保留為舊匯入相容輸入，其舊關係不因搬移而升級確定性。`scripts/bootstrap_company_registry.py` 僅供首次遷移，目錄已存在就拒絕覆寫；不是日常產生 ID 的工具。經兩入口編輯時仍走同一 draft／驗證／發布，不直接寫正式 DB。

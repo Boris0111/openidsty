@@ -16,7 +16,9 @@ related-ids:
 - product-2p5d-interposer-package
 diagram-assets:
 - asset-hbm-stack-desktop
+- asset-hbm-stack-desktop-dark
 - asset-hbm-stack-mobile
+- asset-hbm-stack-mobile-dark
 comparisons:
 - left: product-hbm-stack
   right: product-server-dram-module

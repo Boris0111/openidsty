@@ -9,7 +9,7 @@ reviewed: '2026-10-16'
 definition: 本圖把晶片側冷卻液及設施側水路分開，說明液對液架構的責任邊界。
 scope: 適用冷板加液對液 CDU 的功能說明，並非設備配管或所有平台的工程設計。
 related-ids: [application-ai-rack-cooling, product-cold-plate, product-liquid-to-liquid-cdu, company-auras, company-vertiv]
-diagram-assets: [asset-cooling-loop-desktop, asset-cooling-loop-mobile]
+diagram-assets: [asset-cooling-loop-desktop, asset-cooling-loop-desktop-dark, asset-cooling-loop-mobile, asset-cooling-loop-mobile-dark]
 comparisons:
   - left: product-cold-plate
     right: product-liquid-to-liquid-cdu

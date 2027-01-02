@@ -19,7 +19,9 @@ related-ids:
 - product-chip-test-service
 diagram-assets:
 - asset-test-insertions-desktop
+- asset-test-insertions-desktop-dark
 - asset-test-insertions-mobile
+- asset-test-insertions-mobile-dark
 comparisons:
 - left: product-probe-card
   right: product-test-socket
