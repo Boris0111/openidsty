@@ -25,7 +25,7 @@ async function detailRoutes(page: Page, assets = complete) {
     if (path === 'companies') return route.fulfill({json: {release_id: release, schema_version: 'research-v1', data: {items: nodes.slice(0, 1), has_more: false, next_cursor: null}}});
     const data = path === 'graphs' ? {root: url.searchParams.get('root'), nodes, edges, truncated: false, continue_from: []}
       : path === 'events' || path === 'observations' ? {as_of: '2026-10-17T12:00:00Z', items: [], has_more: false, next_cursor: null}
-      : {...item(path.split('/')[1], '合成詳情'), markdown: '## 供應角色\n\n合成角色說明。\n\n- 條列一\n- 條列二\n\n## 研究界線\n\n合成界線。', content: {}, claims, related: nodes.slice(1, 3), assets: path.startsWith('concepts/') ? assets : [],
+      : {...item(path.split('/')[1], '合成詳情'), markdown: '## 供應角色\n\n合成角色說明。\n\n- 條列一\n- 條列二\n\n## 研究界線\n\n合成界線。', content: path.startsWith('companies/') ? {listings: [{market: 'US', ticker: 'SYNS'}]} : {}, claims, related: nodes.slice(1, 3), assets: path.startsWith('concepts/') ? assets : [],
         truncated: false, legacy_return: null, trail: [], chain: null, chains: []};
     await route.fulfill({json: {release_id: release, schema_version: 'research-v1', data}}).catch(() => {});
   });
@@ -120,6 +120,17 @@ test('導覽增加到八項時，桌機與手機都不溢出也不遮住', async
       return boxes.some((a, i) => boxes.slice(i + 1).some(b => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))});
     expect(clash, String(width)).toBe(false);
   }
+});
+
+for (const width of [1440, 390]) test(`展開的詞條與公司代號下方留有間距，標題不貼著上一行（${width}px）`, async ({page}) => {
+  await page.setViewportSize({width, height: 900}); await installOfflineApi(page); await detailRoutes(page);
+  await page.goto('/next?view=chains'); const entry = page.locator('.rs-entry').first(); await entry.locator('summary').click();
+  // The focus outline reaches 5px below the summary, so the first heading has to start clear of it.
+  const gap = (above: string, below: string) => page.evaluate(([a, b]) => document.querySelector(b)!.getBoundingClientRect().top - document.querySelector(a)!.getBoundingClientRect().bottom, [above, below]);
+  await expect(entry.locator('h5').first()).toBeVisible();
+  expect(await gap('.rs-entry[open]>summary', '.rs-entry[open] h5')).toBeGreaterThanOrEqual(12);
+  await page.goto('/next?focus=company-sample'); await expect(page.locator('.rs-listings')).toBeVisible();
+  expect(await gap('.rs-listings', '.rs-detail-columns')).toBeGreaterThanOrEqual(20);
 });
 
 test('減少動態效果時，選單、展開詞條與跳層都立即完成', async ({page}) => {

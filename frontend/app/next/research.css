@@ -17,7 +17,7 @@
 .rs-detail-top{display:flex;justify-content:space-between;gap:12px;color:var(--mut);font-size:14px;margin-bottom:8px}
 .rs-detail>h2{font-size:25px}
 .rs-summary{font-size:18px;line-height:1.8;margin:12px 0 22px;color:var(--mut);max-width:44em}
-.rs-listings{font-size:16px;color:var(--mut)}
+.rs-listings{font-size:16px;color:var(--mut);margin-bottom:26px}
 .rs-listings span+span{margin-left:15px}
 .rs-detail section{margin-top:24px}
 .rs-detail section>h3{margin-bottom:8px}
@@ -226,7 +226,7 @@
 .rs-entry-name strong{margin-right:10px;font:700 20px/1.35 var(--head)}
 .rs-entry-name span{font-size:15px;color:var(--mut);overflow-wrap:anywhere}
 .rs-entry-summary{font-size:16px;color:var(--mut)}
-.rs-entry-body{padding:0 8px 30px 30px;border-top:0}
+.rs-entry-body{padding:16px 8px 30px 30px;border-top:0}
 .rs-entry-body section{margin-top:0}
 .rs-entry-body h5{font-size:16px;margin:0 0 4px;color:var(--ink)}
 .rs-entry-body ul{margin:0;padding-left:20px}
@@ -284,7 +284,7 @@
   .rs-atlas-nav button{scroll-margin-top:0}
   .rs-entry>summary{padding:12px 12px 12px 32px}
   .rs-entry>summary::before{left:12px}
-  .rs-entry-body{padding:4px 14px 14px}
+  .rs-entry-body{padding:16px 14px 14px}
   .rs-atlas-filters label{flex:1 1 100%}
 }
 
