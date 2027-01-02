@@ -10,6 +10,8 @@ button:hover,.button:hover{background:var(--zone);text-decoration:none}
 button:disabled{cursor:default;opacity:.45}
 input,select{border:1px solid var(--st);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 12px;max-width:100%}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+/* Keeps keyboard focus below the sticky header. Set on the stops, not as scroll-padding, which would scroll the page while the header itself is used. */
+:where(main) :where(a,button,input,select,summary,[tabindex]){scroll-margin-top:calc(var(--bar) + 12px)}
 h1,h2,h3,h4,p{margin:0}
 input:where(:not([type=checkbox],[type=radio],[type=file])),select{min-height:44px}
 h1,h2,h3,h4,h5{font-family:var(--head);font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
@@ -353,6 +355,7 @@ th small,td small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 .reading-tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:-5px}
 [role=tabpanel][hidden]{display:none}
 [role=tabpanel]{min-width:0;scroll-margin-top:calc(var(--bar) + 20px)}
+[role=tabpanel]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .segment-panel [role=tabpanel]{padding-bottom:24px}
 .segment-panel .research-more{margin:12px 28px}
 .segment-panel .research-body{padding-top:0;padding-bottom:0}

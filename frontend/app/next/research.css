@@ -280,6 +280,8 @@
   .rs-atlas-nav button[aria-current]{border-color:var(--brand)}
   .rs-atlas-nav b{min-width:1.3em}
   .rs-layer,.rs-atlas .rs-entry{scroll-margin-top:calc(var(--bar) + 68px)}
+  .rs-atlas-body :where(a,button,summary){scroll-margin-top:calc(var(--bar) + 68px)}
+  .rs-atlas-nav button{scroll-margin-top:0}
   .rs-entry>summary{padding:12px 12px 12px 32px}
   .rs-entry>summary::before{left:12px}
   .rs-entry-body{padding:4px 14px 14px}
