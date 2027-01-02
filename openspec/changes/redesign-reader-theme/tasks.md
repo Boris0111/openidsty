@@ -29,7 +29,7 @@
 ## 5. 合併前整合驗收
 
 - [x] 5.1 執行地圖驗證、validator 測試、後端測試、前端型別、unit、build、離線 E2E、靜態 build 與靜態 E2E，將指令與結果記入 `acceptance.md`。
-- [ ] 5.2 以 `scripts/research_drill.py` 在演練環境部署並發布新圖解，匯出快照，確認發布前版本仍可閱讀。記錄 commit、release ID 與 smoke 結果。
+- [x] 5.2 以 `scripts/research_drill.py` 在演練環境部署並發布新圖解，匯出快照，確認發布前版本仍可閱讀。記錄 commit、release ID 與 smoke 結果。
 - [ ] 5.3 在演練環境與靜態版以 1440px、390px 及 200% 縮放走查「供應鏈 → HBM → 公司 → 返回」與「產業地圖 → 題材 → 事件 → 返回」，再只用鍵盤、減少動態效果與深色模式各走一次。依 2.1 的清單逐項對照功能。
 - [ ] 5.4 維護者以桌機與實體手機完成閱讀驗收，結果與未驗證的裝置記入 `acceptance.md`。
 
