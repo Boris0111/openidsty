@@ -47,15 +47,26 @@ test('操作頁首不會移動頁面，分頁內容的焦點框使用焦點色',
   expect(await page.evaluate(() => scrollY)).toBe(before);
 });
 
-test('關係文字清單取得焦點時會捲進畫面，不被固定的地圖面板留在畫面外', async ({page}) => {
-  await page.emulateMedia({reducedMotion: 'reduce'}); await page.setViewportSize({width: 1440, height: 900});
+for (const height of [900, 700]) test(`地圖面板比視窗高時，面板內的每個停留點仍會捲進畫面（1440×${height}）`, async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'}); await page.setViewportSize({width: 1440, height});
   await installOfflineApi(page); await page.goto('/');
-  const summary = page.locator('.relation-index > summary'); await expect(summary).toBeVisible();
+  await expect(page.locator('.relation-index > summary')).toBeVisible();
   // Long research text beside the map keeps the panel pinned; the fixture text is short.
   await page.addStyleTag({content: '.segment-panel{min-height:1900px}.map-panel .network{height:600px}'});
-  for (let step = 0; step < 90 && !await summary.evaluate(element => element === document.activeElement); step++) await page.keyboard.press('Tab');
-  await expect(summary).toBeFocused(); await expect(summary).toBeInViewport({ratio: 1});
-  await page.keyboard.press('Enter'); await page.keyboard.press('Tab');
-  await expect(page.locator('.relation-index button').first()).toBeFocused();
-  await expect(page.locator('.relation-index button').first()).toBeInViewport({ratio: 1});
+  for (const key of ['Tab', 'Shift+Tab']) {
+    await page.locator(key === 'Tab' ? '.industry-switch button' : '.segment-panel [role=tab]').last().focus();
+    const hidden: string[] = [], reached: string[] = [];
+    for (let step = 0; step < 90; step++) {
+      await page.keyboard.press(key);
+      const stop = await page.evaluate(() => {
+        const element = document.activeElement as HTMLElement, box = element.getBoundingClientRect();
+        return {inside: !!element.closest('.map-panel'), name: (element.textContent || '').trim().slice(0, 20),
+          hidden: box.top < document.querySelector('.site-header')!.getBoundingClientRect().bottom - 1 || box.bottom > innerHeight + 1};
+      });
+      if (!stop.inside) { if (reached.length) break; continue; }
+      reached.push(stop.name); if (stop.hidden) hidden.push(stop.name);
+    }
+    expect(reached).toContain('查看資料覆蓋'); expect(reached.some(name => name.startsWith('關係文字清單'))).toBe(true);
+    expect(hidden).toEqual([]);
+  }
 });

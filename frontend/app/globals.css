@@ -53,8 +53,8 @@ li{margin:6px 0}
 .industry-switch button.active{background:var(--card);color:var(--link)}
 .explorer-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
 .map-panel{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;position:sticky;top:calc(var(--bar) + 20px)}
-/* The pinned panel can be taller than the window; release it so keyboard focus in its last block scrolls into view. */
-.map-panel:has(.relation-index :focus-visible){position:static}
+/* The pinned panel can be taller than the window; release it so keyboard focus in its lower half scrolls into view. */
+.map-panel:has(:focus-visible){position:static}
 .map-toolbar{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
 .map-toolbar>div{display:flex;align-items:center;gap:12px}
 .map-toolbar span{font-size:13px;color:var(--mut)}
