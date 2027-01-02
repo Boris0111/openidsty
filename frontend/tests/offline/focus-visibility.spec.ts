@@ -46,3 +46,16 @@ test('操作頁首不會移動頁面，分頁內容的焦點框使用焦點色',
   for (const link of await page.locator('.site-header a:visible').all()) await link.focus();
   expect(await page.evaluate(() => scrollY)).toBe(before);
 });
+
+test('關係文字清單取得焦點時會捲進畫面，不被固定的地圖面板留在畫面外', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'}); await page.setViewportSize({width: 1440, height: 900});
+  await installOfflineApi(page); await page.goto('/');
+  const summary = page.locator('.relation-index > summary'); await expect(summary).toBeVisible();
+  // Long research text beside the map keeps the panel pinned; the fixture text is short.
+  await page.addStyleTag({content: '.segment-panel{min-height:1900px}.map-panel .network{height:600px}'});
+  for (let step = 0; step < 90 && !await summary.evaluate(element => element === document.activeElement); step++) await page.keyboard.press('Tab');
+  await expect(summary).toBeFocused(); await expect(summary).toBeInViewport({ratio: 1});
+  await page.keyboard.press('Enter'); await page.keyboard.press('Tab');
+  await expect(page.locator('.relation-index button').first()).toBeFocused();
+  await expect(page.locator('.relation-index button').first()).toBeInViewport({ratio: 1});
+});
